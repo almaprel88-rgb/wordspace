@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12121b">
+  <meta name="description" content="Учи английские слова по карточкам, проверяй себя и повторяй то, что забывается.">
+  <title>Wordspace — английский каждый день</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="words.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+  <header class="topbar">
+    <div class="shell header-inner">
+      <a class="brand" href="#overview" aria-label="Wordspace — обзор">
+        <span class="brand-mark" data-icon="orbit"></span><span>word<span class="brand-end">space</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Разделы">
+        <a href="#overview" data-nav="overview"><span data-icon="grid"></span>Обзор</a>
+        <a href="#dictionary" data-nav="dictionary"><span data-icon="book"></span>Словарь</a>
+        <a href="#practice" data-nav="practice"><span data-icon="bolt"></span>Тренировка</a>
+      </nav>
+      <div class="header-stats">
+        <a class="header-ranking" href="/ranking">Рейтинг</a>
+        <a class="streak" href="#progress" id="streak" aria-label="Мой прогресс"><span data-icon="flame"></span><strong>0</strong><span class="streak-unit">дней</span></a>
+        <a class="avatar" href="#progress" aria-label="Мой прогресс" data-icon="user"></a>
+      </div>
+    </div>
+  </header>
+  <aside class="shell" style="padding-block:12px"><a href="/windows">Скачать последнюю версию Wordspace для Windows</a></aside>
+  <main class="shell" id="content" tabindex="-1"></main>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><p class="shell">Включи JavaScript в браузере, чтобы открыть карточки и тренировки.</p></noscript>
+</body>
+</html>

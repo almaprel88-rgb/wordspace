@@ -1,0 +1,158 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+
+namespace Wordspace
+{
+    internal sealed partial class MainWindow
+    {
+        private readonly DialogueEngine dialogueEngine = new DialogueEngine();
+        private Scenario conversation;
+        private readonly List<DialogueTurn> turns = new List<DialogueTurn>();
+        private CancellationTokenSource pendingTurn;
+        private void ShowDialogues()
+        {
+            Page("dialogue", 990);
+            PageTitle("Диалоги с ИИ · " + StudyLevel.Id, "Переписывайся по-английски в коротких ситуациях. ИИ ответит в роли собеседника и оценит каждую реплику.");
+
+            if (!dialogueEngine.Available)
+                body.Children.Add(Caption("Для этого режима рядом с Wordspace.exe нужна папка ai с моделью и движком.", 12));
+
+            var cards = new UniformGrid { Columns = 2, Margin = new Thickness(-5, 10, -5, 0) };
+            foreach (var scene in Scenario.All.Where(item => item.Level == StudyLevel.Id))
+            {
+                var button = Button("", () => StartConversation(scene), "Tile");
+                button.Margin = new Thickness(5);
+                button.MinHeight = 147;
+                button.IsEnabled = dialogueEngine.Available;
+                var header = Columns(Star(), GridLength.Auto);
+                Put(header, Badge(scene.Icon, scene.Theme, 38), 0, 0);
+                Put(header, Text(scene.Level + "  ·  3 реплики", 13, Accent(scene.Theme), true), 0, 1);
+                var title = Text(scene.Title, 20, null, true);
+                title.Margin = new Thickness(0, 9, 0, 0);
+                button.Content = Stack(header, title, Caption(scene.Situation, 4));
+                AutomationProperties.SetName(button, "Диалог: " + scene.Title);
+                cards.Children.Add(button);
+            }
+            body.Children.Add(cards);
+            body.Children.Add(Caption("Ответы обрабатываются локально на твоём компьютере.", 12));
+        }
+
+        private void StartConversation(Scenario scene)
+        {
+            conversation = scene;
+            turns.Clear();
+            ShowConversation();
+        }
+
+        private void ShowConversation(string draft = "", string error = "")
+        {
+            Page("conversation", 790);
+            SessionHeading(conversation.Title, "К диалогам", ShowDialogues, turns.Count, conversation.Questions.Length);
+            var feed = Stack();
+            body.Children.Add(feed);
+            for (int step = 0; step < turns.Count; step++)
+            {
+                var turn = turns[step];
+                feed.Children.Add(ChatBubble("Собеседник", conversation.Questions[step], "violet", false));
+                feed.Children.Add(ChatBubble("Ты", turn.Answer, "mint", true));
+                feed.Children.Add(ChatBubble("Собеседник", turn.Evaluation.Reply, "violet", false));
+                var grade = Caption(turn.Evaluation.Feedback + "  ·  " + turn.Evaluation.Score + "/3  ·  +" + PointsText(turn.Points), 0);
+                var feedback = Card(grade, 10);
+                feedback.Margin = new Thickness(0, 2, 0, 9);
+                feed.Children.Add(feedback);
+            }
+
+            if (turns.Count == conversation.Questions.Length)
+            {
+                body.Children.Add(Card(Stack(Text("Диалог завершён", 22, null, true),
+                    Caption("Оценка: " + turns.Sum(turn => turn.Evaluation.Score) + " из " + turns.Count * 3 +
+                        " · +" + PointsText(turns.Sum(turn => turn.Points))),
+                    Actions(Button("Выбрать другой диалог", ShowDialogues, "Primary"), Button("Мои награды", ShowProgress)))));
+                return;
+            }
+
+            feed.Children.Add(ChatBubble("Собеседник", conversation.Questions[turns.Count], "violet", false));
+            var helper = Caption(conversation.Goals[turns.Count], 0);
+            helper.Margin = new Thickness(4, 0, 4, 10);
+            if (error.Length > 0) body.Children.Add(ChatBubble("Попробуй ещё раз", error, "peach", false));
+            var input = new TextBox { Text = draft, MaxLength = 400, MaxHeight = 114,
+                Style = (Style)Application.Current.FindResource("ChatInput") };
+            AutomationProperties.SetName(input, "Реплика по-английски");
+            input.CaretIndex = input.Text.Length;
+            SpellCheck.SetIsEnabled(input, false);
+            var button = Button("Отправить", () => { }, "Primary");
+            button.Height = 46;
+            button.VerticalAlignment = VerticalAlignment.Bottom;
+            button.IsDefault = true;
+            var form = Columns(Star(), new GridLength(8), GridLength.Auto);
+            Put(form, input, 0, 0);
+            Put(form, button, 0, 2);
+            var status = Caption("", 6);
+            AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+            var compose = Card(Stack(helper, form, status), 14);
+            compose.Background = Theme("WindowGlass");
+            compose.CornerRadius = new CornerRadius(26);
+            compose.Margin = new Thickness(0, 6, 0, 0);
+            body.Children.Add(compose);
+            button.Click += async (sender, args) =>
+            {
+                string answer = input.Text.Trim();
+                if (answer.Length == 0) { status.Text = "Введи ответ по-английски."; return; }
+                if (pendingTurn != null) return;
+                input.IsReadOnly = true;
+                button.IsEnabled = false;
+                status.Text = "ИИ готовит ответ. Первый запуск модели может занять несколько секунд.";
+                var scene = conversation;
+                var token = new CancellationTokenSource();
+                pendingTurn = token;
+                try
+                {
+                    var previous = turns.LastOrDefault();
+                    var reply = await dialogueEngine.Evaluate(scene, turns.Count, answer, token.Token,
+                        previous == null ? null : previous.Answer.Substring(0, Math.Min(150, previous.Answer.Length)));
+                    if (token.IsCancellationRequested || currentPage != "conversation" || conversation != scene) return;
+                    int points = progress.ScoreDialogue(CourseLevel.Find(scene.Level), reply.Score);
+                    turns.Add(new DialogueTurn { Answer = answer, Evaluation = reply, Points = points });
+                    ShowConversation();
+                }
+                catch (Exception failure)
+                {
+                    if (!(failure is IOException || failure is HttpRequestException || failure is TimeoutException ||
+                        failure is OperationCanceledException || failure is InvalidOperationException ||
+                        failure is ArgumentException || failure is Win32Exception)) throw;
+                    if (!token.IsCancellationRequested && currentPage == "conversation" && conversation == scene)
+                        ShowConversation(answer, "Ответ ИИ пока не получен. Нажми «Отправить», чтобы попробовать снова.");
+                }
+                finally
+                {
+                    if (pendingTurn == token) pendingTurn = null;
+                    token.Dispose();
+                }
+            };
+            Focus(input);
+            form.Loaded += (sender, args) => form.BringIntoView();
+        }
+
+        private static Border ChatBubble(string speaker, string message, string theme, bool learner)
+        {
+            var line = Text(message, 17);
+            line.Margin = new Thickness(0, 4, 0, 0);
+            var bubble = Card(Stack(Text(speaker, 12, Accent(theme), true), line), 15);
+            bubble.CornerRadius = learner ? new CornerRadius(24, 24, 8, 24) : new CornerRadius(24, 24, 24, 8);
+            bubble.Background = Tint(theme);
+            bubble.MaxWidth = 580;
+            bubble.HorizontalAlignment = learner ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            bubble.Margin = new Thickness(learner ? 34 : 0, 0, learner ? 0 : 34, 10);
+            return bubble;
+        }
+    }
+}

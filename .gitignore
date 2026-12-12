@@ -1,0 +1,12 @@
+/Wordspace-Windows/*.exe
+/Wordspace-Windows/*.tmp
+/Wordspace-Windows/ai/bin/
+/Wordspace-Windows/ai/*.gguf
+/wordspace/debug.log
+/wordspace/dist/server/
+/wordspace/dist/.openai/
+/.vs/
+*.pfx
+*.p12
+.env
+.env.*

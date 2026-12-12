@@ -1,0 +1,11 @@
+Wordspace uses the following unmodified components for local conversation practice.
+
+Qwen2.5-0.5B-Instruct-GGUF, Q4_K_M
+Source: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
+License: Apache 2.0, supplied as Qwen-APACHE-2.0.txt
+SHA-256 of model.gguf: 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+
+llama.cpp b9283, Windows CPU x64
+Source: https://github.com/ggml-org/llama.cpp/releases/tag/b9283
+License: MIT, supplied as llama.cpp-LICENSE.txt
+The Windows build includes the LLVM OpenMP runtime. Its license is supplied as LLVM-OpenMP-LICENSE.txt.
