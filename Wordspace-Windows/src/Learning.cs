@@ -175,6 +175,9 @@ namespace Wordspace
         public List<string> Favorites { get; set; }
         public bool AutoPronounce { get; set; }
         public string SelectedLevel { get; set; }
+        public string ThemeId { get; set; }
+        public int DailyGoalCount { get; set; }
+        public int SpeechRate { get; set; }
         public int Correct { get; set; }
         public int Answers { get; set; }
 
@@ -184,6 +187,9 @@ namespace Wordspace
             Days = new Dictionary<string, int>(StringComparer.Ordinal);
             CompletedTopics = new List<string>();
             Favorites = new List<string>();
+            ThemeId = "violet";
+            DailyGoalCount = 12;
+            SpeechRate = -1;
         }
     }
 
@@ -279,6 +285,12 @@ namespace Wordspace
             return added;
         }
 
+        public int Goal { get { return Data.DailyGoalCount > 0 ? Data.DailyGoalCount : DailyGoal; } }
+
+        public string ActiveThemeId { get { return string.IsNullOrEmpty(Data.ThemeId) ? "violet" : Data.ThemeId; } }
+
+        public int ActiveSpeechRate { get { return Data.SpeechRate < -5 || Data.SpeechRate > 5 ? -1 : Data.SpeechRate; } }
+
         public void SetAutoPronounce(bool enabled)
         {
             Data.AutoPronounce = enabled;
@@ -288,6 +300,24 @@ namespace Wordspace
         public void SetSelectedLevel(string levelId)
         {
             Data.SelectedLevel = levelId;
+            Save();
+        }
+
+        public void SetTheme(string themeId)
+        {
+            Data.ThemeId = string.IsNullOrEmpty(themeId) ? "violet" : themeId;
+            Save();
+        }
+
+        public void SetDailyGoal(int count)
+        {
+            Data.DailyGoalCount = Math.Max(3, Math.Min(100, count));
+            Save();
+        }
+
+        public void SetSpeechRate(int rate)
+        {
+            Data.SpeechRate = Math.Max(-4, Math.Min(4, rate));
             Save();
         }
 

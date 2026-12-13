@@ -32,10 +32,14 @@ namespace Wordspace
         private readonly Pronunciation voice;
         private readonly Random random = new Random();
         private readonly ScrollViewer scroller;
+        private readonly Grid shellRoot;
+        private readonly Border backdropHost;
+        private readonly Border headerHost;
         private readonly Border noticeBar;
         private readonly TextBlock notice;
         private readonly Button streakButton;
         private readonly Button scoreButton;
+        private readonly Button settingsButton;
         private readonly Dictionary<string, Button> navigation = new Dictionary<string, Button>();
         private readonly ImageSource heroArt;
         private StackPanel body;
@@ -76,6 +80,7 @@ namespace Wordspace
             { "back", "M 10,5 L 3,12 10,19 M 3,12 L 21,12" },
             { "flame", "M 12,21 C 16,21 19,18 19,14.5 C 19,11.5 17,9.5 16,8.5 C 16.2,10.5 15,11.7 13.7,11.5 C 14.7,7.7 12.6,4.4 11,3 C 11.2,6.6 8.5,8.7 7,10.8 C 5.6,12.5 5,13.9 5,15.2 C 5,18.7 8,21 12,21 Z" },
             { "star", "M 12,3 L 14.9,8.9 L 21.4,9.8 L 16.7,14.4 L 17.8,20.8 L 12,17.8 L 6.2,20.8 L 7.3,14.4 L 2.6,9.8 L 9.1,8.9 Z" },
+            { "settings", "M 12,8.5 A 3.5,3.5 0 1 1 11.99,8.5 Z M 12,2.5 L 12,5 M 12,19 L 12,21.5 M 2.5,12 L 5,12 M 19,12 L 21.5,12 M 5.3,5.3 L 7.1,7.1 M 16.9,16.9 L 18.7,18.7 M 18.7,5.3 L 16.9,7.1 M 7.1,16.9 L 5.3,18.7" },
         };
 
         public MainWindow(Catalog catalog, LearningProgress progress)
@@ -85,9 +90,11 @@ namespace Wordspace
             heroArt = ReadBitmap("Wordspace.hero");
             Icon = ReadBitmap("Wordspace.icon");
             voice = new Pronunciation();
+            voice.SetRate(progress.ActiveSpeechRate);
             voice.PlaybackFailed += () => Dispatcher.BeginInvoke(new Action(() => ShowNotice("Не удалось воспроизвести слово. Проверь устройство вывода звука.")));
             Closed += (sender, args) => { StopBlitzTimer(); voice.Dispose(); dialogueEngine.Dispose(); rankingClient.Dispose(); };
 
+            ApplyTheme(progress.ActiveThemeId, false);
             Title = "Wordspace — английский каждый день";
             Background = Theme("Background");
             Foreground = Theme("Ink");
@@ -103,16 +110,18 @@ namespace Wordspace
             compact = Width < 935;
 
             ConfigureWindowChrome();
-            var shell = new Grid { Background = Theme("Background") };
-            shell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            shell.RowDefinitions.Add(new RowDefinition());
-            shell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var glassBackdrop = GlassBackdrop();
-            Grid.SetRowSpan(glassBackdrop, 3);
-            Put(shell, glassBackdrop, 0, 0);
+            shellRoot = new Grid { Background = Theme("Background") };
+            shellRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            shellRoot.RowDefinitions.Add(new RowDefinition());
+            shellRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            backdropHost = new Border { IsHitTestVisible = false, Child = GlassBackdrop(AppTheme.Find(progress.ActiveThemeId)) };
+            Grid.SetRowSpan(backdropHost, 4);
+            Put(shellRoot, backdropHost, 0, 0);
             streakButton = Button("", () => OpenCoursePage(ShowProgress), "Nav");
             scoreButton = Button("", () => OpenCoursePage(ShowProgress), "Nav");
-            Put(shell, Header(), 0, 0);
+            settingsButton = Button("", ShowSettings, "Nav");
+            headerHost = new Border { Child = Header() };
+            Put(shellRoot, headerHost, 0, 0);
             scroller = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -120,24 +129,24 @@ namespace Wordspace
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Focusable = false,
             };
-            Put(shell, scroller, 1, 0);
+            Put(shellRoot, scroller, 1, 0);
             notice = Text("");
             noticeBar = new Border
             {
-                Background = Color("#342840"), BorderBrush = Color("#59436E"),
+                Background = Theme("SurfaceElevated"), BorderBrush = Theme("Border"),
                 BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(22, 8, 22, 8),
                 Child = notice, Visibility = Visibility.Collapsed
             };
             AutomationProperties.SetLiveSetting(notice, AutomationLiveSetting.Polite);
-            Put(shell, noticeBar, 2, 0);
-            shell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Put(shellRoot, noticeBar, 2, 0);
+            shellRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var updates = Button("Wordspace " + Updates.Current.ToString(3) + " · Что нового", () =>
             {
                 try { System.Diagnostics.Process.Start("https://wordspace-english-practice.almondbat4096.chatgpt.site/windows"); }
                 catch (System.ComponentModel.Win32Exception) { ShowNotice("Не удалось открыть браузер."); }
             }, "Nav");
             updates.HorizontalAlignment = HorizontalAlignment.Right;
-            Put(shell, updates, 3, 0);
+            Put(shellRoot, updates, 3, 0);
             Loaded += async (sender, args) =>
             {
                 var ready = await Updates.Download();
@@ -145,7 +154,7 @@ namespace Wordspace
                 updates.Content = "Версия " + ready + " готова · Установится при следующем запуске";
                 AutomationProperties.SetName(updates, updates.Content.ToString());
             };
-            Content = shell;
+            Content = shellRoot;
 
             SizeChanged += (sender, args) =>
             {
@@ -154,6 +163,7 @@ namespace Wordspace
                 compact = narrow;
                 if (currentPage == "overview") ShowOverview();
                 if (currentPage == "practice") ShowPractice();
+                if (currentPage == "settings") ShowSettings();
             };
             PreviewKeyDown += HandleQuizKeys;
             PreviewKeyDown += HandleLessonKeys;
@@ -286,9 +296,11 @@ namespace Wordspace
             if (glyph == null) button.Content = label;
             else
             {
-                var mark = Glyph(glyph, button.Foreground);
+                var ink = style == "Primary" ? Theme("PrimaryInk")
+                    : (style == "Nav" || style == "Pill") ? Theme("Muted") : Theme("Ink");
+                var mark = Glyph(glyph, ink);
                 mark.Margin = new Thickness(0, 0, 7, 0);
-                var text = Text(label, 15, button.Foreground, true);
+                var text = Text(label, 15, ink, true);
                 text.VerticalAlignment = VerticalAlignment.Center;
                 button.Content = Row(mark, text);
             }
@@ -410,6 +422,7 @@ namespace Wordspace
 
         private Border Header()
         {
+            navigation.Clear();
             var header = Columns(GridLength.Auto, Star(), GridLength.Auto);
             var brand = Button("Wordspace", () => OpenCoursePage(ShowOverview), "Nav");
             brand.HorizontalAlignment = HorizontalAlignment.Left;
@@ -419,7 +432,7 @@ namespace Wordspace
             {
                 Width = 36, Height = 36, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 0, 9, 0),
                 Background = Theme("LogoGlass"), BorderBrush = Color("#A2FCF1FF"), BorderThickness = new Thickness(1),
-                Child = Glyph("orbit", Color("#291E3C"), 22)
+                Child = Glyph("orbit", Color("#181624"), 22)
             };
             var brandName = Text("wordspace", 22, Theme("Ink"), true);
             brandName.VerticalAlignment = VerticalAlignment.Center;
@@ -438,6 +451,11 @@ namespace Wordspace
             tabs.HorizontalAlignment = HorizontalAlignment.Center;
             tabs.VerticalAlignment = VerticalAlignment.Center;
             Put(header, tabs, 0, 1);
+
+            if (streakButton.Parent is Panel) ((Panel)streakButton.Parent).Children.Remove(streakButton);
+            if (scoreButton.Parent is Panel) ((Panel)scoreButton.Parent).Children.Remove(scoreButton);
+            if (settingsButton.Parent is Panel) ((Panel)settingsButton.Parent).Children.Remove(settingsButton);
+
             streakButton.VerticalAlignment = VerticalAlignment.Center;
             streakButton.MinWidth = 44;
             streakButton.Margin = new Thickness(0, 0, 6, 0);
@@ -448,11 +466,20 @@ namespace Wordspace
 
             scoreButton.VerticalAlignment = VerticalAlignment.Center;
             scoreButton.MinWidth = 48;
-            scoreButton.Margin = new Thickness(0, 0, 7, 0);
+            scoreButton.Margin = new Thickness(0, 0, 6, 0);
             scoreButton.Padding = new Thickness(8, 6, 8, 6);
             scoreButton.Background = Theme("GlassPill");
             WindowChrome.SetIsHitTestVisibleInChrome(scoreButton, true);
-            var right = Row(streakButton, scoreButton, WindowButtons());
+
+            settingsButton.VerticalAlignment = VerticalAlignment.Center;
+            settingsButton.MinWidth = 36;
+            settingsButton.Margin = new Thickness(0, 0, 7, 0);
+            settingsButton.Padding = new Thickness(8, 6, 8, 6);
+            settingsButton.ToolTip = "Настройки и цвета приложения";
+            AutomationProperties.SetName(settingsButton, "Настройки и цвета приложения");
+            WindowChrome.SetIsHitTestVisibleInChrome(settingsButton, true);
+
+            var right = Row(streakButton, scoreButton, settingsButton, WindowButtons());
             right.VerticalAlignment = VerticalAlignment.Center;
             Put(header, right, 0, 2);
             var titleGlass = new Grid();
@@ -497,7 +524,7 @@ namespace Wordspace
             streakButton.Content = Row(flame, Text(streak.ToString(), 15, Accent("peach"), true));
             streakButton.Visibility = StudyLevel != null ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetName(streakButton, "Серия дней: " + PluralDays(streak));
-            streakButton.ToolTip = "Серия занятий: " + PluralDays(streak) + " · Сегодня: " + progress.TodayCount + "/" + LearningProgress.DailyGoal;
+            streakButton.ToolTip = "Серия занятий: " + PluralDays(streak) + " · Сегодня: " + progress.TodayCount + "/" + progress.Goal;
 
             var prize = Glyph("trophy", Accent("yellow"));
             prize.Margin = new Thickness(0, 0, 6, 0);
@@ -505,6 +532,11 @@ namespace Wordspace
             scoreButton.Visibility = StudyLevel != null ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetName(scoreButton, "Мои очки и награды: " + progress.Data.Points);
             scoreButton.ToolTip = "Мои очки и награды";
+
+            bool onSettings = currentPage == "settings";
+            settingsButton.Content = Glyph("settings", onSettings ? Theme("Violet") : Theme("Ink"), 17);
+            settingsButton.Background = onSettings ? Theme("GlassPill") : Theme("Field");
+            settingsButton.BorderBrush = onSettings ? Theme("Violet") : Theme("Border");
         }
 
         private void ShowNotice(string message)
@@ -734,7 +766,7 @@ namespace Wordspace
             open.HorizontalAlignment = HorizontalAlignment.Left;
             open.Margin = new Thickness(-8, 4, 0, -6);
             var card = Card(Stack(Text("СЛОВО ДНЯ  ·  " + word.Topic.Level, 11, Theme("Violet"), true), line, Caption(word.Russian, 2), example, open), 15);
-            card.Background = Color("#241C3A");
+            card.Background = Theme("SurfaceElevated");
             return card;
         }
 
@@ -755,7 +787,7 @@ namespace Wordspace
             body.Children.Add(WeekActivityCard());
             body.Children.Add(LevelBreakdownCard());
             body.Children.Add(RewardShelf());
-            body.Children.Add(Actions(Button("Открыть рейтинг", ShowRanking, "Primary", "trophy")));
+            body.Children.Add(Actions(Button("Открыть рейтинг", ShowRanking, "Primary", "trophy"), Button("Настройки и цвета", ShowSettings, "Action", "settings")));
             body.Children.Add(Caption("Урок: 10–25 очков при первом завершении. Правильный ответ: 2–7 (+бонус за комбо-серию). " +
                 "За реплику в диалоге можно получить больше очков на сложном уровне.", 14));
         }

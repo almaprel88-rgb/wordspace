@@ -69,7 +69,18 @@ namespace Wordspace
         private MemoryStream sample;
         private SpeechSynthesizer synthesizer;
         private bool synthesizerUnavailable;
+        private int speechRate = -1;
         public event Action PlaybackFailed;
+
+        public void SetRate(int rate)
+        {
+            speechRate = Math.Max(-4, Math.Min(4, rate));
+            if (synthesizer != null)
+            {
+                try { synthesizer.Rate = speechRate; }
+                catch (Exception) { }
+            }
+        }
 
         public Pronunciation()
         {
@@ -122,7 +133,7 @@ namespace Wordspace
             {
                 var synth = new SpeechSynthesizer();
                 synth.SetOutputToDefaultAudioDevice();
-                synth.Rate = -1;
+                synth.Rate = speechRate;
                 try
                 {
                     var english = synth.GetInstalledVoices()

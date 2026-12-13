@@ -27,13 +27,13 @@ namespace Wordspace
             });
         }
 
-        private static Grid GlassBackdrop()
+        private static Grid GlassBackdrop(AppTheme palette)
         {
             var background = new Grid { IsHitTestVisible = false };
-            background.Children.Add(Glow("#5E5B3FA6", new Point(.07, .02), .58, .68));
-            background.Children.Add(Glow("#4E265E8A", new Point(.94, .11), .56, .64));
-            background.Children.Add(Glow("#34246657", new Point(.18, .92), .48, .44));
-            background.Children.Add(Glow("#3B63347C", new Point(.82, .88), .52, .46));
+            background.Children.Add(Glow(palette.Glow1, new Point(.07, .02), .58, .68));
+            background.Children.Add(Glow(palette.Glow2, new Point(.94, .11), .56, .64));
+            background.Children.Add(Glow(palette.Glow3, new Point(.18, .92), .48, .44));
+            background.Children.Add(Glow(palette.Glow4, new Point(.82, .88), .52, .46));
             return background;
         }
 

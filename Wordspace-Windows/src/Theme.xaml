@@ -56,16 +56,22 @@
     <GradientStop Color="#C6FBD6" Offset=".58"/>
     <GradientStop Color="#A2F2C6" Offset="1"/>
   </LinearGradientBrush>
+  <SolidColorBrush x:Key="PrimaryInk" Color="#13261B"/>
+  <SolidColorBrush x:Key="PrimaryBorder" Color="#D6FFE5"/>
   <SolidColorBrush x:Key="Ink" Color="#F9F7FF"/>
   <SolidColorBrush x:Key="Muted" Color="#BDBAD4"/>
   <SolidColorBrush x:Key="Mint" Color="#B6F7C6"/>
   <SolidColorBrush x:Key="Violet" Color="#D4BFFF"/>
   <SolidColorBrush x:Key="Field" Color="#CE24253B"/>
+  <SolidColorBrush x:Key="PopupBg" Color="#F01C1C30"/>
+  <SolidColorBrush x:Key="HighlightBg" Color="#3A2E57"/>
+  <SolidColorBrush x:Key="ScrollThumb" Color="#5A4F78"/>
+  <SolidColorBrush x:Key="ScrollThumbHover" Color="#9A83C4"/>
 
   <Style x:Key="Action" TargetType="Button">
-    <Setter Property="Background" Value="{StaticResource Field}"/>
-    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+    <Setter Property="Background" Value="{DynamicResource Field}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Padding" Value="15,10"/>
     <Setter Property="MinHeight" Value="41"/>
@@ -86,14 +92,14 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="#BFA8F2"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Violet}"/>
               <Setter TargetName="Chrome" Property="Opacity" Value=".94"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Chrome" Property="Opacity" Value=".78"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource Violet}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Violet}"/>
               <Setter TargetName="Chrome" Property="BorderThickness" Value="2"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
@@ -107,13 +113,13 @@
   </Style>
 
   <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Action}">
-    <Setter Property="Background" Value="{StaticResource PrimaryGlass}"/>
-    <Setter Property="Foreground" Value="#13261B"/>
-    <Setter Property="BorderBrush" Value="#D6FFE5"/>
+    <Setter Property="Background" Value="{DynamicResource PrimaryGlass}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryInk}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
     <Setter Property="FontWeight" Value="Bold"/>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource PrimaryGlassHover}"/>
+        <Setter Property="Background" Value="{DynamicResource PrimaryGlassHover}"/>
       </Trigger>
     </Style.Triggers>
   </Style>
@@ -121,26 +127,26 @@
   <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource Action}">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
-    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     <Setter Property="Padding" Value="11,8"/>
     <Setter Property="MinHeight" Value="36"/>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       </Trigger>
     </Style.Triggers>
   </Style>
 
   <Style x:Key="Pill" TargetType="Button" BasedOn="{StaticResource Action}">
-    <Setter Property="Background" Value="#88222338"/>
-    <Setter Property="BorderBrush" Value="#485E608A"/>
-    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Background" Value="{DynamicResource Field}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     <Setter Property="Padding" Value="12,6"/>
     <Setter Property="MinHeight" Value="33"/>
     <Setter Property="FontSize" Value="13"/>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       </Trigger>
     </Style.Triggers>
   </Style>
@@ -150,11 +156,11 @@
     <Setter Property="Height" Value="34"/>
     <Setter Property="MinHeight" Value="0"/>
     <Setter Property="Padding" Value="0"/>
-    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="Cursor" Value="Arrow"/>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource GlassPill}"/>
+        <Setter Property="Background" Value="{DynamicResource GlassPill}"/>
       </Trigger>
     </Style.Triggers>
   </Style>
@@ -168,24 +174,24 @@
   </Style>
 
   <Style x:Key="Tile" TargetType="Button" BasedOn="{StaticResource Action}">
-    <Setter Property="Background" Value="{StaticResource Surface}"/>
+    <Setter Property="Background" Value="{DynamicResource Surface}"/>
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     <Setter Property="VerticalContentAlignment" Value="Stretch"/>
     <Setter Property="Padding" Value="15"/>
     <Setter Property="FontWeight" Value="Normal"/>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource SurfaceElevated}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceElevated}"/>
       </Trigger>
     </Style.Triggers>
   </Style>
 
   <Style TargetType="TextBox">
-    <Setter Property="Background" Value="{StaticResource Field}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
-    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-    <Setter Property="CaretBrush" Value="{StaticResource Mint}"/>
-    <Setter Property="SelectionBrush" Value="#A88BEE"/>
+    <Setter Property="Background" Value="{DynamicResource Field}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Mint}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Violet}"/>
     <Setter Property="Padding" Value="12,8"/>
     <Setter Property="MinHeight" Value="42"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -199,10 +205,10 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="BoxBorder" Property="BorderBrush" Value="#9B88CC"/>
+              <Setter TargetName="BoxBorder" Property="BorderBrush" Value="{DynamicResource Violet}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-              <Setter TargetName="BoxBorder" Property="BorderBrush" Value="{StaticResource Violet}"/>
+              <Setter TargetName="BoxBorder" Property="BorderBrush" Value="{DynamicResource Violet}"/>
               <Setter TargetName="BoxBorder" Property="BorderThickness" Value="1.5"/>
             </Trigger>
           </ControlTemplate.Triggers>
@@ -212,7 +218,7 @@
   </Style>
 
   <Style x:Key="ChatInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-    <Setter Property="Background" Value="#C4161828"/>
+    <Setter Property="Background" Value="{DynamicResource Field}"/>
     <Setter Property="Padding" Value="15,10"/>
     <Setter Property="MinHeight" Value="46"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
@@ -224,7 +230,7 @@
                   BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
             <Grid>
               <TextBlock x:Name="Hint" Text="Твой ответ на английском…" VerticalAlignment="Center"
-                         Foreground="{StaticResource Muted}" Visibility="Collapsed" IsHitTestVisible="False"/>
+                         Foreground="{DynamicResource Muted}" Visibility="Collapsed" IsHitTestVisible="False"/>
               <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
                             VerticalContentAlignment="Center" HorizontalScrollBarVisibility="Disabled"/>
             </Grid>
@@ -232,7 +238,7 @@
           <ControlTemplate.Triggers>
             <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-              <Setter TargetName="Outline" Property="BorderBrush" Value="{StaticResource Violet}"/>
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource Violet}"/>
               <Setter TargetName="Outline" Property="BorderThickness" Value="1.5"/>
             </Trigger>
           </ControlTemplate.Triggers>
@@ -270,10 +276,10 @@
                 <Thumb MinHeight="24">
                   <Thumb.Template>
                     <ControlTemplate TargetType="Thumb">
-                      <Border x:Name="ThumbFace" Background="#5A4F78" CornerRadius="4"/>
+                      <Border x:Name="ThumbFace" Background="{DynamicResource ScrollThumb}" CornerRadius="4"/>
                       <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                          <Setter TargetName="ThumbFace" Property="Background" Value="#9A83C4"/>
+                          <Setter TargetName="ThumbFace" Property="Background" Value="{DynamicResource ScrollThumbHover}"/>
                         </Trigger>
                       </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -288,7 +294,7 @@
   </Style>
 
   <Style x:Key="FilterItem" TargetType="ComboBoxItem">
-    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Padding" Value="12,8"/>
     <Setter Property="Template">
@@ -299,10 +305,10 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsHighlighted" Value="True">
-              <Setter TargetName="Item" Property="Background" Value="#3A2E57"/>
+              <Setter TargetName="Item" Property="Background" Value="{DynamicResource HighlightBg}"/>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-              <Setter Property="Foreground" Value="{StaticResource Mint}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Mint}"/>
               <Setter Property="FontWeight" Value="SemiBold"/>
             </Trigger>
           </ControlTemplate.Triggers>
@@ -312,8 +318,8 @@
   </Style>
 
   <Style TargetType="ComboBox">
-    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-    <Setter Property="Background" Value="{StaticResource Field}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+    <Setter Property="Background" Value="{DynamicResource Field}"/>
     <Setter Property="MinHeight" Value="42"/>
     <Setter Property="ItemContainerStyle" Value="{StaticResource FilterItem}"/>
     <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
@@ -325,15 +331,15 @@
                           IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
               <ToggleButton.Template>
                 <ControlTemplate TargetType="ToggleButton">
-                  <Border x:Name="FilterFace" Background="{StaticResource Field}" BorderBrush="{StaticResource Border}"
+                  <Border x:Name="FilterFace" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Border}"
                           BorderThickness="1" CornerRadius="12">
-                    <Path Data="M 0 0 L 4.5 4.5 L 9 0" Stroke="{StaticResource Muted}" StrokeThickness="1.6"
+                    <Path Data="M 0 0 L 4.5 4.5 L 9 0" Stroke="{DynamicResource Muted}" StrokeThickness="1.6"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                           HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,13,0"/>
                   </Border>
                   <ControlTemplate.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                      <Setter TargetName="FilterFace" Property="BorderBrush" Value="{StaticResource Violet}"/>
+                      <Setter TargetName="FilterFace" Property="BorderBrush" Value="{DynamicResource Violet}"/>
                     </Trigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -343,8 +349,8 @@
                               VerticalAlignment="Center" IsHitTestVisible="False"/>
             <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom"
                    AllowsTransparency="True" Focusable="False">
-              <Border MinWidth="{TemplateBinding ActualWidth}" BorderBrush="{StaticResource Border}"
-                      BorderThickness="1" Background="#F01C1C30" CornerRadius="12" Margin="0,4,0,0">
+              <Border MinWidth="{TemplateBinding ActualWidth}" BorderBrush="{DynamicResource Border}"
+                      BorderThickness="1" Background="{DynamicResource PopupBg}" CornerRadius="12" Margin="0,4,0,0">
                 <ScrollViewer MaxHeight="280" Margin="3">
                   <ItemsPresenter/>
                 </ScrollViewer>
