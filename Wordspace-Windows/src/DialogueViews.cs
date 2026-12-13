@@ -22,6 +22,7 @@ namespace Wordspace
         {
             Page("dialogue", 990);
             PageTitle("Диалоги с ИИ · " + StudyLevel.Id, "Переписывайся по-английски в коротких ситуациях. ИИ ответит в роли собеседника и оценит каждую реплику.");
+            body.Children.Add(LevelSwitcher(ShowDialogues));
 
             if (!dialogueEngine.Available)
                 body.Children.Add(Caption("Для этого режима рядом с Wordspace.exe нужна папка ai с моделью и движком.", 12));

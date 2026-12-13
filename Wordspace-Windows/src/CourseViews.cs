@@ -63,6 +63,7 @@ namespace Wordspace
     internal sealed partial class MainWindow
     {
         private string guideSearch = "";
+        private string guideLevelFilter = "";
 
         private static bool Matches(string query, params string[] fields)
         {
@@ -77,6 +78,118 @@ namespace Wordspace
             string word = lastTwo >= 11 && lastTwo <= 14 ? "очков" :
                 last == 1 ? "очко" : last >= 2 && last <= 4 ? "очка" : "очков";
             return points + " " + word;
+        }
+
+        private static string PluralDays(int days)
+        {
+            int lastTwo = days % 100;
+            int last = days % 10;
+            string word = lastTwo >= 11 && lastTwo <= 14 ? "дней" :
+                last == 1 ? "день" : last >= 2 && last <= 4 ? "дня" : "дней";
+            return days + " " + word;
+        }
+
+        private Border DailyGoalCard()
+        {
+            int today = progress.TodayCount;
+            int goal = LearningProgress.DailyGoal;
+            int streak = progress.CurrentStreak();
+            bool done = today >= goal;
+            var header = Columns(GridLength.Auto, new GridLength(10), Star());
+            Put(header, Badge(done ? "check" : "flame", done ? "mint" : "peach", 37), 0, 0);
+            string title = done ? "Цель дня выполнена!" : "Цель на сегодня";
+            string sub = streak > 0 ? "Серия: " + PluralDays(streak) : "Начни серию сегодня";
+            Put(header, Stack(Text(title, 17, done ? Theme("Mint") : Theme("Ink"), true), Caption(sub, 1)), 0, 2);
+
+            var meter = Meter(today, goal, done ? Theme("Mint") : Accent("peach"), "Дневная цель", 7);
+            meter.Margin = new Thickness(0, 10, 0, 0);
+            var statsRow = Columns(Star(), GridLength.Auto);
+            statsRow.Margin = new Thickness(0, 6, 0, 0);
+            Put(statsRow, Caption(today + " из " + goal + " действий", 0), 0, 0);
+            Put(statsRow, Text(Math.Min(100, (int)Math.Round(100.0 * today / goal)) + "%", 13, done ? Theme("Mint") : Accent("peach"), true), 0, 1);
+
+            var sprint = Button("Спринт дня · 5 слов", () => OpenQuiz(Mode.Sprint), "Primary", "flame");
+            sprint.Margin = new Thickness(0, 12, 0, 0);
+            sprint.MinHeight = 36;
+            sprint.Padding = new Thickness(12, 6, 12, 6);
+
+            var card = Card(Stack(header, meter, statsRow, sprint), 15);
+            card.Background = Theme("SurfaceElevated");
+            return card;
+        }
+
+        private Border WeekActivityCard()
+        {
+            var today = progress.Today;
+            var days = new UniformGrid { Columns = 7, Margin = new Thickness(-3, 10, -3, 0) };
+            for (int i = 6; i >= 0; i--)
+            {
+                var date = today.AddDays(-i);
+                int count = progress.ActivityOn(date);
+                bool active = count > 0;
+                bool isToday = i == 0;
+                var dayName = date.ToString("ddd", new System.Globalization.CultureInfo("ru-RU"));
+                var marker = new Border
+                {
+                    Height = 40,
+                    CornerRadius = new CornerRadius(11),
+                    Background = active ? Color("#234237") : Color("#222336"),
+                    BorderBrush = isToday ? Theme("Violet") : active ? Color("#59A882") : Color("#3A3B55"),
+                    BorderThickness = new Thickness(isToday ? 1.5 : 1),
+                    Margin = new Thickness(3, 6, 3, 0),
+                    Child = active
+                        ? (UIElement)Glyph("check", Theme("Mint"), 17)
+                        : Text(date.Day.ToString(), 14, Theme("Muted"), true)
+                };
+                if (!active)
+                {
+                    var num = (TextBlock)marker.Child;
+                    num.HorizontalAlignment = HorizontalAlignment.Center;
+                    num.VerticalAlignment = VerticalAlignment.Center;
+                }
+                marker.ToolTip = date.ToString("d MMMM", new System.Globalization.CultureInfo("ru-RU")) + ": " +
+                    (active ? count + " действий" : "нет занятий");
+                var nameLabel = Text(dayName, 12, isToday ? Theme("Violet") : Theme("Muted"), isToday);
+                nameLabel.HorizontalAlignment = HorizontalAlignment.Center;
+                days.Children.Add(Stack(nameLabel, marker));
+            }
+            var head = Columns(Star(), GridLength.Auto);
+            Put(head, Text("Последние 7 дней", 19, null, true), 0, 0);
+            Put(head, Text("Серия: " + PluralDays(progress.CurrentStreak()), 14, Accent("peach"), true), 0, 1);
+            var card = Card(Stack(head, days), 16);
+            card.Margin = new Thickness(0, 0, 0, 12);
+            return card;
+        }
+
+        private Border LevelBreakdownCard()
+        {
+            var grid = new UniformGrid { Columns = compact ? 2 : 3, Margin = new Thickness(-4, 10, -4, 0) };
+            foreach (var level in CourseLevel.All)
+            {
+                var lvl = level;
+                var lvlWords = catalog.Words.Where(w => w.Topic.Level == lvl.Id).ToArray();
+                int seen = lvlWords.Count(progress.HasSeen);
+                int mastered = lvlWords.Count(progress.IsMastered);
+                var head = Columns(Star(), GridLength.Auto);
+                Put(head, Text(lvl.Id + " · " + lvl.Title, 14, Accent(lvl.Theme), true), 0, 0);
+                Put(head, Text(seen + "/" + lvlWords.Length, 12, Theme("Muted")), 0, 1);
+                var meter = Meter(seen, Math.Max(1, lvlWords.Length), Accent(lvl.Theme), lvl.Id, 6);
+                meter.Margin = new Thickness(0, 7, 0, 0);
+                var tile = Button("", () =>
+                {
+                    progress.SetSelectedLevel(lvl.Id);
+                    practiceTopicFilter = 0;
+                    ShowOverview();
+                }, "Tile");
+                tile.Padding = new Thickness(12);
+                tile.Margin = new Thickness(4);
+                tile.Content = Stack(head, meter, Caption("Закреплено: " + mastered, 5));
+                grid.Children.Add(tile);
+            }
+            var card = Card(Stack(Text("Прогресс по уровням A1–C2", 19, null, true),
+                Caption("Нажми на любой уровень, чтобы перейти к его темам.", 3), grid), 16);
+            card.Margin = new Thickness(0, 0, 0, 12);
+            return card;
         }
 
         private Border PointsCard()
@@ -135,8 +248,22 @@ namespace Wordspace
         private void ShowGuide()
         {
             Page("guide", 1040);
-            PageTitle("Словарь", "Правила грамматики, к которым можно вернуться в любой момент.");
+            PageTitle("Словарь и грамматика", "Краткие правила с живыми примерами и озвучкой — удобно повторять в любой момент.");
             ReferenceTabs(true);
+
+            var pills = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
+            Action<string, string, string> addPill = (id, label, theme) =>
+            {
+                bool active = guideLevelFilter == id;
+                var pill = Button(label, () => { guideLevelFilter = id; ShowGuide(); }, active ? "Primary" : "Pill");
+                pill.Margin = new Thickness(0, 0, 6, 6);
+                if (!active && theme != null) pill.Foreground = Accent(theme);
+                pills.Children.Add(pill);
+            };
+            addPill("", "Все уровни", null);
+            foreach (var lvl in CourseLevel.All) addPill(lvl.Id, lvl.Id, lvl.Theme);
+            body.Children.Add(pills);
+
             var query = new TextBox { Text = guideSearch, MaxLength = 100 };
             AutomationProperties.SetName(query, "Поиск по правилам грамматики");
             body.Children.Add(Field("Поиск по правилам", query));
@@ -146,16 +273,39 @@ namespace Wordspace
             {
                 results.Children.Clear();
                 var entries = GrammarEntry.All.Where(entry =>
+                    (guideLevelFilter.Length == 0 || entry.Level == guideLevelFilter) &&
                     Matches(guideSearch, entry.Title, entry.Rule, entry.Example, entry.Translation, entry.Level)).ToArray();
                 foreach (var entry in entries)
                 {
+                    var captured = entry;
                     var level = CourseLevel.Find(entry.Level);
-                    var label = Text(level.Id, 13, Accent(level.Theme), true);
-                    label.Margin = new Thickness(0, 0, 0, 5);
-                    var example = Text(entry.Example, 16, Theme("Mint"), true);
-                    example.Margin = new Thickness(0, 9, 0, 0);
-                    var card = Card(Stack(label, Text(entry.Title, 19, null, true), Caption(entry.Rule, 5),
-                        example, Caption(entry.Translation, 2)), 15);
+                    var chip = new Border
+                    {
+                        Background = Tint(level.Theme),
+                        BorderBrush = Accent(level.Theme),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(8),
+                        Padding = new Thickness(8, 2, 8, 2),
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        Margin = new Thickness(0, 0, 0, 7),
+                        Child = Text(level.Id + " · " + level.Title, 12, Accent(level.Theme), true)
+                    };
+                    var exampleBox = Columns(Star(), new GridLength(8), GridLength.Auto);
+                    Put(exampleBox, Stack(Text(entry.Example, 16, Theme("Mint"), true), Caption(entry.Translation, 3)), 0, 0);
+                    var listen = Button("Озвучить", () => voice.SpeakText(captured.Example), "Action", "volume");
+                    listen.MinHeight = 34;
+                    listen.Padding = new Thickness(10, 5, 10, 5);
+                    listen.VerticalAlignment = VerticalAlignment.Center;
+                    Put(exampleBox, listen, 0, 2);
+                    var quote = new Border
+                    {
+                        BorderBrush = Accent(level.Theme),
+                        BorderThickness = new Thickness(2.5, 0, 0, 0),
+                        Padding = new Thickness(12, 4, 0, 4),
+                        Margin = new Thickness(0, 11, 0, 0),
+                        Child = exampleBox
+                    };
+                    var card = Card(Stack(chip, Text(entry.Title, 19, null, true), Caption(entry.Rule, 6), quote), 17);
                     card.Margin = new Thickness(0, 10, 0, 0);
                     results.Children.Add(card);
                 }

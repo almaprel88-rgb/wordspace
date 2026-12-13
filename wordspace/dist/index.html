@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#12121b">
-  <meta name="description" content="Учи английские слова по карточкам, проверяй себя и повторяй то, что забывается.">
+  <meta name="theme-color" content="#0d0e19">
+  <meta name="description" content="Wordspace — 96 тем, 1 536 слов от A1 до C2, карточки с озвучкой, интерактивные тренажёры, грамматика и приложение для Windows.">
   <title>Wordspace — английский каждый день</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="words.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <div class="ambient" aria-hidden="true"></div>
   <a class="skip-link" href="#content">Перейти к содержанию</a>
   <header class="topbar">
     <div class="shell header-inner">
@@ -21,15 +22,27 @@
         <a href="#overview" data-nav="overview"><span data-icon="grid"></span>Обзор</a>
         <a href="#dictionary" data-nav="dictionary"><span data-icon="book"></span>Словарь</a>
         <a href="#practice" data-nav="practice"><span data-icon="bolt"></span>Тренировка</a>
+        <a href="#grammar" data-nav="grammar"><span data-icon="pencil"></span>Грамматика</a>
       </nav>
       <div class="header-stats">
-        <a class="header-ranking" href="/ranking">Рейтинг</a>
+        <a class="header-ranking" href="/ranking"><span data-icon="trophy"></span><span>Рейтинг</span></a>
         <a class="streak" href="#progress" id="streak" aria-label="Мой прогресс"><span data-icon="flame"></span><strong>0</strong><span class="streak-unit">дней</span></a>
         <a class="avatar" href="#progress" aria-label="Мой прогресс" data-icon="user"></a>
       </div>
     </div>
   </header>
-  <aside class="shell" style="padding-block:12px"><a href="/windows">Скачать последнюю версию Wordspace для Windows</a></aside>
+  <aside class="shell download-bar" aria-label="Приложение для Windows">
+    <div class="download-banner">
+      <div class="download-copy">
+        <span class="pill-badge">v2.8 · Windows</span>
+        <span>Настольное приложение Wordspace: офлайн-озвучка, локальные диалоги с ИИ и дружеский рейтинг</span>
+      </div>
+      <div class="download-links">
+        <a class="button primary small" href="/windows"><span data-icon="play"></span>Скачать для Windows</a>
+        <a class="button secondary small" href="https://github.com/almaprel88-rgb/wordspace" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </aside>
   <main class="shell" id="content" tabindex="-1"></main>
   <div class="toast" id="toast" role="status" hidden></div>
   <noscript><p class="shell">Включи JavaScript в браузере, чтобы открыть карточки и тренировки.</p></noscript>

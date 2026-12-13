@@ -56,7 +56,7 @@ namespace Wordspace
             AutomationProperties.SetName(topics, "Фильтр по темам");
             var statuses = new ComboBox
             {
-                ItemsSource = new[] { "Все слова", "Новые", "Знакомые", "Пора повторить", "Закреплённые" },
+                ItemsSource = new[] { "Все слова", "Новые", "Знакомые", "Пора повторить", "Закреплённые", "Избранные ★" },
                 SelectedIndex = statusFilter,
             };
             AutomationProperties.SetName(statuses, "Фильтр по статусу");
@@ -82,7 +82,11 @@ namespace Wordspace
                 var matching = catalog.Words.Where(word =>
                 {
                     if (topicFilter != 0 && word.Topic != catalog.Topics[topicFilter - 1]) return false;
-                    if (statusFilter != 0 && (int)progress.Status(word) != statusFilter - 1) return false;
+                    if (statusFilter == 5)
+                    {
+                        if (!progress.IsFavorite(word)) return false;
+                    }
+                    else if (statusFilter != 0 && (int)progress.Status(word) != statusFilter - 1) return false;
                     if (normalized.Length == 0) return true;
                     var en = Quiz.Normalize(word.English);
                     var ru = Quiz.Normalize(word.Russian);
@@ -106,7 +110,9 @@ namespace Wordspace
                 result.Children.Clear();
                 if (list.Length == 0)
                 {
-                    var message = statusFilter == 3 && topicFilter == 0 && normalized.Length == 0
+                    var message = statusFilter == 5 && topicFilter == 0 && normalized.Length == 0
+                        ? "Нажми на звёздочку ☆ рядом с любым словом или в карточке, чтобы добавить его в избранное."
+                        : statusFilter == 3 && topicFilter == 0 && normalized.Length == 0
                         ? "Слова появятся здесь после ошибки или когда подойдёт срок повторения."
                         : "Попробуй изменить запрос или фильтры.";
                     var clear = Button("Показать все слова", OpenDictionary);
@@ -148,40 +154,45 @@ namespace Wordspace
 
         private Border DictionaryRow(Word word, bool separator)
         {
-            var row = Columns(Star(1.0), Star(1.2), Star(.9), GridLength.Auto);
+            var row = Columns(Star(1.0), Star(1.15), Star(.85), GridLength.Auto);
             var wordLabel = Text(word.English, 16, null, true);
             var translation = Text(word.Russian, 15);
-            var topicLabel = Caption(word.Topic.Level + " · " + word.Topic.Title, 0);
-            foreach (var text in new[] { wordLabel, translation, topicLabel })
+            var st = progress.Status(word);
+            string stLabel = st == WordStatus.Mastered ? "Закреплено" : st == WordStatus.Due ? "Повторить" : st == WordStatus.Seen ? "Изучается" : "Новое";
+            string stTheme = st == WordStatus.Mastered ? "mint" : st == WordStatus.Due ? "pink" : st == WordStatus.Seen ? "blue" : "violet";
+            var statusChip = new Border
+            {
+                Background = Tint(stTheme),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(6, 2, 6, 2),
+                Margin = new Thickness(0, 3, 0, 0),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Child = Text(stLabel, 11, Accent(stTheme), true)
+            };
+            var topicBlock = Stack(Caption(word.Topic.Level + " · " + word.Topic.Title, 0), statusChip);
+            topicBlock.VerticalAlignment = VerticalAlignment.Center;
+            topicBlock.Margin = new Thickness(0, 0, 6, 0);
+            foreach (var text in new[] { wordLabel, translation })
             {
                 text.VerticalAlignment = VerticalAlignment.Center;
                 text.Margin = new Thickness(0, 0, 6, 0);
             }
             Put(row, wordLabel, 0, 0);
             Put(row, translation, 0, 1);
-            Put(row, topicLabel, 0, 2);
+            Put(row, topicBlock, 0, 2);
+            var fav = FavoriteButton(word, RenderDictionary);
+            fav.Margin = new Thickness(0, 0, 5, 0);
             var audio = Sound(word);
             audio.Margin = new Thickness(0, 0, 5, 0);
-            bool onRoute = word.Topic.Level == StudyLevel.Id;
-            var exampleAudio = ExampleSound(word);
-            exampleAudio.HorizontalAlignment = HorizontalAlignment.Left;
-            exampleAudio.Margin = new Thickness(0, 6, 0, 0);
-            var example = Stack(Text(word.Example, 16), Caption(word.ExampleTranslation, 2), exampleAudio);
-            example.Visibility = Visibility.Collapsed;
-            example.Margin = new Thickness(0, 6, 0, 4);
-            var open = Button(onRoute ? "Карточка" : "Пример", () =>
-            {
-                if (onRoute) OpenLesson(word.Topic, word, RenderDictionary);
-                else example.Visibility = example.Visibility == Visibility.Collapsed ? Visibility.Visible : Visibility.Collapsed;
-            });
+            var open = Button("Карточка", () => OpenLesson(word.Topic, word, RenderDictionary));
             open.MinHeight = 34;
-            open.Padding = new Thickness(9, 5, 9, 5);
-            AutomationProperties.SetName(open, (onRoute ? "Карточка: " : "Пример: ") + word.English);
-            Put(row, Row(audio, open), 0, 3);
+            open.Padding = new Thickness(10, 5, 10, 5);
+            AutomationProperties.SetName(open, "Карточка: " + word.English);
+            Put(row, Row(fav, audio, open), 0, 3);
             return new Border
             {
                 BorderBrush = Theme("Border"), BorderThickness = new Thickness(0, 0, 0, separator ? 1 : 0),
-                Padding = new Thickness(12, 6, 12, 6), Child = Stack(row, example)
+                Padding = new Thickness(12, 8, 12, 8), Child = row
             };
         }
 
@@ -291,7 +302,10 @@ namespace Wordspace
             Put(head, Stack(Text("КАРТОЧКА  ·  " + word.Topic.Level + "  ·  " + word.Topic.Title.ToUpperInvariant(), 12, Theme("Violet"), true), title), 0, 0);
             var sound = Sound(word);
             sound.VerticalAlignment = VerticalAlignment.Top;
-            Put(head, sound, 0, 1);
+            sound.Margin = new Thickness(0, 0, 6, 0);
+            var fav = FavoriteButton(word, () => RenderLesson(false));
+            fav.VerticalAlignment = VerticalAlignment.Top;
+            Put(head, Row(sound, fav), 0, 1);
             card.Children.Add(head);
             if (lesson.Revealed) card.Children.Add(Text(word.Russian, 23, Theme("Mint"), true));
             var exampleText = Stack(Text(word.Example, 18));
@@ -317,13 +331,31 @@ namespace Wordspace
                 main = Button("Показать перевод [Пробел]", () => { lesson.Revealed = true; RenderLesson(true); }, "Primary");
                 card.Children.Add(Actions(main));
             }
-            var shortcuts = Caption("Клавиши: Пробел — перевод / далее · R — озвучить слово · E — озвучить пример · 1 / 2 — оценка", 10);
+            var autoToggle = Button(progress.Data.AutoPronounce ? "Авто-озвучка: Вкл" : "Авто-озвучка: Выкл", () =>
+            {
+                progress.SetAutoPronounce(!progress.Data.AutoPronounce);
+                if (progress.Data.AutoPronounce) voice.Play(word);
+                RenderLesson(false);
+            }, "Pill", "volume");
+            if (progress.Data.AutoPronounce)
+            {
+                autoToggle.Background = Tint("mint");
+                autoToggle.BorderBrush = Color("#5CA886");
+                autoToggle.Foreground = Theme("Mint");
+            }
+            var footerRow = Columns(Star(), new GridLength(10), GridLength.Auto);
+            footerRow.Margin = new Thickness(0, 12, 0, 0);
+            var shortcuts = Caption("Клавиши: Пробел — перевод · R — слово · E — пример · 1 / 2 — оценка", 0);
             shortcuts.FontSize = 12;
-            card.Children.Add(shortcuts);
+            shortcuts.VerticalAlignment = VerticalAlignment.Center;
+            Put(footerRow, shortcuts, 0, 0);
+            Put(footerRow, autoToggle, 0, 2);
+            card.Children.Add(footerRow);
             var panel = Card(card, 24);
-            panel.Background = Color("#251F35");
-            panel.MinHeight = 270;
+            panel.Background = Theme("SurfaceElevated");
+            panel.MinHeight = 278;
             body.Children.Add(panel);
+            if (!lesson.Revealed && progress.Data.AutoPronounce) voice.Play(word);
             if (focusMain) Focus(main);
             else FocusPage();
         }
@@ -381,7 +413,8 @@ namespace Wordspace
         {
             voice.Stop();
             Page("practice", 1040);
-            PageTitle("Тренировка · " + StudyLevel.Id, "Выбирай формат или интерактивный челлендж. Можно тренировать весь уровень или отдельную тему.");
+            PageTitle("Тренировка · " + StudyLevel.Id, "Выбирай формат или интерактивный челлендж. Можно тренировать любой уровень, тему или избранные слова.");
+            body.Children.Add(LevelSwitcher(ShowPractice));
 
             var levelTopics = catalog.Topics.Where(t => t.Level == StudyLevel.Id).ToArray();
             if (practiceTopicFilter > levelTopics.Length) practiceTopicFilter = 0;
@@ -407,6 +440,7 @@ namespace Wordspace
             var scopedWords = selectedTopic == null ? PracticeWords() : selectedTopic.Words;
             int seen = scopedWords.Count(progress.HasSeen);
             int due = scopedWords.Count(word => progress.Status(word) == WordStatus.Due);
+            int favCount = (selectedTopic == null ? catalog.Words : selectedTopic.Words).Count(progress.IsFavorite);
             bool hasContext = scopedWords.Any(word => progress.HasSeen(word) && Quiz.GapFor(word) != null);
             bool hasSentences = scopedWords.Any(word => progress.HasSeen(word) && Quiz.SentenceParts(word.Example).Length >= 3);
 
@@ -419,7 +453,7 @@ namespace Wordspace
                                   : Button("Начать контрольную", () => OpenQuiz(Mode.Mixed, selectedTopic), "Primary", "play");
             Put(top, start, 0, 3);
             var mixedCard = Card(top);
-            mixedCard.Background = Color("#28223B");
+            mixedCard.Background = Theme("SurfaceElevated");
             body.Children.Add(mixedCard);
 
             var formats = new UniformGrid { Columns = compact ? 2 : 3, Margin = new Thickness(-5, 8, -5, 0) };
@@ -429,9 +463,13 @@ namespace Wordspace
                 label.Margin = new Thickness(0, 7, 0, 0);
                 var tile = Stack(Badge(format.Icon, format.Theme, 38), label, Caption(format.Description, 3));
                 string hint = "";
-                if (format.Mode == Mode.Review && due == 0)
+                if (format.Mode == Mode.Sprint)
+                    hint = "";
+                else if (format.Mode == Mode.Favorites && favCount == 0)
+                    hint = "Отметь слова звёздочкой ☆ в словаре или карточках.";
+                else if (format.Mode == Mode.Review && due == 0)
                     hint = "Пока нет слов на повторение.";
-                else if (seen == 0)
+                else if (format.Mode != Mode.Favorites && seen == 0)
                     hint = "Сначала пройди несколько карточек.";
                 else if (format.Mode == Mode.Matching && seen < 2)
                     hint = "Нужно минимум 2 пройденных слова.";
@@ -443,7 +481,12 @@ namespace Wordspace
                 else
                 {
                     var capturedMode = format.Mode;
-                    var open = Button(capturedMode == Mode.Review ? "Начать · " + due : "Начать", () => OpenQuiz(capturedMode, selectedTopic));
+                    string btnLabel = capturedMode == Mode.Review ? "Начать · " + due
+                        : capturedMode == Mode.Favorites ? "Начать · " + favCount
+                        : capturedMode == Mode.Sprint ? "Поехали!"
+                        : "Начать";
+                    var open = Button(btnLabel, () => OpenQuiz(capturedMode, selectedTopic),
+                        capturedMode == Mode.Sprint ? "Primary" : "Action");
                     AutomationProperties.SetName(open, "Начать: " + format.Title);
                     open.HorizontalAlignment = HorizontalAlignment.Left;
                     open.Margin = new Thickness(0, 9, 0, 0);
@@ -469,7 +512,8 @@ namespace Wordspace
             ResetQuestionUiState();
             quizBack = back ?? ShowPractice;
             quizBackLabel = backLabel ?? "К тренировкам";
-            quiz = new Quiz(mode, topic, PracticeWords(), progress, random, retry);
+            var pool = (mode == Mode.Favorites && topic == null) ? catalog.Words : PracticeWords();
+            quiz = new Quiz(mode, topic, pool, progress, random, retry);
             RenderQuiz(true);
         }
 

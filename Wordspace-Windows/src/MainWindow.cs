@@ -21,12 +21,20 @@ namespace Wordspace
         private readonly Catalog catalog;
         private readonly LearningProgress progress;
         private readonly bool isOwner = Program.IsOwner();
-        private CourseLevel StudyLevel { get { return progress.Level ?? (isOwner ? CourseLevel.All[0] : null); } }
+        private CourseLevel StudyLevel
+        {
+            get
+            {
+                var chosen = string.IsNullOrEmpty(progress.Data.SelectedLevel) ? null : CourseLevel.Find(progress.Data.SelectedLevel);
+                return chosen ?? progress.Level ?? (isOwner ? CourseLevel.All[0] : null);
+            }
+        }
         private readonly Pronunciation voice;
         private readonly Random random = new Random();
         private readonly ScrollViewer scroller;
         private readonly Border noticeBar;
         private readonly TextBlock notice;
+        private readonly Button streakButton;
         private readonly Button scoreButton;
         private readonly Dictionary<string, Button> navigation = new Dictionary<string, Button>();
         private readonly ImageSource heroArt;
@@ -66,6 +74,8 @@ namespace Wordspace
             { "check", "M 5,12 L 10,17 19,7" },
             { "trophy", "M 8,4 L 16,4 16,10 A 4,4 0 0 1 8,10 Z M 8,6 L 4,6 4,8 Q 4,12 8,12 M 16,6 L 20,6 20,8 Q 20,12 16,12 M 12,14 L 12,20 M 8,20 L 16,20" },
             { "back", "M 10,5 L 3,12 10,19 M 3,12 L 21,12" },
+            { "flame", "M 12,21 C 16,21 19,18 19,14.5 C 19,11.5 17,9.5 16,8.5 C 16.2,10.5 15,11.7 13.7,11.5 C 14.7,7.7 12.6,4.4 11,3 C 11.2,6.6 8.5,8.7 7,10.8 C 5.6,12.5 5,13.9 5,15.2 C 5,18.7 8,21 12,21 Z" },
+            { "star", "M 12,3 L 14.9,8.9 L 21.4,9.8 L 16.7,14.4 L 17.8,20.8 L 12,17.8 L 6.2,20.8 L 7.3,14.4 L 2.6,9.8 L 9.1,8.9 Z" },
         };
 
         public MainWindow(Catalog catalog, LearningProgress progress)
@@ -100,6 +110,7 @@ namespace Wordspace
             var glassBackdrop = GlassBackdrop();
             Grid.SetRowSpan(glassBackdrop, 3);
             Put(shell, glassBackdrop, 0, 0);
+            streakButton = Button("", () => OpenCoursePage(ShowProgress), "Nav");
             scoreButton = Button("", () => OpenCoursePage(ShowProgress), "Nav");
             Put(shell, Header(), 0, 0);
             scroller = new ScrollViewer
@@ -301,6 +312,52 @@ namespace Wordspace
             return button;
         }
 
+        private Button FavoriteButton(Word word, Action onChanged)
+        {
+            bool fav = progress.IsFavorite(word);
+            var button = Button("", () =>
+            {
+                bool nowFav = progress.ToggleFavorite(word);
+                ShowNotice(nowFav ? "Добавлено в избранное ★: " + word.English : "Убрано из избранного: " + word.English);
+                if (onChanged != null) onChanged();
+            }, "Action");
+            button.Content = Text(fav ? "★" : "☆", 17, fav ? Accent("yellow") : Theme("Muted"), true);
+            button.Padding = new Thickness(9, 4, 9, 4);
+            button.MinHeight = 34;
+            if (fav)
+            {
+                button.Background = Tint("yellow");
+                button.BorderBrush = Accent("yellow");
+            }
+            button.ToolTip = fav ? "Убрать из избранного" : "Добавить в избранное";
+            AutomationProperties.SetName(button, (fav ? "Убрать из избранного: " : "В избранное: ") + word.English);
+            return button;
+        }
+
+        private WrapPanel LevelSwitcher(Action onChanged)
+        {
+            var bar = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
+            var placementId = progress.Level != null ? progress.Level.Id : null;
+            foreach (var level in CourseLevel.All)
+            {
+                var lvl = level;
+                bool active = StudyLevel != null && StudyLevel.Id == lvl.Id;
+                string label = lvl.Id + (placementId == lvl.Id ? " ★" : "");
+                var pill = Button(label, () =>
+                {
+                    if (StudyLevel != null && StudyLevel.Id == lvl.Id) return;
+                    progress.SetSelectedLevel(lvl.Id);
+                    practiceTopicFilter = 0;
+                    if (onChanged != null) onChanged();
+                }, active ? "Primary" : "Pill");
+                pill.Margin = new Thickness(0, 0, 6, 6);
+                pill.ToolTip = lvl.Id + " — " + lvl.Title + (placementId == lvl.Id ? " (твой уровень по тесту)" : "");
+                if (!active) pill.Foreground = Accent(lvl.Theme);
+                bar.Children.Add(pill);
+            }
+            return bar;
+        }
+
         private Button ExampleSound(Word word)
         {
             var button = Button("Озвучить пример", () => voice.SpeakExample(word), "Action", "volume");
@@ -381,13 +438,21 @@ namespace Wordspace
             tabs.HorizontalAlignment = HorizontalAlignment.Center;
             tabs.VerticalAlignment = VerticalAlignment.Center;
             Put(header, tabs, 0, 1);
+            streakButton.VerticalAlignment = VerticalAlignment.Center;
+            streakButton.MinWidth = 44;
+            streakButton.Margin = new Thickness(0, 0, 6, 0);
+            streakButton.Padding = new Thickness(8, 6, 8, 6);
+            streakButton.Background = Color("#3A2937");
+            streakButton.BorderBrush = Color("#6E4B5E");
+            WindowChrome.SetIsHitTestVisibleInChrome(streakButton, true);
+
             scoreButton.VerticalAlignment = VerticalAlignment.Center;
             scoreButton.MinWidth = 48;
             scoreButton.Margin = new Thickness(0, 0, 7, 0);
             scoreButton.Padding = new Thickness(8, 6, 8, 6);
             scoreButton.Background = Theme("GlassPill");
             WindowChrome.SetIsHitTestVisibleInChrome(scoreButton, true);
-            var right = Row(scoreButton, WindowButtons());
+            var right = Row(streakButton, scoreButton, WindowButtons());
             right.VerticalAlignment = VerticalAlignment.Center;
             Put(header, right, 0, 2);
             var titleGlass = new Grid();
@@ -426,6 +491,14 @@ namespace Wordspace
                 entry.Value.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
                 AutomationProperties.SetItemStatus(entry.Value, active ? "Текущий раздел" : "");
             }
+            int streak = progress.CurrentStreak();
+            var flame = Glyph("flame", Accent("peach"), 16);
+            flame.Margin = new Thickness(0, 0, 5, 0);
+            streakButton.Content = Row(flame, Text(streak.ToString(), 15, Accent("peach"), true));
+            streakButton.Visibility = StudyLevel != null ? Visibility.Visible : Visibility.Collapsed;
+            AutomationProperties.SetName(streakButton, "Серия дней: " + PluralDays(streak));
+            streakButton.ToolTip = "Серия занятий: " + PluralDays(streak) + " · Сегодня: " + progress.TodayCount + "/" + LearningProgress.DailyGoal;
+
             var prize = Glyph("trophy", Accent("yellow"));
             prize.Margin = new Thickness(0, 0, 6, 0);
             scoreButton.Content = Row(prize, Text(progress.Data.Points.ToString(), 15, Accent("yellow"), true));
@@ -519,15 +592,16 @@ namespace Wordspace
             refresh();
 
             var title = Columns(Star(), GridLength.Auto);
-            title.Margin = new Thickness(0, 0, 0, 11);
+            title.Margin = new Thickness(0, 0, 0, 10);
             Put(title, Stack(Text("Твой маршрут · " + StudyLevel.Id, 24, null, true),
                 Caption("Пройдено уроков: " + topics.Count(topic => progress.Data.CompletedTopics.Contains(topic.Id)) +
                     " из " + topics.Length + "  ·  Закреплено слов: " + words.Count(progress.IsMastered) + " из " + words.Length, 3)), 0, 0);
             var all = Button("Словарь · " + catalog.Words.Length, OpenDictionary, "Nav", "book");
             all.VerticalAlignment = VerticalAlignment.Bottom;
             Put(title, all, 0, 1);
-            Put(board, Stack(title, results), 0, 0);
+            Put(board, Stack(title, LevelSwitcher(ShowOverview), results), 0, 0);
 
+            var dailyGoal = DailyGoalCard();
             var goal = PointsCard();
             var daily = DailyCard();
             int due = words.Count(word => progress.Status(word) == WordStatus.Due);
@@ -535,27 +609,30 @@ namespace Wordspace
             review.IsEnabled = due > 0;
             if (compact)
             {
-                var side = Columns(Star(), new GridLength(10), Star(), new GridLength(10), GridLength.Auto);
+                var side = Columns(Star(), new GridLength(10), Star(), new GridLength(10), Star());
                 side.Margin = new Thickness(0, 12, 0, 0);
-                Put(side, goal, 0, 0);
-                Put(side, daily, 0, 2);
-                review.VerticalAlignment = VerticalAlignment.Top;
-                Put(side, review, 0, 4);
+                Put(side, dailyGoal, 0, 0);
+                Put(side, goal, 0, 2);
+                Put(side, daily, 0, 4);
+                review.Margin = new Thickness(0, 10, 0, 0);
+                review.HorizontalAlignment = HorizontalAlignment.Left;
                 body.Children.Add(board);
                 body.Children.Add(side);
+                body.Children.Add(review);
             }
             else
             {
+                goal.Margin = new Thickness(0, 10, 0, 0);
                 daily.Margin = new Thickness(0, 10, 0, 10);
-                Put(board, Stack(goal, daily, review), 0, 2);
+                Put(board, Stack(dailyGoal, goal, daily, review), 0, 2);
                 body.Children.Add(board);
             }
         }
 
         private Border Hero()
         {
-            var hero = Columns(Star(1.05), Star());
-            hero.Height = compact ? 252 : 278;
+            var hero = Columns(Star(1.12), Star(.92));
+            hero.Height = compact ? 264 : 292;
             hero.ClipToBounds = true;
             Put(hero, SpaceArtwork(), 0, 1);
 
@@ -564,22 +641,41 @@ namespace Wordspace
             string startLabel = topic == null ? "Тренировать слова" : topic.Words.Any(progress.HasSeen) ? "Продолжить урок" : "Начать урок";
             var start = Button(startLabel, () => { if (topic == null) ShowPractice(); else OpenLesson(topic, null, ShowOverview); }, "Primary", "play");
             start.Margin = new Thickness(0, 0, 8, 0);
-            var controls = Row(start, Button("Тест уровня", ShowPlacementIntro, "Action", "target"));
-            controls.Margin = new Thickness(0, 17, 0, 0);
-            var subtitle = Caption("Учи слова по карточкам и проверяй себя, пока не запомнишь.", 8);
-            var label = Text("АНГЛИЙСКИЙ  ·  " + StudyLevel.Id + "  " + StudyLevel.Title.ToUpperInvariant(), 12, Theme("Violet"), true);
+            var sprint = Button("Спринт · 5 слов", () => OpenQuiz(Mode.Sprint), "Action", "flame");
+            sprint.Margin = new Thickness(0, 0, 8, 0);
+            var controls = Row(start, sprint, Button("Тест уровня", ShowPlacementIntro, "Action", "target"));
+            controls.Margin = new Thickness(0, 18, 0, 0);
+            var subtitle = Caption("Карточки с озвучкой, 12 интерактивных тренажёров, избранные слова и диалоги с ИИ.", 8);
+            var pillIcon = Glyph("sparkle", Accent(StudyLevel.Theme), 14);
+            pillIcon.Margin = new Thickness(0, 0, 6, 0);
+            var labelChip = new Border
+            {
+                Background = Tint(StudyLevel.Theme),
+                BorderBrush = Accent(StudyLevel.Theme),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(11, 4, 11, 4),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Child = Row(pillIcon, Text("АНГЛИЙСКИЙ  ·  " + StudyLevel.Id + "  " + StudyLevel.Title.ToUpperInvariant(), 11, Accent(StudyLevel.Theme), true))
+            };
             var lineOne = Text("Твой английский", compact ? 30 : 39, null, true);
-            lineOne.Margin = new Thickness(0, 8, 0, -2);
+            lineOne.Margin = new Thickness(0, 10, 0, -2);
             var lineTwo = Text("выходит на орбиту.", compact ? 30 : 39, Theme("Violet"), true);
-            var copy = Stack(label, lineOne, lineTwo, subtitle, controls);
+            var copy = Stack(labelChip, lineOne, lineTwo, subtitle, controls);
             copy.VerticalAlignment = VerticalAlignment.Center;
-            copy.Margin = new Thickness(26, 13, 0, 13);
+            copy.Margin = new Thickness(28, 14, 0, 14);
             copy.SetValue(Panel.ZIndexProperty, 1);
             Put(hero, copy, 0, 0);
+            var heroGrid = new Grid();
+            heroGrid.Children.Add(hero);
+            heroGrid.Children.Add(new Border
+            {
+                Height = 1, VerticalAlignment = VerticalAlignment.Top, Background = Theme("GlassReflection"), IsHitTestVisible = false
+            });
             return new Border
             {
-                Background = Theme("WindowGlass"), BorderBrush = Theme("Border"),
-                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(19), Child = hero
+                Background = Theme("HeroGlass"), BorderBrush = Theme("Border"),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(22), Child = heroGrid
             };
         }
 
@@ -594,19 +690,30 @@ namespace Wordspace
         private Button TopicTile(Topic topic)
         {
             int seen = topic.Words.Count(progress.HasSeen);
+            bool completed = progress.Data.CompletedTopics.Contains(topic.Id);
             var tile = Button("", () => OpenLesson(topic, null, ShowOverview), "Tile");
             tile.Margin = new Thickness(5, 5, 5, 5);
-            tile.MinHeight = 139;
+            tile.MinHeight = 144;
             var header = Columns(Star(), GridLength.Auto);
-            Put(header, Badge(topic.Icon, topic.Theme, 38), 0, 0);
-            string status = progress.Data.CompletedTopics.Contains(topic.Id) ? "Пройдено" : PointsText(CourseLevel.Find(topic.Level).LessonPoints);
-            Put(header, Text(topic.Level + "  ·  " + status, 12, Theme("Muted"), true), 0, 1);
+            Put(header, Badge(topic.Icon, topic.Theme, 40), 0, 0);
+            string status = completed ? "✓ Пройдено" : topic.Level + " · " + PointsText(CourseLevel.Find(topic.Level).LessonPoints);
+            var statusPill = new Border
+            {
+                Background = completed ? Tint("mint") : Color("#222338"),
+                BorderBrush = completed ? Color("#5CA886") : Color("#3A3B56"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(7, 3, 7, 3),
+                VerticalAlignment = VerticalAlignment.Top,
+                Child = Text(status, 11, completed ? Theme("Mint") : Theme("Muted"), true)
+            };
+            Put(header, statusPill, 0, 1);
             var name = Text(topic.Title, 16, null, true);
-            name.Margin = new Thickness(0, 8, 0, 0);
+            name.Margin = new Thickness(0, 9, 0, 0);
             var foot = Columns(Star(), new GridLength(8), GridLength.Auto);
-            foot.Margin = new Thickness(0, 10, 0, 0);
+            foot.Margin = new Thickness(0, 11, 0, 0);
             Put(foot, Meter(seen, topic.Words.Length, Accent(topic.Theme), topic.Title, 5), 0, 0);
-            Put(foot, Text(seen + " / " + topic.Words.Length, 13, Theme("Muted")), 0, 2);
+            Put(foot, Text(seen + " / " + topic.Words.Length, 12, Theme("Muted"), true), 0, 2);
             tile.Content = Stack(header, name, Caption(topic.Description, 3), foot);
             AutomationProperties.SetName(tile, topic.Title + ", " + seen + " из " + topic.Words.Length + " пройдено");
             return tile;
@@ -616,32 +723,40 @@ namespace Wordspace
         {
             var word = catalog.WordOfDay(progress.Today, StudyLevel.Id);
             var line = Columns(Star(), GridLength.Auto);
-            Put(line, Text(word.English, 23, null, true), 0, 0);
-            Put(line, Sound(word), 0, 1);
+            Put(line, Text(word.English, 22, null, true), 0, 0);
+            var soundBtn = Sound(word);
+            soundBtn.Margin = new Thickness(0, 0, 5, 0);
+            var favBtn = FavoriteButton(word, ShowOverview);
+            Put(line, Row(soundBtn, favBtn), 0, 1);
+            var example = Caption("«" + word.Example + "»", 7);
+            example.FontSize = 13;
             var open = Button("Открыть карточку", () => OpenLesson(word.Topic, word, ShowOverview), "Nav");
             open.HorizontalAlignment = HorizontalAlignment.Left;
-            open.Margin = new Thickness(-8, 2, 0, -6);
-            var card = Card(Stack(Text("СЛОВО ДНЯ", 12, Theme("Violet"), true), line, Caption(word.Russian, 0), open), 14);
-            card.Background = Color("#27203A");
+            open.Margin = new Thickness(-8, 4, 0, -6);
+            var card = Card(Stack(Text("СЛОВО ДНЯ  ·  " + word.Topic.Level, 11, Theme("Violet"), true), line, Caption(word.Russian, 2), example, open), 15);
+            card.Background = Color("#241C3A");
             return card;
         }
 
         private void ShowProgress()
         {
-            Page("progress", 900);
-            PageTitle("Очки и награды", "Завершай уроки, отвечай в тренировках и набирай очки в диалогах.");
+            Page("progress", 940);
+            PageTitle("Очки и награды", "Отслеживай серию дней, прогресс по всем уровням A1–C2 и открывай космические достижения.");
             int seen = catalog.Words.Count(progress.HasSeen);
             int mastered = catalog.Words.Count(progress.IsMastered);
+            int favCount = progress.Data.Favorites != null ? progress.Data.Favorites.Count : 0;
             string accuracy = progress.Data.Answers == 0 ? "—" : Math.Round(100.0 * progress.Data.Correct / progress.Data.Answers) + "%";
-            var stats = new UniformGrid { Columns = 4, Margin = new Thickness(-5, 0, -5, 11) };
+            var stats = new UniformGrid { Columns = 4, Margin = new Thickness(-5, 0, -5, 12) };
             stats.Children.Add(Stat("book", "mint", seen.ToString(), "Пройдено слов"));
             stats.Children.Add(Stat("check", "violet", mastered.ToString(), "Закреплено слов"));
             stats.Children.Add(Stat("target", "blue", accuracy, "Точность ответов"));
-            stats.Children.Add(Stat("trophy", "yellow", progress.Data.Points.ToString(), "Всего очков"));
+            stats.Children.Add(Stat("trophy", "yellow", progress.Data.Points.ToString(), "Всего очков · ★ " + favCount));
             body.Children.Add(stats);
+            body.Children.Add(WeekActivityCard());
+            body.Children.Add(LevelBreakdownCard());
             body.Children.Add(RewardShelf());
             body.Children.Add(Actions(Button("Открыть рейтинг", ShowRanking, "Primary", "trophy")));
-            body.Children.Add(Caption("Урок: 10–25 очков при первом завершении. Правильный ответ: 2–7. " +
+            body.Children.Add(Caption("Урок: 10–25 очков при первом завершении. Правильный ответ: 2–7 (+бонус за комбо-серию). " +
                 "За реплику в диалоге можно получить больше очков на сложном уровне.", 14));
         }
 

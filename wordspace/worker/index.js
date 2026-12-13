@@ -72,22 +72,25 @@ function escapeHtml(text) {
 
 async function rankingPage(db) {
   const players = await standings(db);
-  const list = players.length ? `<ol class="board">${players.map(player =>
-    `<li><strong>${escapeHtml(player.name)}</strong><span>${player.level}</span><b>${player.points}</b></li>`).join('')}</ol>`
+  const list = players.length ? `<ol class="board">${players.map((player, i) =>
+    `<li class="${i < 3 ? 'top-' + (i + 1) : ''}"><strong>${escapeHtml(player.name)}</strong><span class="lvl">${player.level}</span><b>${player.points}</b></li>`).join('')}</ol>`
     : '<p class="empty">Таблица пока пуста. Первый результат можно добавить из Wordspace для Windows.</p>';
   return new Response(`<!doctype html>
     <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#13131d"><title>Дружеский рейтинг · Wordspace</title>
+    <meta name="theme-color" content="#0d0e19"><title>Дружеский рейтинг · Wordspace</title>
     <style>
-    *{box-sizing:border-box}body{margin:0;background:#13131d;color:#f7f5ff;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
-    header{background:#1b1b28;border-bottom:1px solid #343449;padding:19px max(5%,calc((100vw - 820px)/2))}
-    a{color:#d5bdfd;font-weight:700;text-decoration:none}a:hover{text-decoration:underline}
-    main{max-width:860px;margin:42px auto;padding:0 20px}h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.04;margin:0 0 11px;letter-spacing:-.04em}
-    p{color:#bbb7cf;margin:0 0 22px}.board,.empty{background:#1b1b28;border:1px solid #343449;border-radius:20px;padding:12px 18px}
-    .board{list-style:none;counter-reset:place}.board li{display:grid;grid-template-columns:30px minmax(0,1fr) 44px auto;align-items:center;gap:12px;border-bottom:1px solid #343449;padding:10px 0}
-    .board li::before{counter-increment:place;content:counter(place);color:#e7ca91}.board li:last-child{border-bottom:0}
-    .board span{color:#bbb7cf}.board b{color:#baf5c2}.board strong{overflow-wrap:anywhere}
-    </style></head><body><header><a href="/">Wordspace</a></header><main><h1>Дружеский рейтинг</h1>
+    *{box-sizing:border-box}body{margin:0;background:#0d0e19;color:#f8f6ff;font:16px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+    background-image:radial-gradient(ellipse 52% 45% at 10% 4%,rgba(114,78,206,.34),transparent 72%),radial-gradient(ellipse 48% 44% at 92% 10%,rgba(56,128,198,.26),transparent 72%);min-height:100vh}
+    header{background:rgba(16,17,30,.78);backdrop-filter:blur(16px);border-bottom:1px solid rgba(182,168,232,.2);padding:18px max(5%,calc((100vw - 820px)/2));display:flex;justify-content:space-between;align-items:center}
+    a{color:#d1baff;font-weight:700;text-decoration:none}a:hover{text-decoration:underline}
+    main{max-width:860px;margin:40px auto;padding:0 20px}h1{font-size:clamp(2rem,6vw,3.15rem);line-height:1.06;margin:0 0 10px;letter-spacing:-.045em}
+    p{color:#b5b2cc;margin:0 0 22px}.board,.empty{background:rgba(27,27,44,.78);border:1px solid rgba(182,168,232,.22);border-radius:22px;padding:12px 20px;backdrop-filter:blur(12px)}
+    .board{list-style:none;counter-reset:place}.board li{display:grid;grid-template-columns:36px minmax(0,1fr) 56px auto;align-items:center;gap:12px;border-bottom:1px solid rgba(182,168,232,.14);padding:12px 0}
+    .board li::before{counter-increment:place;content:counter(place);font-weight:800;color:#8f8ca9;text-align:center}
+    .board li.top-1::before{color:#f7dc94}.board li.top-2::before{color:#d7e0f2}.board li.top-3::before{color:#f5bc9e}
+    .board li:last-child{border-bottom:0}.lvl{color:#d1baff;background:rgba(62,46,88,.6);border:1px solid rgba(209,186,255,.25);border-radius:8px;padding:2px 8px;text-align:center;font-size:.82rem;font-weight:700}
+    .board b{color:#b6f7c6;font-size:1.05rem}.board strong{overflow-wrap:anywhere}
+    </style></head><body><header><a href="/">← Wordspace</a><a href="/windows">Скачать для Windows</a></header><main><h1>Дружеский рейтинг</h1>
     <p>Очки, которые игроки опубликовали в приложении Wordspace для Windows.</p>${list}</main></body></html>`,
   { headers: { ...apiHeaders, 'Content-Type': 'text/html; charset=utf-8' } });
 }
@@ -143,12 +146,27 @@ async function releaseRoute(request, bucket, path) {
       'Cache-Control':'no-cache','ETag':file.httpEtag}});
   }
   if (path !== '/windows' && path !== '/windows/') return new Response(null, {status:404});
-  return new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Wordspace для Windows</title><link rel="stylesheet" href="/styles.css"><main class="shell" style="max-width:680px;padding-block:48px">
-    <a href="/">Wordspace</a><h1>Wordspace для Windows · ${current.version}</h1>
-    <p>Начиная с версии 2.5 приложение загружает подписанные обновления в фоне и устанавливает их при следующем запуске.</p>
-    <p><a class="btn primary" href="/windows/Wordspace.exe" download>Скачать Wordspace.exe</a></p>
-    <h2>Как обновиться</h2><p>Закрой Wordspace и замени старый Wordspace.exe скачанным файлом. Оставь папку ai рядом с ним для локальных диалогов. Очки, слова и результат теста сохранятся в твоём профиле Windows.</p></main></html>`,
+  return new Response(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0d0e19"><title>Wordspace для Windows · ${current.version}</title><link rel="stylesheet" href="/styles.css"></head>
+    <body><div class="ambient" aria-hidden="true"></div><main class="shell" style="max-width:760px;padding-block:48px">
+    <a class="text-link" href="/">← Вернуться на сайт Wordspace</a>
+    <section class="panel" style="padding:28px;margin-top:16px">
+      <span class="pill-badge">Windows · Версия ${current.version}</span>
+      <h1 style="margin:14px 0 10px;font-size:clamp(1.9rem,4.5vw,2.75rem);letter-spacing:-.04em">Wordspace для Windows</h1>
+      <p style="color:var(--muted);line-height:1.55">96 тем и 1 536 слов от A1 до C2, офлайн-озвучка, 12 интерактивных тренажёров, избранные слова ★, спринт дня, серия дней и локальные диалоги с ИИ.</p>
+      <div class="actions" style="margin-top:20px">
+        <a class="button primary" href="/windows/Wordspace.exe" download>Скачать Wordspace.exe (${current.version})</a>
+        <a class="button secondary" href="https://github.com/almaprel88-rgb/wordspace" target="_blank" rel="noopener">Исходный код на GitHub</a>
+      </div>
+      <h2 style="margin:26px 0 8px;font-size:1.2rem">Что нового в 2.8</h2>
+      <ul style="color:var(--muted);line-height:1.65;padding-inline-start:1.25rem;margin:0">
+        <li>Обновлённый космический стеклянный дизайн, живой счётчик серии дней и цель дня.</li>
+        <li>Переключатель уровней A1–C2 в Обзоре, Тренировках и Диалогах + прогресс по всем уровням.</li>
+        <li>Избранные слова ★, авто-озвучка карточек, озвучка примеров грамматики и быстрый «Спринт дня · 5 слов».</li>
+      </ul>
+      <h2 style="margin:24px 0 8px;font-size:1.2rem">Как обновиться</h2>
+      <p style="color:var(--muted);line-height:1.55">Начиная с версии 2.5 приложение само скачивает подписанные обновления в фоне и ставит их при следующем запуске. Для ручной установки закрой Wordspace и замени старый <code>Wordspace.exe</code> скачанным файлом (папку <code>ai</code> оставь рядом). Весь прогресс, слова, избранное и очки сохранятся.</p>
+    </section></main></body></html>`,
     {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }
 

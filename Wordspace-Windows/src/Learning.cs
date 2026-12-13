@@ -144,6 +144,9 @@ namespace Wordspace
             new Reward(300, "Звёздный словарь", "sparkle", "pink"),
             new Reward(600, "Мастер Wordspace", "trophy", "yellow"),
             new Reward(1200, "Легенда орбиты", "bolt", "mint"),
+            new Reward(2000, "Навигатор смыслов", "target", "blue"),
+            new Reward(3000, "Голос галактики", "message", "pink"),
+            new Reward(5000, "Командор Wordspace", "flame", "yellow"),
         };
     }
 
@@ -169,6 +172,9 @@ namespace Wordspace
         public string RankingToken { get; set; }
         public string RankingName { get; set; }
         public List<string> CompletedTopics { get; set; }
+        public List<string> Favorites { get; set; }
+        public bool AutoPronounce { get; set; }
+        public string SelectedLevel { get; set; }
         public int Correct { get; set; }
         public int Answers { get; set; }
 
@@ -177,6 +183,7 @@ namespace Wordspace
             Words = new Dictionary<string, WordProgress>(StringComparer.Ordinal);
             Days = new Dictionary<string, int>(StringComparer.Ordinal);
             CompletedTopics = new List<string>();
+            Favorites = new List<string>();
         }
     }
 
@@ -188,6 +195,7 @@ namespace Wordspace
         private readonly Func<DateTime> clock;
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
         public readonly ProgressData Data;
+        public const int DailyGoal = 12;
         public bool Saved { get; private set; }
         public DateTime Today { get { return clock().Date; } }
         public CourseLevel Level { get { return Data.Placement == null ? null : CourseLevel.Find(Data.Placement.Level); } }
@@ -198,6 +206,7 @@ namespace Wordspace
             this.clock = clock;
             Data = Read();
             if (Data.CompletedTopics == null) Data.CompletedTopics = new List<string>();
+            if (Data.Favorites == null) Data.Favorites = new List<string>();
             if (Data.Version < 2)
             {
                 Data.Points = Math.Max(Data.Points, Data.Xp);
@@ -232,9 +241,60 @@ namespace Wordspace
             return Data.Days.TryGetValue(Key(day), out count) ? count : 0;
         }
 
+        public int TodayCount { get { return ActivityOn(Today); } }
+
+        public int CurrentStreak()
+        {
+            int streak = 0;
+            DateTime cursor = ActivityOn(Today) > 0 ? Today : Today.AddDays(-1);
+            while (ActivityOn(cursor) > 0)
+            {
+                streak++;
+                cursor = cursor.AddDays(-1);
+            }
+            return streak;
+        }
+
+        public bool IsFavorite(Word word)
+        {
+            return word != null && Data.Favorites != null && Data.Favorites.Contains(word.Id);
+        }
+
+        public bool ToggleFavorite(Word word)
+        {
+            if (word == null) return false;
+            if (Data.Favorites == null) Data.Favorites = new List<string>();
+            bool added;
+            if (Data.Favorites.Contains(word.Id))
+            {
+                Data.Favorites.Remove(word.Id);
+                added = false;
+            }
+            else
+            {
+                Data.Favorites.Add(word.Id);
+                added = true;
+            }
+            Save();
+            return added;
+        }
+
+        public void SetAutoPronounce(bool enabled)
+        {
+            Data.AutoPronounce = enabled;
+            Save();
+        }
+
+        public void SetSelectedLevel(string levelId)
+        {
+            Data.SelectedLevel = levelId;
+            Save();
+        }
+
         public void RecordPlacement(PlacementResult result)
         {
             Data.Placement = result;
+            if (result != null) Data.SelectedLevel = result.Level;
             Save();
         }
 
@@ -381,6 +441,7 @@ namespace Wordspace
     {
         ToRussian, ToEnglish, Writing, Listening, Context, Dictation, GapWriting,
         Matching, Scramble, SentenceBuilder, TrueFalse,
+        Sprint, Favorites,
         Mixed, Review
     }
 
@@ -414,6 +475,8 @@ namespace Wordspace
             new Format(Mode.Dictation, "Диктант", "Послушай запись и напечатай слово или выражение по-английски.", "headset", "violet"),
             new Format(Mode.GapWriting, "Восстанови фразу", "Впиши пропущенное английское слово или выражение по переводу предложения.", "pencil", "mint"),
             new Format(Mode.Review, "Работа над ошибками", "Повтори сложные слова и те, для которых пришло время.", "repeat", "pink"),
+            new Format(Mode.Sprint, "Спринт дня · 5 слов", "Быстрая разминка на 5 заданий: блиц, сборка слова, аудирование и перевод.", "flame", "peach"),
+            new Format(Mode.Favorites, "Избранные слова", "Тренируй только те слова, которые ты отметил звёздочкой ★.", "star", "yellow"),
             new Format(Mode.Mixed, "Смешанная контрольная", "До 16 интерактивных заданий: сборка слов, конструктор фраз, блиц, перевод и письмо.", "bolt", "violet")
         };
     }
@@ -484,12 +547,34 @@ namespace Wordspace
             Topic = topic;
             var allScope = (words ?? new Word[0]).ToArray();
             var candidates = topic == null ? allScope : topic.Words;
-            var eligible = retry ?? candidates.Where(word =>
-                mode == Mode.Review ? progress.Status(word) == WordStatus.Due : progress.HasSeen(word));
+            IEnumerable<Word> eligible;
+            if (retry != null)
+            {
+                eligible = retry;
+            }
+            else if (mode == Mode.Favorites)
+            {
+                eligible = candidates.Where(progress.IsFavorite);
+            }
+            else if (mode == Mode.Sprint)
+            {
+                var seenOrFav = candidates.Where(word => progress.HasSeen(word) || progress.IsFavorite(word)).ToArray();
+                eligible = seenOrFav.Length > 0 ? seenOrFav : candidates;
+            }
+            else
+            {
+                eligible = candidates.Where(word =>
+                    mode == Mode.Review ? progress.Status(word) == WordStatus.Due : progress.HasSeen(word));
+            }
             if (mode == Mode.Context || mode == Mode.GapWriting) eligible = eligible.Where(word => GapFor(word) != null);
             if (mode == Mode.SentenceBuilder) eligible = eligible.Where(word => SentenceParts(word.Example).Length >= 3);
             IEnumerable<Word> queue = Shuffle(eligible, random);
             if (mode == Mode.Review) queue = queue.OrderByDescending(progress.IsDifficult);
+            if (mode == Mode.Sprint)
+                queue = queue
+                    .OrderByDescending(word => progress.Status(word) == WordStatus.Due)
+                    .ThenByDescending(progress.IsFavorite)
+                    .ThenByDescending(progress.IsDifficult);
 
             if (mode == Mode.Matching)
             {
@@ -515,10 +600,11 @@ namespace Wordspace
                 Mode.Context, Mode.Dictation, Mode.GapWriting,
                 Mode.Scramble, Mode.SentenceBuilder, Mode.TrueFalse
             }, random);
-            Questions = queue.Take(16).Select((word, index) =>
+            int maxCount = mode == Mode.Sprint ? 5 : 16;
+            Questions = queue.Take(maxCount).Select((word, index) =>
             {
                 string gap = GapFor(word);
-                bool mixed = mode == Mode.Mixed || mode == Mode.Review;
+                bool mixed = mode == Mode.Mixed || mode == Mode.Review || mode == Mode.Sprint || mode == Mode.Favorites;
                 var format = mixed ? mixedFormats[index % mixedFormats.Length] : mode;
                 if (gap == null && (format == Mode.Context || format == Mode.GapWriting)) format = Mode.ToEnglish;
                 var sentenceAnswer = SentenceParts(word.Example);
