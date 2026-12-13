@@ -1,0 +1,10178 @@
+window.wordspaceTopics = [
+    {
+        "id":  "restaurant_a1",
+        "title":  "Заказ в ресторане",
+        "level":  "A1",
+        "theme":  "peach",
+        "icon":  "coffee",
+        "description":  "Как заказать еду, напитки и попросить счёт.",
+        "words":  [
+                      [
+                          "waiter",
+                          "официант",
+                          "Excuse me, waiter, can we see the menu?",
+                          "Извините, официант, можно нам меню?"
+                      ],
+                      [
+                          "napkin",
+                          "салфетка",
+                          "Could I have a clean napkin, please?",
+                          "Можно мне чистую салфетку, пожалуйста?"
+                      ],
+                      [
+                          "fork",
+                          "вилка",
+                          "I need a fork and a knife.",
+                          "Мне нужны вилка и нож."
+                      ],
+                      [
+                          "straw",
+                          "трубочка",
+                          "Could I get a straw for my iced tea?",
+                          "Можно мне трубочку для холодного чая?"
+                      ],
+                      [
+                          "dessert",
+                          "десерт",
+                          "Would you like some dessert after dinner?",
+                          "Хочешь десерт после ужина?"
+                      ],
+                      [
+                          "starter",
+                          "закуска",
+                          "We ordered warm soup as a starter.",
+                          "Мы заказали тёплый суп на закуску."
+                      ],
+                      [
+                          "no ice",
+                          "без льда",
+                          "Orange juice with no ice, please.",
+                          "Апельсиновый сок без льда, пожалуйста."
+                      ],
+                      [
+                          "to go",
+                          "с собой",
+                          "Can I get two coffees to go?",
+                          "Можно мне два кофе с собой?"
+                      ],
+                      [
+                          "delicious",
+                          "очень вкусный",
+                          "This pasta is really delicious.",
+                          "Эта паста действительно очень вкусная."
+                      ],
+                      [
+                          "tasty",
+                          "вкусный",
+                          "The local street food is very tasty.",
+                          "Местная уличная еда очень вкусная."
+                      ],
+                      [
+                          "bill please",
+                          "счёт, пожалуйста",
+                          "We are ready to pay, bill please.",
+                          "Мы готовы оплатить, счёт, пожалуйста."
+                      ],
+                      [
+                          "table for two",
+                          "столик на двоих",
+                          "Good evening, a table for two, please.",
+                          "Добрый вечер, столик на двоих, пожалуйста."
+                      ],
+                      [
+                          "plate",
+                          "тарелка",
+                          "This plate is very hot.",
+                          "Эта тарелка очень горячая."
+                      ],
+                      [
+                          "glass",
+                          "стакан",
+                          "Could I get a glass of cold water?",
+                          "Можно мне стакан холодной воды?"
+                      ],
+                      [
+                          "sugar",
+                          "сахар",
+                          "I take my coffee with no sugar.",
+                          "Я пью кофе без сахара."
+                      ],
+                      [
+                          "salt and pepper",
+                          "соль и перец",
+                          "Could you pass the salt and pepper?",
+                          "Не могли бы вы передать соль и перец?"
+                      ]
+                  ]
+    },
+    {
+        "id":  "dating_a1",
+        "title":  "Знакомства и комплименты",
+        "level":  "A1",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Простые фразы, чтобы познакомиться и позвать на кофе.",
+        "words":  [
+                      [
+                          "cute",
+                          "симпатичный",
+                          "That cafe has a really cute terrace.",
+                          "У того кафе очень симпатичная терраса."
+                      ],
+                      [
+                          "lovely",
+                          "прекрасный",
+                          "You have a lovely laugh.",
+                          "У тебя прекрасный смех."
+                      ],
+                      [
+                          "charming",
+                          "очаровательный",
+                          "She is very charming and easy to talk to.",
+                          "Она очень очаровательная, и с ней легко общаться."
+                      ],
+                      [
+                          "phone number",
+                          "номер телефона",
+                          "Can I get your phone number?",
+                          "Можно взять твой номер телефона?"
+                      ],
+                      [
+                          "coffee together",
+                          "выпить кофе вместе",
+                          "Would you like to grab coffee together?",
+                          "Не хочешь выпить кофе вместе?"
+                      ],
+                      [
+                          "free tonight",
+                          "свободен сегодня вечером",
+                          "Are you free tonight after seven?",
+                          "Ты свободна сегодня вечером после семи?"
+                      ],
+                      [
+                          "see you soon",
+                          "до скорой встречи",
+                          "It was great meeting you, see you soon!",
+                          "Было здорово познакомиться, до скорой встречи!"
+                      ],
+                      [
+                          "nice smile",
+                          "красивая улыбка",
+                          "You have a really nice smile.",
+                          "У тебя очень красивая улыбка."
+                      ],
+                      [
+                          "you look great",
+                          "ты отлично выглядишь",
+                          "Hi, you look great in that dress!",
+                          "Привет, ты отлично выглядишь в этом платье!"
+                      ],
+                      [
+                          "have fun",
+                          "хорошо провести время",
+                          "Let us go out and have fun tonight.",
+                          "Давай выйдем куда-нибудь и хорошо проведём время сегодня."
+                      ],
+                      [
+                          "walk together",
+                          "прогуляться вместе",
+                          "Shall we walk together to the park?",
+                          "Прогуляемся вместе до парка?"
+                      ],
+                      [
+                          "nice to meet you",
+                          "приятно познакомиться",
+                          "Hi, I am Alex, nice to meet you.",
+                          "Привет, я Алекс, приятно познакомиться."
+                      ],
+                      [
+                          "smile",
+                          "улыбка",
+                          "Her smile makes everyone feel welcome.",
+                          "Её улыбка располагает к себе каждого."
+                      ],
+                      [
+                          "laugh",
+                          "смеяться",
+                          "We always laugh a lot together.",
+                          "Мы всегда много смеёмся вместе."
+                      ],
+                      [
+                          "sweet",
+                          "милый",
+                          "That was a very sweet message.",
+                          "Это было очень милое сообщение."
+                      ],
+                      [
+                          "call me",
+                          "позвони мне",
+                          "Please call me when you get home.",
+                          "Пожалуйста, позвони мне, когда придёшь домой."
+                      ]
+                  ]
+    },
+    {
+        "id":  "restaurant_a2",
+        "title":  "В ресторане за границей",
+        "level":  "A2",
+        "theme":  "peach",
+        "icon":  "coffee",
+        "description":  "Бронь столика, выбор блюд, аллергии и оплата.",
+        "words":  [
+                      [
+                          "book a table",
+                          "забронировать столик",
+                          "I would like to book a table for eight.",
+                          "Я хотел бы забронировать столик на восемь."
+                      ],
+                      [
+                          "main course",
+                          "основное блюдо",
+                          "I will have grilled salmon for my main course.",
+                          "На основное блюдо я возьму лосося на гриле."
+                      ],
+                      [
+                          "side dish",
+                          "гарнир",
+                          "What side dish comes with the steak?",
+                          "Какой гарнир подаётся к стейку?"
+                      ],
+                      [
+                          "spicy",
+                          "острый",
+                          "Is this curry very spicy?",
+                          "Этот карри очень острый?"
+                      ],
+                      [
+                          "vegetarian",
+                          "вегетарианский",
+                          "Do you have any vegetarian dishes?",
+                          "У вас есть вегетарианские блюда?"
+                      ],
+                      [
+                          "allergic",
+                          "имеющий аллергию",
+                          "I am allergic to nuts and shellfish.",
+                          "У меня аллергия на орехи и морепродукты."
+                      ],
+                      [
+                          "medium rare",
+                          "средней прожарки с кровью",
+                          "I would like my steak medium rare, please.",
+                          "Мне, пожалуйста, стейк прожарки медиум-рэр."
+                      ],
+                      [
+                          "split the bill",
+                          "разделить счёт",
+                          "Can we split the bill between three people?",
+                          "Можно разделить счёт на троих?"
+                      ],
+                      [
+                          "leave a tip",
+                          "оставить чаевые",
+                          "Service was awesome, let us leave a tip.",
+                          "Обслуживание было супер, давай оставим чаевые."
+                      ],
+                      [
+                          "pay by card",
+                          "оплатить картой",
+                          "Can I pay by card or cash only?",
+                          "Я могу оплатить картой или только наличными?"
+                      ],
+                      [
+                          "house special",
+                          "фирменное блюдо",
+                          "What is your house special today?",
+                          "Какое у вас сегодня фирменное блюдо?"
+                      ],
+                      [
+                          "still water",
+                          "вода без газа",
+                          "A bottle of still water for the table, please.",
+                          "Бутылку воды без газа на стол, пожалуйста."
+                      ],
+                      [
+                          "appetizer",
+                          "закуска",
+                          "Let us share an appetizer before dinner.",
+                          "Давай возьмём одну закуску на двоих перед ужином."
+                      ],
+                      [
+                          "sparkling water",
+                          "газированная вода",
+                          "I would prefer sparkling water with lemon.",
+                          "Я бы предпочёл газированную воду с лимоном."
+                      ],
+                      [
+                          "rare",
+                          "с кровью (о стейке)",
+                          "He ordered his steak rare with roasted potatoes.",
+                          "Он заказал стейк с кровью и запечённым картофелем."
+                      ],
+                      [
+                          "set menu",
+                          "комплексный обед",
+                          "The weekday set menu includes soup and pasta.",
+                          "Будний комплексный обед включает суп и пасту."
+                      ]
+                  ]
+    },
+    {
+        "id":  "flirt_a2",
+        "title":  "Свидание и флирт",
+        "level":  "A2",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Комплименты, приглашение на свидание и лёгкий флирт.",
+        "words":  [
+                      [
+                          "ask out",
+                          "пригласить на свидание",
+                          "I want to ask out the girl from the cafe.",
+                          "Я хочу пригласить на свидание девушку из кафе."
+                      ],
+                      [
+                          "compliment",
+                          "комплимент",
+                          "Thank you for the sweet compliment.",
+                          "Спасибо за приятный комплимент."
+                      ],
+                      [
+                          "flirt",
+                          "флиртовать",
+                          "He started to flirt with her at the bar.",
+                          "Он начал флиртовать с ней у бара."
+                      ],
+                      [
+                          "romantic",
+                          "романтичный",
+                          "That rooftop place feels very romantic.",
+                          "То место на крыше очень романтичное."
+                      ],
+                      [
+                          "sense of humor",
+                          "чувство юмора",
+                          "I love your sense of humor.",
+                          "Мне очень нравится твоё чувство юмора."
+                      ],
+                      [
+                          "spend time",
+                          "проводить время",
+                          "I really enjoy when we spend time together.",
+                          "Мне правда нравится, когда мы проводим время вместе."
+                      ],
+                      [
+                          "go on a date",
+                          "пойти на свидание",
+                          "Would you like to go on a date this Friday?",
+                          "Не хочешь пойти на свидание в эту пятницу?"
+                      ],
+                      [
+                          "text me",
+                          "напиши мне",
+                          "Text me when you get home safely.",
+                          "Напиши мне, когда спокойно доберёшься домой."
+                      ],
+                      [
+                          "hug",
+                          "обнять",
+                          "She gave him a warm hug goodbye.",
+                          "Она тепло обняла его на прощание."
+                      ],
+                      [
+                          "gorgeous",
+                          "потрясающая",
+                          "You look gorgeous tonight.",
+                          "Ты сегодня потрясающе выглядишь."
+                      ],
+                      [
+                          "handsome",
+                          "привлекательный",
+                          "He is tall, kind, and handsome.",
+                          "Он высокий, добрый и привлекательный."
+                      ],
+                      [
+                          "miss you",
+                          "скучаю по тебе",
+                          "I already miss you after our trip.",
+                          "Я уже скучаю по тебе после нашей поездки."
+                      ],
+                      [
+                          "crush",
+                          "влюблённость",
+                          "She had a secret crush on her classmate.",
+                          "Она была тайно влюблена в своего одноклассника."
+                      ],
+                      [
+                          "hold hands",
+                          "держаться за руки",
+                          "They walked through the park and wanted to hold hands.",
+                          "Они гуляли по парку и хотели держаться за руки."
+                      ],
+                      [
+                          "butterfly",
+                          "бабочка",
+                          "A bright butterfly landed near our bench.",
+                          "Яркая бабочка села рядом с нашей скамейкой."
+                      ],
+                      [
+                          "adorable",
+                          "очаровательный",
+                          "You look adorable in that green sweater.",
+                          "Ты выглядишь очаровательно в этом зелёном свитере."
+                      ]
+                  ]
+    },
+    {
+        "id":  "dining_b1",
+        "title":  "Кафе, бары и рестораны",
+        "level":  "B1",
+        "theme":  "peach",
+        "icon":  "coffee",
+        "description":  "Рекомендации официанта, вкусы и нестандартные заказы.",
+        "words":  [
+                      [
+                          "window seat",
+                          "место у окна",
+                          "Could we get a window seat overlooking the street?",
+                          "Можно нам место у окна с видом на улицу?"
+                      ],
+                      [
+                          "signature dish",
+                          "коронное блюдо",
+                          "The chef recommends trying their signature dish.",
+                          "Шеф советует попробовать их коронное блюдо."
+                      ],
+                      [
+                          "gluten-free",
+                          "без глютена",
+                          "Do you offer gluten-free pasta options?",
+                          "У вас есть варианты пасты без глютена?"
+                      ],
+                      [
+                          "refreshing",
+                          "освежающий",
+                          "This mint lemonade is so refreshing.",
+                          "Этот мятный лимонад такой освежающий."
+                      ],
+                      [
+                          "well done",
+                          "полной прожарки",
+                          "She prefers her burger well done.",
+                          "Она предпочитает бургер полной прожарки."
+                      ],
+                      [
+                          "overcooked",
+                          "пережаренный",
+                          "Sorry, the fish seems a bit overcooked.",
+                          "Извините, рыба кажется немного пережаренной."
+                      ],
+                      [
+                          "waitress",
+                          "официантка",
+                          "The waitress brought our drinks right away.",
+                          "Официантка сразу принесла наши напитки."
+                      ],
+                      [
+                          "cocktail",
+                          "коктейль",
+                          "Can you recommend a light summer cocktail?",
+                          "Можете посоветовать лёгкий летний коктейль?"
+                      ],
+                      [
+                          "soft drink",
+                          "безалкогольный напиток",
+                          "I am driving, so just a soft drink for me.",
+                          "Я за рулём, так что мне просто безалкогольный напиток."
+                      ],
+                      [
+                          "filling",
+                          "сытный",
+                          "That breakfast bowl was surprisingly filling.",
+                          "Та тарелка на завтрак оказалась удивительно сытной."
+                      ],
+                      [
+                          "service charge",
+                          "плата за обслуживание",
+                          "Is the service charge already included in the bill?",
+                          "Плата за обслуживание уже включена в счёт?"
+                      ],
+                      [
+                          "mix up",
+                          "перепутать",
+                          "I think there was a mix up with our order.",
+                          "Кажется, с нашим заказом что-то перепутали."
+                      ],
+                      [
+                          "chef",
+                          "шеф-повар",
+                          "The chef came out to greet regular guests.",
+                          "Шеф-повар вышел поприветствовать постоянных гостей."
+                      ],
+                      [
+                          "portion",
+                          "порция",
+                          "Each portion here is large enough to share.",
+                          "Каждая порция здесь достаточно большая на двоих."
+                      ],
+                      [
+                          "undercooked",
+                          "недожаренный",
+                          "The chicken was slightly undercooked in the middle.",
+                          "Курица была слегка недожаренной в середине."
+                      ],
+                      [
+                          "beverage",
+                          "напиток",
+                          "Every lunch set includes a hot beverage.",
+                          "Каждый обеденный сет включает горячий напиток."
+                      ]
+                  ]
+    },
+    {
+        "id":  "abroad_b1",
+        "title":  "Перелёт и поездка за границу",
+        "level":  "B1",
+        "theme":  "blue",
+        "icon":  "plane",
+        "description":  "Аэропорт, паспортный контроль, аренда авто и валюта.",
+        "words":  [
+                      [
+                          "boarding pass",
+                          "посадочный талон",
+                          "Keep your boarding pass ready at the gate.",
+                          "Держи посадочный талон наготове у выхода."
+                      ],
+                      [
+                          "carry-on",
+                          "ручная кладь",
+                          "Does this backpack fit as a carry-on?",
+                          "Этот рюкзак подходит как ручная кладь?"
+                      ],
+                      [
+                          "passport control",
+                          "паспортный контроль",
+                          "The line at passport control moved quickly.",
+                          "Очередь на паспортный контроль двигалась быстро."
+                      ],
+                      [
+                          "flight delay",
+                          "задержка рейса",
+                          "We got a meal voucher after the flight delay.",
+                          "Мы получили ваучер на еду после задержки рейса."
+                      ],
+                      [
+                          "currency exchange",
+                          "обмен валюты",
+                          "Avoid the currency exchange right at the airport.",
+                          "Избегай обмена валюты прямо в аэропорту."
+                      ],
+                      [
+                          "local sim",
+                          "местная сим-карта",
+                          "I bought a local sim for cheap mobile data.",
+                          "Я купил местную сим-карту ради дешёвого интернета."
+                      ],
+                      [
+                          "car rental",
+                          "прокат авто",
+                          "The car rental desk is on the ground floor.",
+                          "Стойка проката авто находится на первом этаже."
+                      ],
+                      [
+                          "travel insurance",
+                          "туристическая страховка",
+                          "Always get travel insurance before flying abroad.",
+                          "Всегда оформляй туристическую страховку перед вылетом за границу."
+                      ],
+                      [
+                          "excess baggage",
+                          "перевес багажа",
+                          "They charged extra for excess baggage.",
+                          "Они взяли доплату за перевес багажа."
+                      ],
+                      [
+                          "departure gate",
+                          "выход на посадку",
+                          "Our departure gate changed to B14.",
+                          "Наш выход на посадку поменяли на B14."
+                      ],
+                      [
+                          "customs",
+                          "таможня",
+                          "We walked straight through customs with nothing to declare.",
+                          "Мы спокойно прошли таможню, нам нечего было декларировать."
+                      ],
+                      [
+                          "airport shuttle",
+                          "трансфер из аэропорта",
+                          "The hotel runs a free airport shuttle every hour.",
+                          "Отель каждый час запускает бесплатный трансфер из аэропорта."
+                      ],
+                      [
+                          "visa",
+                          "виза",
+                          "Make sure your visa is valid before booking.",
+                          "Убедись, что твоя виза действительна, перед бронированием."
+                      ],
+                      [
+                          "terminal",
+                          "терминал",
+                          "Our flight leaves from the international terminal.",
+                          "Наш рейс вылетает из международного терминала."
+                      ],
+                      [
+                          "luggage tag",
+                          "багажная бирка",
+                          "Write your phone number on the luggage tag.",
+                          "Напиши свой номер телефона на багажной бирке."
+                      ],
+                      [
+                          "duty-free",
+                          "дьюти-фри",
+                          "She bought perfume at the duty-free shop.",
+                          "Она купила духи в магазине дьюти-фри."
+                      ]
+                  ]
+    },
+    {
+        "id":  "social_b1",
+        "title":  "Друзья, тусовки и симпатия",
+        "level":  "B1",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Живое общение с друзьями, комплименты и флирт на вечеринке.",
+        "words":  [
+                      [
+                          "strike up a chat",
+                          "завести разговор",
+                          "It is easy to strike up a chat at this bar.",
+                          "В этом баре легко завести разговор."
+                      ],
+                      [
+                          "same wavelength",
+                          "на одной волне",
+                          "We felt on the same wavelength from the first minute.",
+                          "Мы почувствовали себя на одной волне с первой минуты."
+                      ],
+                      [
+                          "buy you a drink",
+                          "угостить напитком",
+                          "Can I buy you a drink while we wait?",
+                          "Можно угостить тебя напитком, пока мы ждём?"
+                      ],
+                      [
+                          "hang out",
+                          "тусоваться, проводить время",
+                          "Let us hang out by the beach this afternoon.",
+                          "Давай потусуемся у пляжа сегодня днём."
+                      ],
+                      [
+                          "get along",
+                          "ладить",
+                          "We get along really well even after a long trip.",
+                          "Мы отлично ладим даже после долгой поездки."
+                      ],
+                      [
+                          "tease",
+                          "подшучивать",
+                          "She likes to tease me about my coffee habit.",
+                          "Она любит подшучивать надо мной из-за привычки пить кофе."
+                      ],
+                      [
+                          "charismatic",
+                          "харизматичный",
+                          "Everyone listened because he was so charismatic.",
+                          "Все слушали, потому что он был очень харизматичным."
+                      ],
+                      [
+                          "awkward silence",
+                          "неловкая пауза",
+                          "A quick joke broke the awkward silence.",
+                          "Быстрая шутка сняла неловкую паузу."
+                      ],
+                      [
+                          "eye contact",
+                          "зрительный контакт",
+                          "She smiled and held eye contact across the room.",
+                          "Она улыбнулась и удержала зрительный контакт через весь зал."
+                      ],
+                      [
+                          "swap numbers",
+                          "обменяться номерами",
+                          "Before leaving, we decided to swap numbers.",
+                          "Перед уходом мы решили обменяться номерами."
+                      ],
+                      [
+                          "good vibes",
+                          "приятная атмосфера",
+                          "This rooftop lounge has really good vibes.",
+                          "В этом лаунже на крыше очень приятная атмосфера."
+                      ],
+                      [
+                          "hit the town",
+                          "пойти гулять по городу",
+                          "Let us dress up and hit the town tonight.",
+                          "Давай принарядимся и пойдём гулять по городу вечером."
+                      ],
+                      [
+                          "chill out",
+                          "расслабиться",
+                          "Let us just chill out on the balcony tonight.",
+                          "Давай просто расслабимся на балконе сегодня вечером."
+                      ],
+                      [
+                          "click with",
+                          "быстро найти общий язык",
+                          "It is easy to click with people who love music.",
+                          "Легко быстро найти общий язык с людьми, которые любят музыку."
+                      ],
+                      [
+                          "catch up with",
+                          "наверстать общение",
+                          "I called Mia to catch up with her after the holidays.",
+                          "Я позвонил Мие, чтобы поболтать с ней после праздников."
+                      ],
+                      [
+                          "night owl",
+                          "сова (полуночник)",
+                          "He is a true night owl who works best at midnight.",
+                          "Он настоящая сова, которой лучше всего работается в полночь."
+                      ]
+                  ]
+    },
+    {
+        "id":  "dining_b2",
+        "title":  "Рестораны и гастрономия",
+        "level":  "B2",
+        "theme":  "peach",
+        "icon":  "coffee",
+        "description":  "Тонкости заказа, атмосфера, меню и общение с персоналом.",
+        "words":  [
+                      [
+                          "tasting menu",
+                          "дегустационное меню",
+                          "We decided to splurge on the chef tasting menu.",
+                          "Мы решили побаловать себя дегустационным меню от шефа."
+                      ],
+                      [
+                          "food intolerance",
+                          "пищевая непереносимость",
+                          "Please tell your server about any food intolerance.",
+                          "Пожалуйста, сообщите официанту о любой пищевой непереносимости."
+                      ],
+                      [
+                          "send it back",
+                          "вернуть блюдо на кухню",
+                          "The steak was raw, so I had to send it back.",
+                          "Стейк был сырым, поэтому мне пришлось вернуть его на кухню."
+                      ],
+                      [
+                          "cozy atmosphere",
+                          "уютная атмосфера",
+                          "The candlelit bistro has a cozy atmosphere.",
+                          "В этом бистро со свечами уютная атмосфера."
+                      ],
+                      [
+                          "live music",
+                          "живая музыка",
+                          "There is live music on the terrace every Friday.",
+                          "Каждую пятницу на террасе играет живая музыка."
+                      ],
+                      [
+                          "go dutch",
+                          "платить пополам",
+                          "My friends and I usually go dutch at dinner.",
+                          "Мы с друзьями обычно платим пополам на ужине."
+                      ],
+                      [
+                          "generous tip",
+                          "щедрые чаевые",
+                          "Our waiter was brilliant, so we left a generous tip.",
+                          "Наш официант был великолепен, и мы оставили щедрые чаевые."
+                      ],
+                      [
+                          "seasonal menu",
+                          "сезонное меню",
+                          "They update their seasonal menu every three months.",
+                          "Они обновляют сезонное меню каждые три месяца."
+                      ],
+                      [
+                          "mouthwatering",
+                          "аппетитный",
+                          "The aroma from the wood oven was mouthwatering.",
+                          "Аромат из дровяной печи был невероятно аппетитным."
+                      ],
+                      [
+                          "sommelier",
+                          "сомелье",
+                          "Ask the sommelier to pair a wine with the seafood.",
+                          "Попроси сомелье подобрать вино к морепродуктам."
+                      ],
+                      [
+                          "complimentary",
+                          "бесплатный, за счёт заведения",
+                          "They brought us complimentary olives and fresh bread.",
+                          "Нам принесли бесплатные оливки и свежий хлеб за счёт заведения."
+                      ],
+                      [
+                          "fully booked",
+                          "все столики заняты",
+                          "The restaurant is fully booked until nine thirty.",
+                          "В ресторане все столики заняты до половины десятого."
+                      ],
+                      [
+                          "palatable",
+                          "приятный на вкус",
+                          "The herbal broth was surprisingly palatable.",
+                          "Травяной бульон оказался на удивление приятным на вкус."
+                      ],
+                      [
+                          "ambiance",
+                          "атмосфера",
+                          "Soft lighting gave the bistro a warm ambiance.",
+                          "Мягкий свет придал бистро тёплую атмосферу."
+                      ],
+                      [
+                          "savoury",
+                          "несладкий, пикантный",
+                          "I usually prefer savoury pancakes to sweet ones.",
+                          "Обычно я предпочитаю несладкие блинчики сладким."
+                      ],
+                      [
+                          "corkage",
+                          "пробковый сбор",
+                          "The restaurant charges a small corkage fee for outside wine.",
+                          "Ресторан берёт небольшой пробковый сбор за своё вино."
+                      ]
+                  ]
+    },
+    {
+        "id":  "travel_b2",
+        "title":  "Путешествия без стресса",
+        "level":  "B2",
+        "theme":  "blue",
+        "icon":  "plane",
+        "description":  "Стыковки, апгрейды, отели и нестандартные ситуации в пути.",
+        "words":  [
+                      [
+                          "connecting flight",
+                          "стыковочный рейс",
+                          "We barely caught our connecting flight in Vienna.",
+                          "Мы едва успели на стыковочный рейс в Вене."
+                      ],
+                      [
+                          "upgrade",
+                          "повышение класса",
+                          "I asked politely and got a free room upgrade.",
+                          "Я вежливо спросил и получил бесплатное повышение категории номера."
+                      ],
+                      [
+                          "lost luggage",
+                          "потерянный багаж",
+                          "Report lost luggage before leaving the arrivals hall.",
+                          "Заяви о потерянном багаже до выхода из зала прилёта."
+                      ],
+                      [
+                          "early check-in",
+                          "ранний заезд",
+                          "Could we arrange an early check-in at eleven?",
+                          "Можем ли мы организовать ранний заезд в одиннадцать?"
+                      ],
+                      [
+                          "late checkout",
+                          "поздний выезд",
+                          "A late checkout gave us time for one last swim.",
+                          "Поздний выезд дал нам время ещё раз искупаться."
+                      ],
+                      [
+                          "hidden fees",
+                          "скрытые сборы",
+                          "Check the rental contract carefully for hidden fees.",
+                          "Внимательно проверь договор аренды на скрытые сборы."
+                      ],
+                      [
+                          "bargain",
+                          "торговаться",
+                          "At local markets it is normal to bargain politely.",
+                          "На местных рынках нормально вежливо торговаться."
+                      ],
+                      [
+                          "off the beaten track",
+                          "вдали от туристических троп",
+                          "We found a quiet beach off the beaten track.",
+                          "Мы нашли тихий пляж вдали от туристических троп."
+                      ],
+                      [
+                          "jet lag",
+                          "сбой биоритмов после перелёта",
+                          "Sunlight and water helped me recover from jet lag.",
+                          "Солнечный свет и вода помогли мне отойти от джетлага."
+                      ],
+                      [
+                          "extend a stay",
+                          "продлить проживание",
+                          "We loved Lisbon so much we decided to extend a stay.",
+                          "Нам так понравился Лиссабон, что мы решили продлить проживание."
+                      ],
+                      [
+                          "standby",
+                          "лист ожидания на рейс",
+                          "They put us on standby for the earlier flight.",
+                          "Нас поставили в лист ожидания на более ранний рейс."
+                      ],
+                      [
+                          "scenic route",
+                          "живописный маршрут",
+                          "Let us take the scenic route along the coast.",
+                          "Давай поедем по живописному маршруту вдоль побережья."
+                      ],
+                      [
+                          "stopover",
+                          "остановка в пути",
+                          "We booked a two-day stopover in Lisbon.",
+                          "Мы запланировали двухдневную остановку в Лиссабоне."
+                      ],
+                      [
+                          "itinerary change",
+                          "изменение маршрута",
+                          "The storm forced an immediate itinerary change.",
+                          "Шторм вынудил срочно изменить маршрут."
+                      ],
+                      [
+                          "backpacker",
+                          "бэкпэкер, путешественник с рюкзаком",
+                          "The hostel is popular with every solo backpacker.",
+                          "Этот хостел популярен у путешественников-одиночек с рюкзаками."
+                      ],
+                      [
+                          "non-refundable",
+                          "невозвратный",
+                          "Read the rules carefully because the fare is non-refundable.",
+                          "Внимательно читай правила, потому что тариф невозвратный."
+                      ]
+                  ]
+    },
+    {
+        "id":  "consultant_b2",
+        "title":  "В магазине и с консультантом",
+        "level":  "B2",
+        "theme":  "mint",
+        "icon":  "briefcase",
+        "description":  "Подбор вещей, сравнение моделей, гарантия и tax-free.",
+        "words":  [
+                      [
+                          "in stock",
+                          "в наличии",
+                          "Do you have these sneakers in stock in size ten?",
+                          "У вас есть эти кроссовки в наличии в десятом размере?"
+                      ],
+                      [
+                          "sold out",
+                          "распродано",
+                          "That leather jacket is sold out in medium.",
+                          "Та кожаная куртка распродана в размере M."
+                      ],
+                      [
+                          "fitting room",
+                          "примерочная",
+                          "The fitting room is just past the jackets on the left.",
+                          "Примерочная сразу за куртками слева."
+                      ],
+                      [
+                          "value for money",
+                          "соотношение цены и качества",
+                          "This model offers the best value for money.",
+                          "Эта модель даёт лучшее соотношение цены и качества."
+                      ],
+                      [
+                          "tax-free",
+                          "без налога, tax-free",
+                          "Can you fill out the tax-free form for tourists?",
+                          "Можете заполнить бланк tax-free для туристов?"
+                      ],
+                      [
+                          "markdown",
+                          "уценка, скидка",
+                          "There is a huge seasonal markdown on winter coats.",
+                          "На зимние пальто сейчас большая сезонная скидка."
+                      ],
+                      [
+                          "warranty",
+                          "гарантия",
+                          "Does the international warranty cover repairs abroad?",
+                          "Покрывает ли международная гарантия ремонт за границей?"
+                      ],
+                      [
+                          "defective",
+                          "бракованный",
+                          "The zipper was defective, so they replaced the bag.",
+                          "Молния оказалась бракованной, и они заменили сумку."
+                      ],
+                      [
+                          "store credit",
+                          "депозит в магазине",
+                          "Without a receipt they can only offer store credit.",
+                          "Без чека они могут предложить только депозит в магазине."
+                      ],
+                      [
+                          "price match",
+                          "снижение цены до конкурента",
+                          "The electronics chain offers a price match guarantee.",
+                          "Сеть электроники предлагает гарантию лучшей цены."
+                      ],
+                      [
+                          "gift wrap",
+                          "подарочная упаковка",
+                          "Could you gift wrap this perfume for me?",
+                          "Не могли бы вы завернуть эти духи в подарочную упаковку?"
+                      ],
+                      [
+                          "true to size",
+                          "идёт размер в размер",
+                          "The consultant said these boots run true to size.",
+                          "Консультант сказал, что эти ботинки идут размер в размер."
+                      ],
+                      [
+                          "tailored",
+                          "подогнанный, индивидуальный",
+                          "The stylist offered tailored advice for the event.",
+                          "Стилист дал индивидуальные рекомендации для мероприятия."
+                      ],
+                      [
+                          "backorder",
+                          "предзаказ при отсутствии на складе",
+                          "The winter coat is on backorder until Friday.",
+                          "Зимнее пальто доступно по предзаказу до пятницы."
+                      ],
+                      [
+                          "alteration",
+                          "переделка одежды по фигуре",
+                          "The boutique provides a free sleeve alteration.",
+                          "Бутик предоставляет бесплатную подгонку рукавов."
+                      ],
+                      [
+                          "upscale",
+                          "премиальный, высокого класса",
+                          "They opened an upscale showroom near the square.",
+                          "Они открыли премиальный шоурум рядом с площадью."
+                      ]
+                  ]
+    },
+    {
+        "id":  "friends_flirt_b2",
+        "title":  "Друзья, вечеринки и флирт",
+        "level":  "B2",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Как легко разрядить обстановку, пошутить и понравиться.",
+        "words":  [
+                      [
+                          "break the ice",
+                          "разрядить обстановку",
+                          "A funny comment about the music helped break the ice.",
+                          "Забавный комментарий о музыке помог разрядить обстановку."
+                      ],
+                      [
+                          "hit it off",
+                          "сразу найти общий язык",
+                          "We started talking at the bar and really hit it off.",
+                          "Мы разговорились у бара и сразу нашли общий язык."
+                      ],
+                      [
+                          "effortless charm",
+                          "непринуждённое обаяние",
+                          "She won everyone over with her effortless charm.",
+                          "Она покорила всех своим непринуждённым обаянием."
+                      ],
+                      [
+                          "genuine compliment",
+                          "искренний комплимент",
+                          "A genuine compliment works much better than a cheesy line.",
+                          "Искренний комплимент работает куда лучше заезженной фразы."
+                      ],
+                      [
+                          "spark",
+                          "искра, взаимное притяжение",
+                          "Even on a brief coffee date, there was a real spark.",
+                          "Даже на короткой встрече за кофе проскочила настоящая искра."
+                      ],
+                      [
+                          "heart-to-heart",
+                          "разговор по душам",
+                          "We stayed up late having a real heart-to-heart.",
+                          "Мы засиделись допоздна за настоящим разговором по душам."
+                      ],
+                      [
+                          "wink",
+                          "подмигнуть",
+                          "He gave a playful wink and ordered two espressos.",
+                          "Он игриво подмигнул и заказал два эспрессо."
+                      ],
+                      [
+                          "spontaneous",
+                          "спонтанный",
+                          "The best nights abroad are usually spontaneous.",
+                          "Лучшие вечера за границей обычно бывают спонтанными."
+                      ],
+                      [
+                          "leave an impression",
+                          "произвести впечатление",
+                          "Confidence and kindness always leave an impression.",
+                          "Уверенность и доброжелательность всегда производят впечатление."
+                      ],
+                      [
+                          "playful",
+                          "игривый",
+                          "Keep the conversation light and playful at first.",
+                          "Вначале поддерживай лёгкий и игривый тон разговора."
+                      ],
+                      [
+                          "flattering",
+                          "лестный",
+                          "That is very flattering, thank you for noticing.",
+                          "Это очень лестно, спасибо, что заметил."
+                      ],
+                      [
+                          "inner circle",
+                          "близкий круг друзей",
+                          "He introduced me to his inner circle at dinner.",
+                          "Он познакомил меня со своим близким кругом друзей на ужине."
+                      ],
+                      [
+                          "confidant",
+                          "доверенное лицо",
+                          "Over the years he became my closest confidant.",
+                          "За эти годы он стал моим самым близким доверенным лицом."
+                      ],
+                      [
+                          "banter back",
+                          "поддерживать шутливую перепалку",
+                          "She knew how to banter back without sounding harsh.",
+                          "Она умела подхватывать шутливую перепалку без резкости."
+                      ],
+                      [
+                          "outspoken",
+                          "прямолинейный",
+                          "Her outspoken honesty made conversations refreshing.",
+                          "Её прямолинейная честность делала беседы живыми."
+                      ],
+                      [
+                          "chemistry test",
+                          "проверка на совместимость",
+                          "A long road trip is the ultimate chemistry test for friends.",
+                          "Долгая поездка на машине — лучшая проверка совместимости для друзей."
+                      ]
+                  ]
+    },
+    {
+        "id":  "travel_c1",
+        "title":  "Путешествия и форс-мажоры",
+        "level":  "C1",
+        "theme":  "blue",
+        "icon":  "plane",
+        "description":  "Уверенный английский в авиакомпаниях, отелях и поездках.",
+        "words":  [
+                      [
+                          "itinerary",
+                          "подробный маршрут поездки",
+                          "We left room in our itinerary for unexpected discoveries.",
+                          "Мы оставили место в маршруте для неожиданных открытий."
+                      ],
+                      [
+                          "layover",
+                          "пересадка с ожиданием",
+                          "We turned a six-hour layover into a quick city walk.",
+                          "Мы превратили шестичасовую пересадку в прогулку по городу."
+                      ],
+                      [
+                          "overbooked",
+                          "перепроданный сверх мест",
+                          "Because the flight was overbooked, they offered compensation.",
+                          "Поскольку на рейс продали больше билетов, чем мест, нам предложили компенсацию."
+                      ],
+                      [
+                          "reimbursement",
+                          "возмещение расходов",
+                          "Keep your receipts to claim full reimbursement.",
+                          "Сохрани чеки, чтобы запросить полное возмещение расходов."
+                      ],
+                      [
+                          "concierge",
+                          "консьерж",
+                          "The concierge managed to get us a last-minute table.",
+                          "Консьерж сумел достать нам столик в последний момент."
+                      ],
+                      [
+                          "customs declaration",
+                          "таможенная декларация",
+                          "Passengers with luxury goods must file a customs declaration.",
+                          "Пассажиры с дорогими товарами должны подать таможенную декларацию."
+                      ],
+                      [
+                          "stranded",
+                          "застрявший в пути",
+                          "The strike left hundreds of travellers stranded overnight.",
+                          "Забастовка оставила сотни путешественников застрявшими на ночь."
+                      ],
+                      [
+                          "voucher",
+                          "ваучер, купон",
+                          "The airline issued a hotel voucher and dinner credit.",
+                          "Авиакомпания выдала ваучер на отель и ужин."
+                      ],
+                      [
+                          "seamless",
+                          "гладкий, без заминок",
+                          "From check-in to transfer, the whole trip felt seamless.",
+                          "От заселения до трансфера вся поездка прошла без единой заминки."
+                      ],
+                      [
+                          "hospitality",
+                          "гостеприимство",
+                          "We were blown away by the warm local hospitality.",
+                          "Мы были поражены тёплым местным гостеприимством."
+                      ],
+                      [
+                          "wanderlust",
+                          "тяга к путешествиям",
+                          "Every autumn a sudden wave of wanderlust hits me.",
+                          "Каждую осень меня накрывает внезапная тяга к путешествиям."
+                      ],
+                      [
+                          "reroute",
+                          "перенаправить по другому маршруту",
+                          "The agent offered to reroute us through Munich.",
+                          "Сотрудник предложил перенаправить нас через Мюнхен."
+                      ],
+                      [
+                          "repatriation",
+                          "репатриация, возвращение на родину",
+                          "The policy covers emergency medical repatriation.",
+                          "Полис покрывает экстренную медицинскую эвакуацию на родину."
+                      ],
+                      [
+                          "jet-setter",
+                          "заядлый путешественник",
+                          "Even a seasoned jet-setter gets exhausted by long transfers.",
+                          "Даже опытный путешественник устаёт от долгих пересадок."
+                      ],
+                      [
+                          "excursion",
+                          "экскурсионная поездка",
+                          "We signed up for a guided coastal excursion.",
+                          "Мы записались на экскурсионную поездку вдоль побережья."
+                      ],
+                      [
+                          "disembark",
+                          "сходить с борта",
+                          "Passengers were asked to disembark through the rear exit.",
+                          "Пассажиров попросили выйти через задний выход."
+                      ]
+                  ]
+    },
+    {
+        "id":  "service_c1",
+        "title":  "Сервис, рестораны и покупки",
+        "level":  "C1",
+        "theme":  "peach",
+        "icon":  "coffee",
+        "description":  "Точные формулировки для ресторанов, бутиков и спорных ситуаций.",
+        "words":  [
+                      [
+                          "attentive",
+                          "внимательный к гостям",
+                          "The staff were attentive without hovering over the table.",
+                          "Персонал был внимательным, но не навязчивым."
+                      ],
+                      [
+                          "underwhelming",
+                          "разочаровывающий, ниже ожиданий",
+                          "The famous dish looked fancy but tasted underwhelming.",
+                          "Знаменитое блюдо выглядело эффектно, но на вкус разочаровало."
+                      ],
+                      [
+                          "palate",
+                          "вкус, гастрономическое восприятие",
+                          "That citrus sorbet is meant to cleanse the palate.",
+                          "Этот цитрусовый сорбет предназначен для освежения вкуса."
+                      ],
+                      [
+                          "bespoke",
+                          "сделанный на заказ",
+                          "The boutique specializes in bespoke tailoring.",
+                          "Бутик специализируется на пошиве одежды на заказ."
+                      ],
+                      [
+                          "artisanal",
+                          "крафтовый, ремесленный",
+                          "We picked up artisanal cheeses at the weekend market.",
+                          "Мы купили крафтовые сыры на рынке выходного дня."
+                      ],
+                      [
+                          "upsell",
+                          "навязывать более дорогой вариант",
+                          "The clerk tried to upsell a warranty I did not need.",
+                          "Продавец попытался навязать мне ненужную гарантию."
+                      ],
+                      [
+                          "courteous",
+                          "вежливый и тактичный",
+                          "Even during the rush, the host remained courteous.",
+                          "Даже в час пик хостес оставалась вежливой и тактичной."
+                      ],
+                      [
+                          "rectify",
+                          "исправить ошибку",
+                          "The manager stepped in quickly to rectify the mistake.",
+                          "Менеджер быстро вмешался, чтобы исправить ошибку."
+                      ],
+                      [
+                          "hassle-free",
+                          "без лишних хлопот",
+                          "Their international return policy is completely hassle-free.",
+                          "Их международный возврат проходит совершенно без хлопот."
+                      ],
+                      [
+                          "exorbitant",
+                          "заоблачный, непомерно дорогой",
+                          "Airport cafes often charge exorbitant prices for snacks.",
+                          "Кафе в аэропортах часто ставят заоблачные цены на перекус."
+                      ],
+                      [
+                          "curated",
+                          "тщательно подобранный",
+                          "The bar has a curated list of small-batch gins.",
+                          "В баре тщательно подобранная карта крафтового джина."
+                      ],
+                      [
+                          "aftercare",
+                          "послепродажный сервис",
+                          "Good luxury brands stand out for their aftercare.",
+                          "Хорошие люксовые бренды выделяются своим послепродажным сервисом."
+                      ],
+                      [
+                          "patronage",
+                          "постоянная клиентура, покровительство",
+                          "The family bakery thrives on loyal local patronage.",
+                          "Семейная пекарня процветает благодаря преданным постоянным клиентам."
+                      ],
+                      [
+                          "indemnify",
+                          "возмещать ущерб",
+                          "The carrier agreed to indemnify passengers for lost items.",
+                          "Перевозчик согласился возместить пассажирам ущерб за утерянные вещи."
+                      ],
+                      [
+                          "exemplary",
+                          "образцовый",
+                          "The concierge team delivered exemplary support.",
+                          "Команда консьержей оказала образцовую поддержку."
+                      ],
+                      [
+                          "redress",
+                          "компенсация, исправление несправедливости",
+                          "Consumers sought fair redress after the billing error.",
+                          "Покупатели добились справедливой компенсации после ошибки в счёте."
+                      ]
+                  ]
+    },
+    {
+        "id":  "social_flirt_c1",
+        "title":  "Живое общение, юмор и флирт",
+        "level":  "C1",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Остроумная беседа, лёгкий флирт и харизма в компании.",
+        "words":  [
+                      [
+                          "banter",
+                          "лёгкое остроумное подшучивание",
+                          "Our playful banter made the two hours fly by.",
+                          "За нашим лёгким остроумным подшучиванием два часа пролетели незаметно."
+                      ],
+                      [
+                          "click",
+                          "сразу сойтись характерами",
+                          "It is rare to click with a stranger so fast.",
+                          "Редко удаётся так быстро сойтись с незнакомцем."
+                      ],
+                      [
+                          "witty",
+                          "остроумный",
+                          "Her witty comeback had the entire table laughing.",
+                          "Её остроумный ответ рассмешил весь стол."
+                      ],
+                      [
+                          "captivating",
+                          "завораживающий",
+                          "She told travel stories in a truly captivating way.",
+                          "Она рассказывала истории из поездок по-настоящему завораживающе."
+                      ],
+                      [
+                          "magnetic",
+                          "притягательный",
+                          "He has a calm, magnetic presence when he enters a room.",
+                          "У него спокойная, притягательная энергетика, когда он входит в зал."
+                      ],
+                      [
+                          "lighthearted",
+                          "непринуждённый, лёгкий",
+                          "We kept the evening lighthearted over tapas and wine.",
+                          "Мы провели вечер непринуждённо за тапасами и вином."
+                      ],
+                      [
+                          "icebreaker",
+                          "фраза для начала разговора",
+                          "Asking for a local tip is always a great icebreaker.",
+                          "Спросить совет у местного — всегда отличный повод начать разговор."
+                      ],
+                      [
+                          "affable",
+                          "приветливый, располагающий",
+                          "Our affable bartender introduced us to half the crowd.",
+                          "Наш приветливый бармен познакомил нас с половиной зала."
+                      ],
+                      [
+                          "disarming",
+                          "обезоруживающий",
+                          "She had a disarming smile that put everyone at ease.",
+                          "У неё была обезоруживающая улыбка, с которой всем становилось легко."
+                      ],
+                      [
+                          "chemistry",
+                          "химия, взаимное притяжение",
+                          "There was unmistakable chemistry between them all night.",
+                          "Между ними весь вечер чувствовалась явная химия."
+                      ],
+                      [
+                          "smooth talker",
+                          "мастер комплиментов",
+                          "She laughed and called him a smooth talker.",
+                          "Она рассмеялась и назвала его мастером комплиментов."
+                      ],
+                      [
+                          "good company",
+                          "приятная компания",
+                          "Thanks for dinner, you are genuinely good company.",
+                          "Спасибо за ужин, с тобой по-настоящему приятно проводить время."
+                      ],
+                      [
+                          "rapport building",
+                          "выстраивание доверия",
+                          "Active listening is essential for genuine rapport building.",
+                          "Активное слушание необходимо для искреннего выстраивания доверия."
+                      ],
+                      [
+                          "beguiling",
+                          "чарующий, обворожительный",
+                          "He told a beguiling story about his summer in Kyoto.",
+                          "Он рассказал обворожительную историю о своём лете в Киото."
+                      ],
+                      [
+                          "gregarious",
+                          "общительный",
+                          "Her gregarious nature turned strangers into friends.",
+                          "Её общительный характер превращал незнакомцев в друзей."
+                      ],
+                      [
+                          "endearing",
+                          "трогательный, располагающий",
+                          "His habit of bringing handmade snacks is endearing.",
+                          "Его привычка приносить домашние угощения очень трогательная."
+                      ]
+                  ]
+    },
+    {
+        "id":  "abroad_c2",
+        "title":  "За границей как свой",
+        "level":  "C2",
+        "theme":  "mint",
+        "icon":  "plane",
+        "description":  "Живые разговорные выражения носителей для поездок и ресторанов.",
+        "words":  [
+                      [
+                          "hole in the wall",
+                          "неприметное, но крутое заведение",
+                          "The best ramen in Tokyo is in a tiny hole in the wall.",
+                          "Лучший рамен в Токио подают в крошечном неприметном местечке."
+                      ],
+                      [
+                          "tourist trap",
+                          "ловушка для туристов",
+                          "Skip the square — every cafe there is a tourist trap.",
+                          "Пропусти площадь — каждое кафе там это ловушка для туристов."
+                      ],
+                      [
+                          "hit the spot",
+                          "прийтись в самую точку (о еде)",
+                          "After a long flight, hot soup really hit the spot.",
+                          "После долгого перелёта горячий суп пришёлся в самую точку."
+                      ],
+                      [
+                          "on the house",
+                          "за счёт заведения",
+                          "The owner poured us limoncello on the house.",
+                          "Владелец налил нам лимончелло за счёт заведения."
+                      ],
+                      [
+                          "live it up",
+                          "оторваться на полную",
+                          "It is our last night in Barcelona, let us live it up.",
+                          "Это наша последняя ночь в Барселоне, давай оторвёмся на полную."
+                      ],
+                      [
+                          "play it by ear",
+                          "действовать по ситуации",
+                          "No rigid plan tomorrow — let us just play it by ear.",
+                          "Никаких жёстких планов на завтра — будем действовать по ситуации."
+                      ],
+                      [
+                          "off-peak",
+                          "в непиковое время",
+                          "Travelling off-peak saves money and skips the crowds.",
+                          "Путешествия в непиковый сезон экономят деньги и избавляют от толп."
+                      ],
+                      [
+                          "roughing it",
+                          "путешествовать без особых удобств",
+                          "I enjoy camping once in a while, even when roughing it.",
+                          "Мне иногда нравится кемпинг, даже без особых удобств."
+                      ],
+                      [
+                          "local haunt",
+                          "любимое место местных",
+                          "A friend showed us her favourite local haunt for jazz.",
+                          "Подруга показала нам своё любимое местное заведение с джазом."
+                      ],
+                      [
+                          "pick up the tab",
+                          "оплатить весь счёт",
+                          "Do not worry about tonight, I will pick up the tab.",
+                          "Не переживай за сегодня, я оплачу счёт."
+                      ],
+                      [
+                          "worth the detour",
+                          "стоит того, чтобы сделать крюк",
+                          "That cliffside bakery is definitely worth the detour.",
+                          "Та пекарня на скале точно стоит того, чтобы сделать крюк."
+                      ],
+                      [
+                          "creature comforts",
+                          "привычный бытовой комфорт",
+                          "After a week hiking, I appreciated basic creature comforts.",
+                          "После недели похода я оценил базовый бытовой комфорт."
+                      ],
+                      [
+                          "beaten path",
+                          "проторённая дорога",
+                          "We wandered far off the beaten path to find quiet coves.",
+                          "Мы ушли далеко с проторённой дороги, чтобы найти тихие бухты."
+                      ],
+                      [
+                          "cultural immersion",
+                          "погружение в культуру",
+                          "Living with a host family offers true cultural immersion.",
+                          "Жизнь в принимающей семье даёт настоящее погружение в культуру."
+                      ],
+                      [
+                          "passport stamp",
+                          "штамп в паспорте",
+                          "She still smiles at every faded passport stamp.",
+                          "Она до сих пор улыбается каждому выцветшему штампу в паспорте."
+                      ],
+                      [
+                          "expatriate",
+                          "экспат, эмигрант",
+                          "The book follows an expatriate chef adapting to Tokyo.",
+                          "Книга рассказывает о шеф-поваре-экспате, привыкающем к Токио."
+                      ]
+                  ]
+    },
+    {
+        "id":  "charm_c2",
+        "title":  "Харизма, ирония и флирт",
+        "level":  "C2",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Тонкое обаяние, остроумные комплименты и дружеское подтрунивание.",
+        "words":  [
+                      [
+                          "repartee",
+                          "меткий остроумный диалог",
+                          "Their effortless repartee kept the whole dinner lively.",
+                          "Их непринуждённый остроумный диалог оживлял весь ужин."
+                      ],
+                      [
+                          "winsome",
+                          "подкупающе милый",
+                          "He flashed a winsome grin and asked her to dance.",
+                          "Он блеснул подкупающей улыбкой и пригласил её на танец."
+                      ],
+                      [
+                          "debonair",
+                          "галантный и уверенный",
+                          "He looked effortlessly debonair in a linen blazer.",
+                          "Он выглядел непринуждённо галантно в льняном пиджаке."
+                      ],
+                      [
+                          "sweet-talk",
+                          "очаровывать комплиментами",
+                          "Do not try to sweet-talk your way into my dessert.",
+                          "Не пытайся комплиментами выманить у меня десерт."
+                      ],
+                      [
+                          "silver-tongued",
+                          "красноречивый и убедительный",
+                          "My silver-tongued friend talked us into the VIP lounge.",
+                          "Мой красноречивый друг уговорил пропустить нас в VIP-лаунж."
+                      ],
+                      [
+                          "alluring",
+                          "притягательный, манящий",
+                          "There is something alluring about a quiet midnight rooftop.",
+                          "Есть что-то манящее в тихой крыше в полночь."
+                      ],
+                      [
+                          "tongue-in-cheek",
+                          "шутливый, с тонкой иронией",
+                          "His tongue-in-cheek boast made her burst out laughing.",
+                          "Его ироничное хвастовство заставило её рассмеяться."
+                      ],
+                      [
+                          "kindred spirit",
+                          "родственная душа",
+                          "Meeting a kindred spirit halfway across the world is rare.",
+                          "Встретить родственную душу на другом конце света — редкость."
+                      ],
+                      [
+                          "steal the show",
+                          "приковать всё внимание к себе",
+                          "With one effortless joke, she managed to steal the show.",
+                          "Одной лёгкой шуткой ей удалось приковать к себе всё внимание."
+                      ],
+                      [
+                          "easygoing",
+                          "лёгкий в общении",
+                          "People love travelling with someone genuinely easygoing.",
+                          "Люди любят путешествовать с тем, кто действительно лёгок в общении."
+                      ],
+                      [
+                          "turn heads",
+                          "притягивать взгляды",
+                          "Her vintage jacket never fails to turn heads.",
+                          "Её винтажная куртка неизменно притягивает взгляды."
+                      ],
+                      [
+                          "sweep off your feet",
+                          "вскружить голову",
+                          "The city lights and live jazz can sweep off your feet.",
+                          "Огни города и живой джаз способны вскружить голову."
+                      ],
+                      [
+                          "suave",
+                          "обходительный, изысканный",
+                          "His suave manner calmed the tense room immediately.",
+                          "Его обходительная манера мгновенно разрядила напряжённую обстановку."
+                      ],
+                      [
+                          "persiflage",
+                          "лёгкая насмешка, шутливая болтовня",
+                          "Their conversation sparkled with playful persiflage.",
+                          "Их беседа искрилась лёгкой шутливой иронией."
+                      ],
+                      [
+                          "raconteur",
+                          "блестящий рассказчик",
+                          "Everyone gathered around the table to hear the raconteur.",
+                          "Все собрались за столом, чтобы послушать блестящего рассказчика."
+                      ],
+                      [
+                          "savoir-faire",
+                          "так и умение держаться в обществе",
+                          "She handled the awkward toast with effortless savoir-faire.",
+                          "Она справилась с неловким тостом с безупречным тактом."
+                      ]
+                  ]
+    },
+    {
+        "id":  "basics",
+        "title":  "Первые слова",
+        "level":  "A1",
+        "theme":  "mint",
+        "icon":  "message",
+        "description":  "Приветствия и вежливые фразы",
+        "words":  [
+                      [
+                          "hello",
+                          "привет",
+                          "Hello! My name is Alex.",
+                          "Привет! Меня зовут Алекс."
+                      ],
+                      [
+                          "please",
+                          "пожалуйста",
+                          "A glass of water, please.",
+                          "Стакан воды, пожалуйста."
+                      ],
+                      [
+                          "thank you",
+                          "спасибо",
+                          "Thank you for your help.",
+                          "Спасибо за помощь."
+                      ],
+                      [
+                          "sorry",
+                          "извини",
+                          "Sorry, I’m late.",
+                          "Извини, я опоздал."
+                      ],
+                      [
+                          "goodbye",
+                          "до свидания",
+                          "Goodbye! See you tomorrow.",
+                          "До свидания! Увидимся завтра."
+                      ],
+                      [
+                          "welcome",
+                          "добро пожаловать",
+                          "Welcome to our home!",
+                          "Добро пожаловать к нам домой!"
+                      ],
+                      [
+                          "excuse me",
+                          "извините",
+                          "Excuse me, where is the station?",
+                          "Извините, где вокзал?"
+                      ],
+                      [
+                          "of course",
+                          "конечно",
+                          "Of course I can help.",
+                          "Конечно, я могу помочь."
+                      ],
+                      [
+                          "maybe",
+                          "может быть",
+                          "Maybe we can meet tomorrow.",
+                          "Может быть, мы встретимся завтра."
+                      ],
+                      [
+                          "today",
+                          "сегодня",
+                          "I’m free today.",
+                          "Я сегодня свободен."
+                      ],
+                      [
+                          "tomorrow",
+                          "завтра",
+                          "We leave tomorrow.",
+                          "Мы уезжаем завтра."
+                      ],
+                      [
+                          "now",
+                          "сейчас",
+                          "I need to go now.",
+                          "Мне нужно уйти сейчас."
+                      ],
+                      [
+                          "yes",
+                          "да",
+                          "Yes, I understand your question.",
+                          "Да, я понимаю твой вопрос."
+                      ],
+                      [
+                          "no",
+                          "нет",
+                          "No, I do not drink coffee late at night.",
+                          "Нет, я не пью кофе поздно вечером."
+                      ],
+                      [
+                          "name",
+                          "имя",
+                          "My name is Daniel and I live in Kazan.",
+                          "Меня зовут Даниэль, и я живу в Казани."
+                      ],
+                      [
+                          "help",
+                          "помощь",
+                          "Thank you so much for your help today.",
+                          "Большое спасибо за твою помощь сегодня."
+                      ]
+                  ]
+    },
+    {
+        "id":  "food",
+        "title":  "Еда и напитки",
+        "level":  "A1",
+        "theme":  "peach",
+        "icon":  "coffee",
+        "description":  "От завтрака до заказа в кафе",
+        "words":  [
+                      [
+                          "breakfast",
+                          "завтрак",
+                          "I have breakfast at seven.",
+                          "Я завтракаю в семь."
+                      ],
+                      [
+                          "lunch",
+                          "обед",
+                          "Let’s have lunch together.",
+                          "Давай пообедаем вместе."
+                      ],
+                      [
+                          "dinner",
+                          "ужин",
+                          "What’s for dinner?",
+                          "Что на ужин?"
+                      ],
+                      [
+                          "bread",
+                          "хлеб",
+                          "I need some bread.",
+                          "Мне нужно немного хлеба."
+                      ],
+                      [
+                          "cheese",
+                          "сыр",
+                          "Would you like some cheese?",
+                          "Хочешь немного сыра?"
+                      ],
+                      [
+                          "water",
+                          "вода",
+                          "This water is cold.",
+                          "Эта вода холодная."
+                      ],
+                      [
+                          "tea",
+                          "чай",
+                          "I drink tea in the morning.",
+                          "Я пью чай по утрам."
+                      ],
+                      [
+                          "juice",
+                          "сок",
+                          "She likes orange juice.",
+                          "Она любит апельсиновый сок."
+                      ],
+                      [
+                          "soup",
+                          "суп",
+                          "The soup is hot.",
+                          "Суп горячий."
+                      ],
+                      [
+                          "apple",
+                          "яблоко",
+                          "He eats an apple every day.",
+                          "Он каждый день ест яблоко."
+                      ],
+                      [
+                          "menu",
+                          "меню",
+                          "Could I see the menu, please?",
+                          "Можно посмотреть меню, пожалуйста?"
+                      ],
+                      [
+                          "bill",
+                          "счёт",
+                          "Can we have the bill, please?",
+                          "Можно нам счёт, пожалуйста?"
+                      ],
+                      [
+                          "coffee",
+                          "кофе",
+                          "I make fresh coffee every morning.",
+                          "Я варю свежий кофе каждое утро."
+                      ],
+                      [
+                          "milk",
+                          "молоко",
+                          "Do you want cold milk in your tea?",
+                          "Ты хочешь холодное молоко в чай?"
+                      ],
+                      [
+                          "egg",
+                          "яйцо",
+                          "She cooked one boiled egg for breakfast.",
+                          "Она сварила одно яйцо на завтрак."
+                      ],
+                      [
+                          "salad",
+                          "салат",
+                          "This green salad is fresh and light.",
+                          "Этот зелёный салат свежий и лёгкий."
+                      ]
+                  ]
+    },
+    {
+        "id":  "travel",
+        "title":  "Путешествия",
+        "level":  "A1",
+        "theme":  "violet",
+        "icon":  "plane",
+        "description":  "Дорога, вокзал и аэропорт",
+        "words":  [
+                      [
+                          "ticket",
+                          "билет",
+                          "I bought a train ticket.",
+                          "Я купил билет на поезд."
+                      ],
+                      [
+                          "train",
+                          "поезд",
+                          "The train leaves at nine.",
+                          "Поезд отправляется в девять."
+                      ],
+                      [
+                          "airport",
+                          "аэропорт",
+                          "How do I get to the airport?",
+                          "Как мне добраться до аэропорта?"
+                      ],
+                      [
+                          "passport",
+                          "паспорт",
+                          "Here is my passport.",
+                          "Вот мой паспорт."
+                      ],
+                      [
+                          "hotel",
+                          "отель",
+                          "The hotel is near the station.",
+                          "Отель находится рядом с вокзалом."
+                      ],
+                      [
+                          "luggage",
+                          "багаж",
+                          "Where is my luggage?",
+                          "Где мой багаж?"
+                      ],
+                      [
+                          "map",
+                          "карта",
+                          "Let’s look at the map.",
+                          "Давай посмотрим на карту."
+                      ],
+                      [
+                          "trip",
+                          "поездка",
+                          "How was your trip?",
+                          "Как прошла твоя поездка?"
+                      ],
+                      [
+                          "flight",
+                          "рейс",
+                          "Our flight is tomorrow.",
+                          "Наш рейс завтра."
+                      ],
+                      [
+                          "station",
+                          "станция",
+                          "Meet me at the station.",
+                          "Встреть меня на станции."
+                      ],
+                      [
+                          "bus",
+                          "автобус",
+                          "We can take a bus.",
+                          "Мы можем поехать на автобусе."
+                      ],
+                      [
+                          "entrance",
+                          "вход",
+                          "The entrance is on the left.",
+                          "Вход слева."
+                      ],
+                      [
+                          "taxi",
+                          "такси",
+                          "Let us call a taxi to the station.",
+                          "Давай вызовем такси до вокзала."
+                      ],
+                      [
+                          "seat",
+                          "место",
+                          "Is this window seat free?",
+                          "Это место у окна свободно?"
+                      ],
+                      [
+                          "suitcase",
+                          "чемодан",
+                          "My blue suitcase is very heavy.",
+                          "Мой синий чемодан очень тяжёлый."
+                      ],
+                      [
+                          "exit",
+                          "выход",
+                          "The exit is next to the coffee shop.",
+                          "Выход находится рядом с кофейней."
+                      ]
+                  ]
+    },
+    {
+        "id":  "home",
+        "title":  "Дом и быт",
+        "level":  "A1",
+        "theme":  "blue",
+        "icon":  "home",
+        "description":  "Комнаты и привычные вещи",
+        "words":  [
+                      [
+                          "room",
+                          "комната",
+                          "This room is very bright.",
+                          "Эта комната очень светлая."
+                      ],
+                      [
+                          "kitchen",
+                          "кухня",
+                          "Dad is in the kitchen.",
+                          "Папа на кухне."
+                      ],
+                      [
+                          "bathroom",
+                          "ванная комната",
+                          "The bathroom is upstairs.",
+                          "Ванная комната наверху."
+                      ],
+                      [
+                          "window",
+                          "окно",
+                          "Please open the window.",
+                          "Пожалуйста, открой окно."
+                      ],
+                      [
+                          "door",
+                          "дверь",
+                          "Close the door, please.",
+                          "Закрой дверь, пожалуйста."
+                      ],
+                      [
+                          "table",
+                          "стол",
+                          "The books are on the table.",
+                          "Книги лежат на столе."
+                      ],
+                      [
+                          "chair",
+                          "стул",
+                          "There is a chair by the desk.",
+                          "У письменного стола стоит стул."
+                      ],
+                      [
+                          "bed",
+                          "кровать",
+                          "The cat is on the bed.",
+                          "Кот на кровати."
+                      ],
+                      [
+                          "key",
+                          "ключ",
+                          "I can’t find my key.",
+                          "Я не могу найти свой ключ."
+                      ],
+                      [
+                          "floor",
+                          "пол",
+                          "The bag is on the floor.",
+                          "Сумка стоит на полу."
+                      ],
+                      [
+                          "lamp",
+                          "лампа",
+                          "Turn on the lamp, please.",
+                          "Включи лампу, пожалуйста."
+                      ],
+                      [
+                          "mirror",
+                          "зеркало",
+                          "There is a mirror in the hall.",
+                          "В прихожей есть зеркало."
+                      ],
+                      [
+                          "sofa",
+                          "диван",
+                          "The dog is sleeping on the sofa.",
+                          "Собака спит на диване."
+                      ],
+                      [
+                          "blanket",
+                          "одеяло",
+                          "Take a warm blanket if you are cold.",
+                          "Возьми тёплое одеяло, если тебе холодно."
+                      ],
+                      [
+                          "pillow",
+                          "подушка",
+                          "This soft pillow helps me sleep well.",
+                          "Эта мягкая подушка помогает мне хорошо спать."
+                      ],
+                      [
+                          "shelf",
+                          "полка",
+                          "Put the red mug on the top shelf.",
+                          "Поставь красную кружку на верхнюю полку."
+                      ]
+                  ]
+    },
+    {
+        "id":  "people",
+        "title":  "Люди и эмоции",
+        "level":  "A2",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Близкие люди и чувства",
+        "words":  [
+                      [
+                          "friend",
+                          "друг",
+                          "Mia is my best friend.",
+                          "Миа — моя лучшая подруга."
+                      ],
+                      [
+                          "family",
+                          "семья",
+                          "My family lives here.",
+                          "Моя семья живёт здесь."
+                      ],
+                      [
+                          "neighbor",
+                          "сосед",
+                          "Our neighbor is very kind.",
+                          "Наш сосед очень добрый."
+                      ],
+                      [
+                          "happy",
+                          "счастливый",
+                          "I’m happy to see you.",
+                          "Я рад тебя видеть."
+                      ],
+                      [
+                          "sad",
+                          "грустный",
+                          "She looks sad today.",
+                          "Сегодня она выглядит грустной."
+                      ],
+                      [
+                          "tired",
+                          "уставший",
+                          "I feel tired after work.",
+                          "Я чувствую себя уставшим после работы."
+                      ],
+                      [
+                          "worried",
+                          "обеспокоенный",
+                          "He is worried about the test.",
+                          "Он переживает из-за контрольной."
+                      ],
+                      [
+                          "excited",
+                          "взволнованный",
+                          "I’m excited about the trip.",
+                          "Я с радостью жду поездку."
+                      ],
+                      [
+                          "kind",
+                          "добрый",
+                          "Thank you for being so kind.",
+                          "Спасибо, что ты такой добрый."
+                      ],
+                      [
+                          "calm",
+                          "спокойный",
+                          "She stayed calm.",
+                          "Она сохранила спокойствие."
+                      ],
+                      [
+                          "proud",
+                          "гордый",
+                          "I’m proud of my sister.",
+                          "Я горжусь своей сестрой."
+                      ],
+                      [
+                          "surprised",
+                          "удивлённый",
+                          "We were surprised by the news.",
+                          "Мы были удивлены новостью."
+                      ],
+                      [
+                          "colleague",
+                          "коллега",
+                          "My colleague helped me finish the slides.",
+                          "Мой коллега помог мне закончить слайды."
+                      ],
+                      [
+                          "lonely",
+                          "одинокий",
+                          "He felt lonely during his first week abroad.",
+                          "Он чувствовал себя одиноким в первую неделю за границей."
+                      ],
+                      [
+                          "shy",
+                          "застенчивый",
+                          "She was shy at first, then smiled warmly.",
+                          "Сначала она стеснялась, а потом тепло улыбнулась."
+                      ],
+                      [
+                          "polite",
+                          "вежливый",
+                          "The driver was very polite and patient.",
+                          "Водитель был очень вежливым и терпеливым."
+                      ]
+                  ]
+    },
+    {
+        "id":  "work",
+        "title":  "Работа и учёба",
+        "level":  "A2",
+        "theme":  "yellow",
+        "icon":  "briefcase",
+        "description":  "Уроки, задачи и встречи",
+        "words":  [
+                      [
+                          "lesson",
+                          "урок",
+                          "The lesson starts at ten.",
+                          "Урок начинается в десять."
+                      ],
+                      [
+                          "homework",
+                          "домашнее задание",
+                          "Have you done your homework?",
+                          "Ты сделал домашнее задание?"
+                      ],
+                      [
+                          "teacher",
+                          "учитель",
+                          "Our teacher speaks English.",
+                          "Наш учитель говорит по-английски."
+                      ],
+                      [
+                          "question",
+                          "вопрос",
+                          "I have a question.",
+                          "У меня есть вопрос."
+                      ],
+                      [
+                          "answer",
+                          "ответ",
+                          "I know the answer.",
+                          "Я знаю ответ."
+                      ],
+                      [
+                          "meeting",
+                          "встреча",
+                          "We have a meeting at noon.",
+                          "У нас встреча в полдень."
+                      ],
+                      [
+                          "office",
+                          "офис",
+                          "I work in a small office.",
+                          "Я работаю в небольшом офисе."
+                      ],
+                      [
+                          "task",
+                          "задача",
+                          "This is an easy task.",
+                          "Это простая задача."
+                      ],
+                      [
+                          "team",
+                          "команда",
+                          "We work as a team.",
+                          "Мы работаем как команда."
+                      ],
+                      [
+                          "project",
+                          "проект",
+                          "Our project is almost ready.",
+                          "Наш проект почти готов."
+                      ],
+                      [
+                          "mistake",
+                          "ошибка",
+                          "Everyone makes mistakes.",
+                          "Все совершают ошибки."
+                      ],
+                      [
+                          "practice",
+                          "практика",
+                          "I need more practice.",
+                          "Мне нужно больше практики."
+                      ],
+                      [
+                          "schedule",
+                          "расписание",
+                          "My weekly schedule is quite busy this month.",
+                          "Моё расписание на неделю довольно плотное в этом месяце."
+                      ],
+                      [
+                          "salary",
+                          "зарплата",
+                          "He got a higher salary after his promotion.",
+                          "Он получил более высокую зарплату после повышения."
+                      ],
+                      [
+                          "laptop",
+                          "ноутбук",
+                          "I always carry my laptop in a backpack.",
+                          "Я всегда ношу ноутбук в рюкзаке."
+                      ],
+                      [
+                          "break",
+                          "перерыв",
+                          "Let us take a short break and get tea.",
+                          "Давай сделаем короткий перерыв и выпьем чаю."
+                      ]
+                  ]
+    },
+    {
+        "id":  "shopping",
+        "title":  "Покупки и одежда",
+        "level":  "A2",
+        "theme":  "peach",
+        "icon":  "briefcase",
+        "description":  "Размеры, цены и покупки в магазине",
+        "words":  [
+                      [
+                          "price",
+                          "цена",
+                          "What is the price of this jacket?",
+                          "Сколько стоит эта куртка?"
+                      ],
+                      [
+                          "size",
+                          "размер",
+                          "Do you have this in a smaller size?",
+                          "У вас есть это меньшего размера?"
+                      ],
+                      [
+                          "receipt",
+                          "чек",
+                          "Keep the receipt in case you need it.",
+                          "Сохрани чек на случай, если он понадобится."
+                      ],
+                      [
+                          "cash",
+                          "наличные",
+                          "Can I pay in cash?",
+                          "Могу я заплатить наличными?"
+                      ],
+                      [
+                          "discount",
+                          "скидка",
+                          "There is a discount on these shoes.",
+                          "На эти туфли действует скидка."
+                      ],
+                      [
+                          "jacket",
+                          "куртка",
+                          "Take a jacket. It is cold outside.",
+                          "Возьми куртку. На улице холодно."
+                      ],
+                      [
+                          "shoes",
+                          "обувь",
+                          "These shoes are very comfortable.",
+                          "Эта обувь очень удобная."
+                      ],
+                      [
+                          "shirt",
+                          "рубашка",
+                          "He is wearing a blue shirt.",
+                          "На нём синяя рубашка."
+                      ],
+                      [
+                          "cheap",
+                          "дешёвый",
+                          "We found a cheap place to eat.",
+                          "Мы нашли недорогое место, где можно поесть."
+                      ],
+                      [
+                          "expensive",
+                          "дорогой",
+                          "That coat is too expensive for me.",
+                          "Это пальто для меня слишком дорогое."
+                      ],
+                      [
+                          "try on",
+                          "примерить",
+                          "Can I try on these trousers?",
+                          "Могу я примерить эти брюки?"
+                      ],
+                      [
+                          "change",
+                          "сдача",
+                          "You can keep the change.",
+                          "Можете оставить сдачу себе."
+                      ],
+                      [
+                          "wallet",
+                          "кошелёк",
+                          "I left my wallet in my coat pocket.",
+                          "Я оставил кошелёк в кармане пальто."
+                      ],
+                      [
+                          "queue",
+                          "очередь",
+                          "There was a long queue at the checkout.",
+                          "На кассе была длинная очередь."
+                      ],
+                      [
+                          "bargain price",
+                          "выгодная цена",
+                          "We found those winter boots at a bargain price.",
+                          "Мы нашли те зимние ботинки по выгодной цене."
+                      ],
+                      [
+                          "cashier",
+                          "кассир",
+                          "The cashier handed me the paper bag.",
+                          "Кассир протянул мне бумажный пакет."
+                      ]
+                  ]
+    },
+    {
+        "id":  "health",
+        "title":  "Здоровье и самочувствие",
+        "level":  "A2",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Аптека, приём у врача и простой разговор о здоровье",
+        "words":  [
+                      [
+                          "doctor",
+                          "врач",
+                          "I need to see a doctor.",
+                          "Мне нужно обратиться к врачу."
+                      ],
+                      [
+                          "pharmacy",
+                          "аптека",
+                          "Is there a pharmacy nearby?",
+                          "Рядом есть аптека?"
+                      ],
+                      [
+                          "headache",
+                          "головная боль",
+                          "I have a headache after the flight.",
+                          "После перелёта у меня болит голова."
+                      ],
+                      [
+                          "cough",
+                          "кашель",
+                          "The cough kept me awake.",
+                          "Из-за кашля я не мог уснуть."
+                      ],
+                      [
+                          "fever",
+                          "высокая температура",
+                          "My son has a fever.",
+                          "У моего сына высокая температура."
+                      ],
+                      [
+                          "pain",
+                          "боль",
+                          "Do you feel any pain now?",
+                          "Сейчас ты чувствуешь боль?"
+                      ],
+                      [
+                          "rest",
+                          "отдых",
+                          "You need some rest after the trip.",
+                          "Тебе нужно немного отдохнуть после поездки."
+                      ],
+                      [
+                          "appointment",
+                          "запись на приём",
+                          "I have an appointment with the dentist.",
+                          "Я записан на приём к стоматологу."
+                      ],
+                      [
+                          "medicine",
+                          "лекарство",
+                          "The medicine helped with the pain.",
+                          "Лекарство помогло снять боль."
+                      ],
+                      [
+                          "healthy",
+                          "здоровый",
+                          "We try to eat healthy food.",
+                          "Мы стараемся есть здоровую пищу."
+                      ],
+                      [
+                          "exercise",
+                          "физические упражнения",
+                          "Regular exercise helps me sleep better.",
+                          "Регулярные упражнения помогают мне лучше спать."
+                      ],
+                      [
+                          "feel better",
+                          "чувствовать себя лучше",
+                          "I hope you feel better soon.",
+                          "Надеюсь, тебе скоро станет лучше."
+                      ],
+                      [
+                          "bandage",
+                          "бинт, пластырь",
+                          "Put a clean bandage on that small cut.",
+                          "Наклей чистый пластырь на этот небольшой порез."
+                      ],
+                      [
+                          "vitamin",
+                          "витамин",
+                          "Oranges are rich in vitamin C.",
+                          "Апельсины богаты витамином C."
+                      ],
+                      [
+                          "sneeze",
+                          "чихать",
+                          "Spring pollen always makes me sneeze.",
+                          "Весенняя пыльца всегда заставляет меня чихать."
+                      ],
+                      [
+                          "dentist",
+                          "стоматолог",
+                          "I visit the dentist twice a year.",
+                          "Я хожу к стоматологу дважды в год."
+                      ]
+                  ]
+    },
+    {
+        "id":  "plans",
+        "title":  "Планы и привычки",
+        "level":  "B1",
+        "theme":  "mint",
+        "icon":  "target",
+        "description":  "Цели, расписание и повседневные решения",
+        "words":  [
+                      [
+                          "arrange",
+                          "договориться об организации",
+                          "We arranged to meet at the station.",
+                          "Мы договорились встретиться на вокзале."
+                      ],
+                      [
+                          "manage",
+                          "суметь",
+                          "I managed to finish on time.",
+                          "Я сумел закончить вовремя."
+                      ],
+                      [
+                          "avoid",
+                          "избегать",
+                          "She avoids checking email before bed.",
+                          "Она старается не проверять почту перед сном."
+                      ],
+                      [
+                          "suggest",
+                          "предложить",
+                          "He suggested taking a shorter route.",
+                          "Он предложил выбрать более короткий маршрут."
+                      ],
+                      [
+                          "remind",
+                          "напомнить",
+                          "Please remind me to call Anna.",
+                          "Пожалуйста, напомни мне позвонить Анне."
+                      ],
+                      [
+                          "decide",
+                          "решить",
+                          "We decided to stay another night.",
+                          "Мы решили остаться ещё на ночь."
+                      ],
+                      [
+                          "expect",
+                          "ожидать",
+                          "I expect the train to arrive soon.",
+                          "Я ожидаю, что поезд скоро приедет."
+                      ],
+                      [
+                          "plan ahead",
+                          "планировать заранее",
+                          "It helps to plan ahead during the busy season.",
+                          "В напряжённый сезон полезно планировать заранее."
+                      ],
+                      [
+                          "routine",
+                          "распорядок",
+                          "Walking is part of my morning routine.",
+                          "Прогулка — часть моего утреннего распорядка."
+                      ],
+                      [
+                          "deadline",
+                          "крайний срок",
+                          "The deadline is next Friday.",
+                          "Крайний срок — следующая пятница."
+                      ],
+                      [
+                          "take turns",
+                          "делать по очереди",
+                          "We take turns cooking dinner.",
+                          "Мы по очереди готовим ужин."
+                      ],
+                      [
+                          "put off",
+                          "откладывать",
+                          "Don\u0027t put off an important decision.",
+                          "Не откладывай важное решение."
+                      ],
+                      [
+                          "postpone",
+                          "откладывать",
+                          "We had to postpone the hike because of rain.",
+                          "Нам пришлось отложить поход из-за дождя."
+                      ],
+                      [
+                          "stick to",
+                          "придерживаться",
+                          "Try to stick to your study plan all week.",
+                          "Старайся придерживаться учебного плана всю неделю."
+                      ],
+                      [
+                          "priority",
+                          "приоритет",
+                          "Finishing the presentation is my top priority.",
+                          "Закончить презентацию — мой главный приоритет."
+                      ],
+                      [
+                          "habit",
+                          "привычка",
+                          "Reading before sleep is a relaxing habit.",
+                          "Чтение перед сном — расслабляющая привычка."
+                      ]
+                  ]
+    },
+    {
+        "id":  "worktalk",
+        "title":  "Общение на работе",
+        "level":  "B1",
+        "theme":  "violet",
+        "icon":  "message",
+        "description":  "Просьбы, уточнения и совместные задачи",
+        "words":  [
+                      [
+                          "available",
+                          "свободный",
+                          "Are you available for a call this afternoon?",
+                          "Ты свободен для звонка сегодня днём?"
+                      ],
+                      [
+                          "confirm",
+                          "подтвердить",
+                          "Could you confirm the time of the meeting?",
+                          "Не мог бы ты подтвердить время встречи?"
+                      ],
+                      [
+                          "update",
+                          "сообщить свежую информацию",
+                          "I\u0027ll update you when the order arrives.",
+                          "Я сообщу тебе, когда заказ прибудет."
+                      ],
+                      [
+                          "request",
+                          "запрос",
+                          "She sent a request for more information.",
+                          "Она отправила запрос на дополнительную информацию."
+                      ],
+                      [
+                          "feedback",
+                          "обратная связь",
+                          "Thanks for your feedback on the draft.",
+                          "Спасибо за обратную связь по черновику."
+                      ],
+                      [
+                          "solve",
+                          "решить проблему",
+                          "We can solve this together.",
+                          "Мы можем решить эту проблему вместе."
+                      ],
+                      [
+                          "offer",
+                          "предлагать",
+                          "They offered to help with the presentation.",
+                          "Они предложили помочь с презентацией."
+                      ],
+                      [
+                          "delay",
+                          "задержка",
+                          "There was a delay because of the weather.",
+                          "Из-за погоды произошла задержка."
+                      ],
+                      [
+                          "depend on",
+                          "зависеть от",
+                          "The date depends on the team\u0027s schedule.",
+                          "Дата зависит от расписания команды."
+                      ],
+                      [
+                          "bring up",
+                          "поднять тему",
+                          "Please bring up the issue at the next meeting.",
+                          "Подними этот вопрос на следующей встрече."
+                      ],
+                      [
+                          "follow up",
+                          "вернуться к вопросу",
+                          "I\u0027ll follow up with the supplier tomorrow.",
+                          "Я снова свяжусь с поставщиком завтра."
+                      ],
+                      [
+                          "make sure",
+                          "убедиться",
+                          "Make sure the document is ready to send.",
+                          "Убедись, что документ готов к отправке."
+                      ],
+                      [
+                          "agenda",
+                          "повестка дня",
+                          "I sent the meeting agenda before noon.",
+                          "Я отправил повестку встречи до полудня."
+                      ],
+                      [
+                          "colleague support",
+                          "поддержка коллег",
+                          "Strong colleague support kept the launch on track.",
+                          "Сильная поддержка коллег помогла удержать запуск в графике."
+                      ],
+                      [
+                          "clarification",
+                          "уточнение",
+                          "Could I ask for a quick clarification on step two?",
+                          "Можно попросить быстрое уточнение по второму шагу?"
+                      ],
+                      [
+                          "handover",
+                          "передача дел",
+                          "We wrote clear notes for the project handover.",
+                          "Мы написали понятные заметки для передачи проекта."
+                      ]
+                  ]
+    },
+    {
+        "id":  "environment",
+        "title":  "Город и экология",
+        "level":  "B1",
+        "theme":  "blue",
+        "icon":  "globe",
+        "description":  "Природа, городская жизнь и привычки",
+        "words":  [
+                      [
+                          "pollution",
+                          "загрязнение",
+                          "Air pollution is worse near busy roads.",
+                          "Загрязнение воздуха сильнее рядом с оживлёнными дорогами."
+                      ],
+                      [
+                          "waste",
+                          "отходы",
+                          "We should produce less household waste.",
+                          "Нам стоит производить меньше бытовых отходов."
+                      ],
+                      [
+                          "recycle",
+                          "перерабатывать",
+                          "You can recycle paper and glass here.",
+                          "Здесь можно сдать бумагу и стекло на переработку."
+                      ],
+                      [
+                          "public transport",
+                          "общественный транспорт",
+                          "Public transport is cheaper than a taxi.",
+                          "Общественный транспорт дешевле такси."
+                      ],
+                      [
+                          "crowded",
+                          "переполненный",
+                          "The main square was crowded at noon.",
+                          "К полудню главная площадь была переполнена."
+                      ],
+                      [
+                          "neighborhood",
+                          "район",
+                          "They moved to a quiet neighborhood.",
+                          "Они переехали в тихий район."
+                      ],
+                      [
+                          "protect",
+                          "защищать",
+                          "The rules protect local wildlife.",
+                          "Правила защищают местную дикую природу."
+                      ],
+                      [
+                          "reduce",
+                          "уменьшать",
+                          "The city wants to reduce traffic.",
+                          "Город хочет уменьшить интенсивность движения."
+                      ],
+                      [
+                          "save energy",
+                          "экономить энергию",
+                          "Turn off the lights to save energy.",
+                          "Выключи свет, чтобы сэкономить энергию."
+                      ],
+                      [
+                          "flood",
+                          "наводнение",
+                          "The flood damaged several roads.",
+                          "Наводнение повредило несколько дорог."
+                      ],
+                      [
+                          "renewable",
+                          "возобновляемый",
+                          "Wind is a renewable source of energy.",
+                          "Ветер — возобновляемый источник энергии."
+                      ],
+                      [
+                          "community",
+                          "местное сообщество",
+                          "The community planted trees in the park.",
+                          "Местные жители посадили деревья в парке."
+                      ],
+                      [
+                          "solar power",
+                          "солнечная энергия",
+                          "More houses now rely on solar power.",
+                          "Всё больше домов теперь используют солнечную энергию."
+                      ],
+                      [
+                          "litter",
+                          "мусор на улицах",
+                          "Volunteers cleaned up litter along the riverbank.",
+                          "Волонтёры убрали мусор вдоль берега реки."
+                      ],
+                      [
+                          "green space",
+                          "зелёная зона",
+                          "Every district needs a quiet green space.",
+                          "Каждому району нужна тихая зелёная зона."
+                      ],
+                      [
+                          "carbon footprint",
+                          "углеродный след",
+                          "Taking trains helps lower your carbon footprint.",
+                          "Поездки на поездах помогают снизить углеродный след."
+                      ]
+                  ]
+    },
+    {
+        "id":  "stories",
+        "title":  "Истории и медиа",
+        "level":  "B1",
+        "theme":  "yellow",
+        "icon":  "book",
+        "description":  "Новости, фильмы и пересказ событий",
+        "words":  [
+                      [
+                          "headline",
+                          "заголовок новости",
+                          "The headline caught my attention.",
+                          "Заголовок привлёк моё внимание."
+                      ],
+                      [
+                          "article",
+                          "статья",
+                          "I read an article about train travel.",
+                          "Я прочитал статью о путешествиях на поезде."
+                      ],
+                      [
+                          "character",
+                          "персонаж",
+                          "Which character did you like best?",
+                          "Какой персонаж тебе понравился больше всего?"
+                      ],
+                      [
+                          "plot",
+                          "сюжет",
+                          "The film has a simple plot.",
+                          "У фильма простой сюжет."
+                      ],
+                      [
+                          "scene",
+                          "сцена",
+                          "The last scene made me laugh.",
+                          "Последняя сцена меня рассмешила."
+                      ],
+                      [
+                          "audience",
+                          "аудитория",
+                          "The audience stayed until the end.",
+                          "Зрители остались до конца."
+                      ],
+                      [
+                          "report",
+                          "сообщать",
+                          "Local media reported the result.",
+                          "Местные СМИ сообщили о результате."
+                      ],
+                      [
+                          "describe",
+                          "описывать",
+                          "Can you describe what happened?",
+                          "Можешь описать, что произошло?"
+                      ],
+                      [
+                          "recommend",
+                          "рекомендовать",
+                          "I recommend watching the original version.",
+                          "Я рекомендую посмотреть оригинальную версию."
+                      ],
+                      [
+                          "turn out",
+                          "оказаться",
+                          "The ending turned out to be a surprise.",
+                          "Концовка оказалась неожиданной."
+                      ],
+                      [
+                          "review",
+                          "рецензия",
+                          "The book received a positive review.",
+                          "Книга получила положительную рецензию."
+                      ],
+                      [
+                          "source",
+                          "источник",
+                          "Check the source before sharing the story.",
+                          "Проверь источник, прежде чем делиться этой новостью."
+                      ],
+                      [
+                          "narrator",
+                          "рассказчик",
+                          "The narrator keeps a secret until the final chapter.",
+                          "Рассказчик хранит тайну до последней главы."
+                      ],
+                      [
+                          "twist",
+                          "неожиданный поворот",
+                          "Nobody predicted the sudden twist at the end.",
+                          "Никто не предсказал внезапный поворот в конце."
+                      ],
+                      [
+                          "podcast",
+                          "подкаст",
+                          "I listen to a history podcast on my walk.",
+                          "Я слушаю исторический подкаст во время прогулки."
+                      ],
+                      [
+                          "journalist",
+                          "журналист",
+                          "The journalist interviewed three local scientists.",
+                          "Журналист взял интервью у трёх местных учёных."
+                      ]
+                  ]
+    },
+    {
+        "id":  "discussion",
+        "title":  "Мнения и дискуссии",
+        "level":  "B2",
+        "theme":  "violet",
+        "icon":  "message",
+        "description":  "Аргументы, возражения и сравнение позиций",
+        "words":  [
+                      [
+                          "assume",
+                          "предполагать",
+                          "We should not assume that everyone agrees.",
+                          "Не стоит предполагать, что все согласны."
+                      ],
+                      [
+                          "acknowledge",
+                          "признать",
+                          "She acknowledged that the plan had drawbacks.",
+                          "Она признала, что у плана есть недостатки."
+                      ],
+                      [
+                          "challenge",
+                          "оспаривать",
+                          "The article challenges a common belief.",
+                          "Статья оспаривает распространённое убеждение."
+                      ],
+                      [
+                          "perspective",
+                          "точка зрения",
+                          "Try to see it from their perspective.",
+                          "Попробуй посмотреть на это с их точки зрения."
+                      ],
+                      [
+                          "drawback",
+                          "недостаток",
+                          "The main drawback is the cost.",
+                          "Главный недостаток — стоимость."
+                      ],
+                      [
+                          "weigh up",
+                          "взвесить",
+                          "We need to weigh up the benefits and risks.",
+                          "Нам нужно взвесить преимущества и риски."
+                      ],
+                      [
+                          "nevertheless",
+                          "тем не менее",
+                          "It was expensive. Nevertheless, we went ahead.",
+                          "Это было дорого. Тем не менее мы продолжили."
+                      ],
+                      [
+                          "whereas",
+                          "тогда как",
+                          "The first plan saves time, whereas the second saves money.",
+                          "Первый план экономит время, тогда как второй — деньги."
+                      ],
+                      [
+                          "interpret",
+                          "толковать",
+                          "People may interpret this statement differently.",
+                          "Люди могут по-разному истолковать это высказывание."
+                      ],
+                      [
+                          "trade-off",
+                          "компромисс между преимуществами",
+                          "There is a trade-off between speed and accuracy.",
+                          "Приходится искать компромисс между скоростью и точностью."
+                      ],
+                      [
+                          "convincing",
+                          "убедительный",
+                          "Her explanation was quite convincing.",
+                          "Её объяснение было довольно убедительным."
+                      ],
+                      [
+                          "put forward",
+                          "выдвинуть",
+                          "The group put forward a new proposal.",
+                          "Группа выдвинула новое предложение."
+                      ],
+                      [
+                          "counterpoint",
+                          "контраргумент",
+                          "She raised a thoughtful counterpoint during the debate.",
+                          "Она привела продуманный контраргумент во время дебатов."
+                      ],
+                      [
+                          "nuanced",
+                          "тонкий, многогранный",
+                          "The issue deserves a more nuanced explanation.",
+                          "Этот вопрос заслуживает более многогранного объяснения."
+                      ],
+                      [
+                          "standpoint",
+                          "точка зрения",
+                          "From an economic standpoint, the plan makes sense.",
+                          "С экономической точки зрения план имеет смысл."
+                      ],
+                      [
+                          "overlook",
+                          "упускать из виду",
+                          "Do not overlook the long-term maintenance costs.",
+                          "Не упускай из виду долгосрочные расходы на обслуживание."
+                      ]
+                  ]
+    },
+    {
+        "id":  "evidence",
+        "title":  "Данные и исследования",
+        "level":  "B2",
+        "theme":  "blue",
+        "icon":  "target",
+        "description":  "Результаты, методы и осторожные выводы",
+        "words":  [
+                      [
+                          "evidence",
+                          "доказательства",
+                          "The report provides evidence of a change.",
+                          "В отчёте приведены доказательства изменений."
+                      ],
+                      [
+                          "finding",
+                          "результат исследования",
+                          "The researchers shared their main finding.",
+                          "Исследователи поделились своим главным результатом."
+                      ],
+                      [
+                          "sample",
+                          "выборка",
+                          "The study used a small sample.",
+                          "В исследовании использовали небольшую выборку."
+                      ],
+                      [
+                          "trend",
+                          "тенденция",
+                          "The chart shows an upward trend.",
+                          "График показывает тенденцию к росту."
+                      ],
+                      [
+                          "survey",
+                          "опрос",
+                          "Hundreds of people took part in the survey.",
+                          "В опросе приняли участие сотни людей."
+                      ],
+                      [
+                          "reliable",
+                          "надёжный",
+                          "We need a more reliable method.",
+                          "Нам нужен более надёжный метод."
+                      ],
+                      [
+                          "estimate",
+                          "оценка",
+                          "This is only a rough estimate.",
+                          "Это лишь приблизительная оценка."
+                      ],
+                      [
+                          "variation",
+                          "вариативность",
+                          "There was considerable variation between cities.",
+                          "Между городами наблюдались существенные различия."
+                      ],
+                      [
+                          "measure",
+                          "измерять",
+                          "The team measured changes over six months.",
+                          "Команда измеряла изменения в течение шести месяцев."
+                      ],
+                      [
+                          "conclude",
+                          "сделать вывод",
+                          "We cannot conclude much from a single example.",
+                          "Из одного примера нельзя сделать много выводов."
+                      ],
+                      [
+                          "roughly",
+                          "приблизительно",
+                          "Roughly a third of people agreed.",
+                          "Приблизительно треть участников согласилась."
+                      ],
+                      [
+                          "consistent with",
+                          "согласующийся с",
+                          "The result is consistent with earlier studies.",
+                          "Результат согласуется с предыдущими исследованиями."
+                      ],
+                      [
+                          "correlation",
+                          "корреляция, взаимосвязь",
+                          "Correlation alone does not prove direct causation.",
+                          "Сама по себе корреляция не доказывает прямую причинность."
+                      ],
+                      [
+                          "benchmark",
+                          "ориентир, эталон",
+                          "We used last year\u0027s figures as our benchmark.",
+                          "Мы использовали прошлогодние показатели как ориентир."
+                      ],
+                      [
+                          "outlier",
+                          "выброс, нетипичное значение",
+                          "One extreme outlier skewed the monthly average.",
+                          "Один резкий выброс исказил среднее за месяц."
+                      ],
+                      [
+                          "validate",
+                          "подтверждать, проверять достоверность",
+                          "Further tests will validate our initial model.",
+                          "Дальнейшие тесты подтвердят нашу исходную модель."
+                      ]
+                  ]
+    },
+    {
+        "id":  "negotiation",
+        "title":  "Переговоры и проекты",
+        "level":  "B2",
+        "theme":  "peach",
+        "icon":  "briefcase",
+        "description":  "Условия, ответственность и рабочие договорённости",
+        "words":  [
+                      [
+                          "negotiate",
+                          "вести переговоры",
+                          "They met to negotiate a better deal.",
+                          "Они встретились, чтобы договориться о более выгодной сделке."
+                      ],
+                      [
+                          "budget",
+                          "бюджет",
+                          "We stayed within the original budget.",
+                          "Мы уложились в первоначальный бюджет."
+                      ],
+                      [
+                          "commitment",
+                          "обязательство",
+                          "That is a significant commitment for a small team.",
+                          "Для небольшой команды это серьёзное обязательство."
+                      ],
+                      [
+                          "deliverable",
+                          "результат работ",
+                          "The first deliverable is a written proposal.",
+                          "Первый результат работ — письменное предложение."
+                      ],
+                      [
+                          "stakeholder",
+                          "заинтересованная сторона",
+                          "Each stakeholder had a chance to comment.",
+                          "Каждая заинтересованная сторона могла высказаться."
+                      ],
+                      [
+                          "scope",
+                          "объём работ",
+                          "Adding a feature would change the scope.",
+                          "Добавление функции изменит объём работ."
+                      ],
+                      [
+                          "prioritize",
+                          "расставить приоритеты",
+                          "We need to prioritize the urgent tasks.",
+                          "Нам нужно определить, какие задачи важнее всего."
+                      ],
+                      [
+                          "implement",
+                          "внедрять",
+                          "We will implement the changes gradually.",
+                          "Мы будем внедрять изменения постепенно."
+                      ],
+                      [
+                          "mutual",
+                          "взаимный",
+                          "They reached a mutual agreement.",
+                          "Они пришли к взаимному соглашению."
+                      ],
+                      [
+                          "tentative",
+                          "предварительный",
+                          "We set a tentative date for the meeting.",
+                          "Мы назначили предварительную дату встречи."
+                      ],
+                      [
+                          "reach an agreement",
+                          "достичь соглашения",
+                          "Both sides hope to reach an agreement soon.",
+                          "Обе стороны надеются скоро достичь соглашения."
+                      ],
+                      [
+                          "settle on",
+                          "остановиться на выборе",
+                          "The team settled on a simpler design.",
+                          "Команда остановилась на более простом дизайне."
+                      ],
+                      [
+                          "leverage",
+                          "рычаг влияния",
+                          "Having two competing offers gave us strong leverage.",
+                          "Наличие двух конкурирующих предложений дало нам сильный рычаг."
+                      ],
+                      [
+                          "concession",
+                          "уступка",
+                          "Both sides made a small concession to close the deal.",
+                          "Обе стороны пошли на небольшую уступку, чтобы закрыть сделку."
+                      ],
+                      [
+                          "deadlock",
+                          "тупик",
+                          "A neutral mediator helped break the deadlock.",
+                          "Нейтральный посредник помог выйти из тупика."
+                      ],
+                      [
+                          "milestone",
+                          "ключевой этап",
+                          "We celebrated hitting our first quarterly milestone.",
+                          "Мы отпраздновали достижение первого квартального этапа."
+                      ]
+                  ]
+    },
+    {
+        "id":  "digital",
+        "title":  "Технологии и цифровая среда",
+        "level":  "B2",
+        "theme":  "mint",
+        "icon":  "bolt",
+        "description":  "Устройства, данные и качество сервисов",
+        "words":  [
+                      [
+                          "backup",
+                          "резервная копия",
+                          "Make a backup before updating the software.",
+                          "Сделай резервную копию перед обновлением программы."
+                      ],
+                      [
+                          "compatibility",
+                          "совместимость",
+                          "Check compatibility with older devices.",
+                          "Проверь совместимость со старыми устройствами."
+                      ],
+                      [
+                          "device",
+                          "устройство",
+                          "You can use the same account on another device.",
+                          "Ты можешь пользоваться тем же аккаунтом на другом устройстве."
+                      ],
+                      [
+                          "outage",
+                          "сбой в работе",
+                          "The outage lasted nearly an hour.",
+                          "Сбой продолжался почти час."
+                      ],
+                      [
+                          "roll out",
+                          "поэтапно запустить",
+                          "The company will roll out the feature next week.",
+                          "Компания начнёт поэтапный запуск функции на следующей неделе."
+                      ],
+                      [
+                          "privacy",
+                          "конфиденциальность",
+                          "The app gives users control over their privacy.",
+                          "Приложение позволяет пользователям управлять конфиденциальностью."
+                      ],
+                      [
+                          "automate",
+                          "автоматизировать",
+                          "We automated several repetitive tasks.",
+                          "Мы автоматизировали несколько повторяющихся задач."
+                      ],
+                      [
+                          "maintenance",
+                          "техническое обслуживание",
+                          "The service is down for maintenance.",
+                          "Сервис недоступен из-за технического обслуживания."
+                      ],
+                      [
+                          "bandwidth",
+                          "пропускная способность",
+                          "Video calls use more bandwidth than emails.",
+                          "Видеозвонкам нужно больше пропускной способности, чем почте."
+                      ],
+                      [
+                          "accessible",
+                          "доступный",
+                          "The layout should be accessible to everyone.",
+                          "Интерфейс должен быть доступен всем."
+                      ],
+                      [
+                          "opt in",
+                          "добровольно подключиться",
+                          "Users can opt in to receive notifications.",
+                          "Пользователи могут добровольно подключить уведомления."
+                      ],
+                      [
+                          "workaround",
+                          "обходное решение",
+                          "The support team found a temporary workaround.",
+                          "Служба поддержки нашла временное обходное решение."
+                      ],
+                      [
+                          "encryption",
+                          "шифрование",
+                          "End-to-end encryption protects private messages.",
+                          "Сквозное шифрование защищает личные сообщения."
+                      ],
+                      [
+                          "latency",
+                          "задержка сигнала",
+                          "Low latency matters most in live voice calls.",
+                          "Низкая задержка важнее всего в голосовых звонках."
+                      ],
+                      [
+                          "interface",
+                          "интерфейс",
+                          "The redesigned interface feels clean and intuitive.",
+                          "Обновлённый интерфейс ощущается чистым и интуитивным."
+                      ],
+                      [
+                          "sync",
+                          "синхронизировать",
+                          "My notes sync automatically across all devices.",
+                          "Мои заметки автоматически синхронизируются на всех устройствах."
+                      ]
+                  ]
+    },
+    {
+        "id":  "argument",
+        "title":  "Убедительная аргументация",
+        "level":  "C1",
+        "theme":  "violet",
+        "icon":  "pencil",
+        "description":  "Логика рассуждения, оговорки и контраргументы",
+        "words":  [
+                      [
+                          "substantiate",
+                          "подкрепить доказательствами",
+                          "The author fails to substantiate the claim.",
+                          "Автор не подкрепляет своё утверждение доказательствами."
+                      ],
+                      [
+                          "undermine",
+                          "подрывать",
+                          "Several omissions undermine the central argument.",
+                          "Несколько упущений подрывают основной аргумент."
+                      ],
+                      [
+                          "plausible",
+                          "правдоподобный",
+                          "The explanation is plausible but incomplete.",
+                          "Объяснение правдоподобно, но неполно."
+                      ],
+                      [
+                          "concede",
+                          "признать довод оппонента",
+                          "I concede that the deadline was unrealistic.",
+                          "Признаю, что срок был нереалистичным."
+                      ],
+                      [
+                          "premise",
+                          "исходная посылка",
+                          "The argument rests on a questionable premise.",
+                          "Аргумент основан на сомнительной посылке."
+                      ],
+                      [
+                          "imply",
+                          "подразумевать",
+                          "The wording implies a stronger conclusion.",
+                          "Формулировка подразумевает более сильный вывод."
+                      ],
+                      [
+                          "coherent",
+                          "логически связный",
+                          "She presented a coherent account of the events.",
+                          "Она представила логически связное изложение событий."
+                      ],
+                      [
+                          "qualify",
+                          "уточнить с оговоркой",
+                          "I should qualify that statement with one exception.",
+                          "Мне следует уточнить это утверждение, сделав одно исключение."
+                      ],
+                      [
+                          "tentatively",
+                          "предварительно",
+                          "The authors tentatively link the result to diet.",
+                          "Авторы предварительно связывают результат с рационом."
+                      ],
+                      [
+                          "counterargument",
+                          "контраргумент",
+                          "A strong counterargument appears in the final section.",
+                          "Сильный контраргумент приводится в последнем разделе."
+                      ],
+                      [
+                          "by the same token",
+                          "по той же логике",
+                          "By the same token, a similar rule should apply here.",
+                          "По той же логике здесь должно действовать похожее правило."
+                      ],
+                      [
+                          "on balance",
+                          "взвесив все доводы",
+                          "On balance, the advantages outweigh the risks.",
+                          "Если взвесить все доводы, преимущества перевешивают риски."
+                      ],
+                      [
+                          "fallacy",
+                          "логическая ошибка",
+                          "Pointing out a straw-man fallacy sharpened the debate.",
+                          "Указание на подмену тезиса сделало дискуссию острее."
+                      ],
+                      [
+                          "corroborating",
+                          "подтверждающий",
+                          "We need corroborating records before publishing.",
+                          "Нам нужны подтверждающие данные перед публикацией."
+                      ],
+                      [
+                          "untenable",
+                          "несостоятельный",
+                          "The original hypothesis became untenable after testing.",
+                          "Исходная гипотеза стала несостоятельной после проверки."
+                      ],
+                      [
+                          "cogent",
+                          "убедительный, веский",
+                          "She presented a cogent case for earlier funding.",
+                          "Она представила убедительные доводы в пользу раннего финансирования."
+                      ]
+                  ]
+    },
+    {
+        "id":  "policy",
+        "title":  "Общество и политика",
+        "level":  "C1",
+        "theme":  "blue",
+        "icon":  "globe",
+        "description":  "Институты, меры и общественные последствия",
+        "words":  [
+                      [
+                          "incentive",
+                          "стимул",
+                          "The scheme offers an incentive to save energy.",
+                          "Программа создаёт стимул экономить энергию."
+                      ],
+                      [
+                          "inequality",
+                          "неравенство",
+                          "The study links housing costs to inequality.",
+                          "Исследование связывает цены на жильё с неравенством."
+                      ],
+                      [
+                          "subsidy",
+                          "субсидия",
+                          "The subsidy helped small farms survive the winter.",
+                          "Субсидия помогла небольшим фермам пережить зиму."
+                      ],
+                      [
+                          "regulation",
+                          "регулирование",
+                          "The proposal calls for stronger regulation.",
+                          "В предложении говорится о необходимости усилить регулирование."
+                      ],
+                      [
+                          "allocate",
+                          "распределять ресурсы",
+                          "The council allocated more funds to libraries.",
+                          "Совет выделил больше средств библиотекам."
+                      ],
+                      [
+                          "enforce",
+                          "обеспечивать соблюдение",
+                          "The agency is responsible for enforcing the rules.",
+                          "Агентство отвечает за соблюдение правил."
+                      ],
+                      [
+                          "disparity",
+                          "существенный разрыв",
+                          "A disparity remains between the two regions.",
+                          "Между двумя регионами сохраняется существенный разрыв."
+                      ],
+                      [
+                          "transparency",
+                          "прозрачность",
+                          "The reform aims to improve transparency.",
+                          "Реформа нацелена на повышение прозрачности."
+                      ],
+                      [
+                          "accountability",
+                          "подотчётность",
+                          "The policy introduces clearer rules for accountability.",
+                          "Политика вводит более ясные правила подотчётности."
+                      ],
+                      [
+                          "mitigate",
+                          "смягчать последствия",
+                          "The changes could mitigate the effects of rising costs.",
+                          "Изменения могут смягчить последствия роста расходов."
+                      ],
+                      [
+                          "equitable",
+                          "справедливый",
+                          "They sought a more equitable distribution of resources.",
+                          "Они стремились к более справедливому распределению ресурсов."
+                      ],
+                      [
+                          "long-standing",
+                          "давний",
+                          "It is a long-standing problem in the region.",
+                          "Это давняя проблема региона."
+                      ],
+                      [
+                          "mandate",
+                          "мандат, предписание",
+                          "The council received a clear mandate to modernise transit.",
+                          "Совет получил чёткий мандат на модернизацию транспорта."
+                      ],
+                      [
+                          "oversight",
+                          "надзор, контроль",
+                          "Independent oversight builds public trust in agencies.",
+                          "Независимый надзор укрепляет общественное доверие к ведомствам."
+                      ],
+                      [
+                          "legislation",
+                          "законодательство",
+                          "New legislation tightened data protection standards.",
+                          "Новое законодательство ужесточило стандарты защиты данных."
+                      ],
+                      [
+                          "deterrent",
+                          "сдерживающий фактор",
+                          "Steeper fines served as an effective deterrent.",
+                          "Более высокие штрафы послужили действенным сдерживающим фактором."
+                      ]
+                  ]
+    },
+    {
+        "id":  "editorial",
+        "title":  "Точный письменный стиль",
+        "level":  "C1",
+        "theme":  "mint",
+        "icon":  "book",
+        "description":  "Связность, редактирование и последовательность мысли",
+        "words":  [
+                      [
+                          "convey",
+                          "передавать смысл",
+                          "The opening paragraph conveys a sense of urgency.",
+                          "Первый абзац передаёт ощущение срочности."
+                      ],
+                      [
+                          "ambiguous",
+                          "двусмысленный",
+                          "The instructions were deliberately ambiguous.",
+                          "Инструкции были намеренно двусмысленными."
+                      ],
+                      [
+                          "streamline",
+                          "упрощать и оптимизировать",
+                          "We need to streamline the application process.",
+                          "Нам нужно упростить процесс подачи заявки."
+                      ],
+                      [
+                          "elaborate",
+                          "подробнее изложить",
+                          "Could you elaborate on your second point?",
+                          "Не могли бы вы подробнее изложить второй пункт?"
+                      ],
+                      [
+                          "paraphrase",
+                          "перефразировать",
+                          "She paraphrased the passage in simpler language.",
+                          "Она перефразировала отрывок более простыми словами."
+                      ],
+                      [
+                          "caveat",
+                          "оговорка",
+                          "There is an important caveat to this result.",
+                          "К этому результату есть важная оговорка."
+                      ],
+                      [
+                          "brevity",
+                          "краткость",
+                          "Brevity makes this advice easier to remember.",
+                          "Благодаря краткости этот совет проще запомнить."
+                      ],
+                      [
+                          "redundant",
+                          "избыточный",
+                          "The final sentence is redundant.",
+                          "Последнее предложение избыточно."
+                      ],
+                      [
+                          "articulate",
+                          "чётко сформулировать",
+                          "He struggled to articulate his concerns.",
+                          "Ему было трудно чётко сформулировать свои опасения."
+                      ],
+                      [
+                          "succinct",
+                          "лаконичный",
+                          "Her reply was succinct and precise.",
+                          "Её ответ был лаконичным и точным."
+                      ],
+                      [
+                          "distinguish",
+                          "различать",
+                          "The paper distinguishes between two kinds of risk.",
+                          "В статье различают два вида риска."
+                      ],
+                      [
+                          "insofar as",
+                          "в той мере, в какой",
+                          "The policy works insofar as staff can apply it consistently.",
+                          "Политика работает в той мере, в какой сотрудники могут применять её последовательно."
+                      ],
+                      [
+                          "concise",
+                          "лаконичный",
+                          "A concise summary helps busy readers immediately.",
+                          "Лаконичное резюме сразу помогает занятым читателям."
+                      ],
+                      [
+                          "syntax",
+                          "синтаксис",
+                          "Tightening the syntax made the paragraph flow better.",
+                          "Упрощение синтаксиса сделало абзац более плавным."
+                      ],
+                      [
+                          "prose",
+                          "проза, слог",
+                          "Her crisp prose avoids unnecessary jargon.",
+                          "Её чёткий слог обходится без лишнего жаргона."
+                      ],
+                      [
+                          "annotate",
+                          "аннотировать, комментировать",
+                          "Editors annotate margins to suggest sharper phrasing.",
+                          "Редакторы делают пометки на полях, предлагая более точные формулировки."
+                      ]
+                  ]
+    },
+    {
+        "id":  "figurative",
+        "title":  "Образная речь",
+        "level":  "C1",
+        "theme":  "pink",
+        "icon":  "sparkle",
+        "description":  "Идиомы и естественные выражения в контексте",
+        "words":  [
+                      [
+                          "draw the line",
+                          "установить предел",
+                          "I\u0027m happy to help, but I draw the line at working overnight.",
+                          "Я готов помочь, но всю ночь работать не стану."
+                      ],
+                      [
+                          "get the ball rolling",
+                          "запустить процесс",
+                          "A short email should get the ball rolling.",
+                          "Короткое письмо должно запустить процесс."
+                      ],
+                      [
+                          "under the weather",
+                          "неважно себя чувствовать",
+                          "I\u0027m a little under the weather today.",
+                          "Сегодня я чувствую себя неважно."
+                      ],
+                      [
+                          "the last straw",
+                          "последняя капля",
+                          "The third cancellation was the last straw.",
+                          "Третья отмена стала последней каплей."
+                      ],
+                      [
+                          "take for granted",
+                          "принимать как должное",
+                          "We often take clean water for granted.",
+                          "Мы часто воспринимаем чистую воду как должное."
+                      ],
+                      [
+                          "leave room for",
+                          "оставлять возможность для",
+                          "The wording leaves room for interpretation.",
+                          "Формулировка оставляет возможность для толкования."
+                      ],
+                      [
+                          "miss the point",
+                          "упустить суть",
+                          "That objection misses the point of the example.",
+                          "Это возражение упускает суть примера."
+                      ],
+                      [
+                          "in the loop",
+                          "в курсе событий",
+                          "Please keep me in the loop about the changes.",
+                          "Пожалуйста, держи меня в курсе изменений."
+                      ],
+                      [
+                          "a long shot",
+                          "маловероятная попытка",
+                          "It is a long shot, but it is worth trying.",
+                          "Шансов мало, но попробовать стоит."
+                      ],
+                      [
+                          "by and large",
+                          "в целом",
+                          "By and large, the changes worked well.",
+                          "В целом изменения сработали хорошо."
+                      ],
+                      [
+                          "read between the lines",
+                          "читать между строк",
+                          "Read between the lines and you\u0027ll see what she meant.",
+                          "Прочти между строк, и поймёшь, что она имела в виду."
+                      ],
+                      [
+                          "a double-edged sword",
+                          "палка о двух концах",
+                          "Greater flexibility can be a double-edged sword.",
+                          "Большая гибкость может оказаться палкой о двух концах."
+                      ],
+                      [
+                          "silver lining",
+                          "светлая сторона",
+                          "Every setback hides a silver lining if you look closely.",
+                          "В каждой неудаче скрыта светлая сторона, если присмотреться."
+                      ],
+                      [
+                          "tip of the iceberg",
+                          "вершина айсберга",
+                          "Those minor delays were just the tip of the iceberg.",
+                          "Те мелкие задержки были лишь вершиной айсберга."
+                      ],
+                      [
+                          "burn bridges",
+                          "сжигать мосты",
+                          "Leave gracefully and never burn bridges with past teams.",
+                          "Уходи достойно и никогда не сжигай мосты с прежними командами."
+                      ],
+                      [
+                          "weather the storm",
+                          "пережить бурю",
+                          "Careful reserves helped the studio weather the storm.",
+                          "Продуманные резервы помогли студии пережить кризис."
+                      ]
+                  ]
+    },
+    {
+        "id":  "nuance",
+        "title":  "Нюансы и оттенки",
+        "level":  "C2",
+        "theme":  "violet",
+        "icon":  "message",
+        "description":  "Скрытая оценка, неоднозначность и риторика",
+        "words":  [
+                      [
+                          "tendentious",
+                          "тенденциозный",
+                          "The tendentious summary presents only one side.",
+                          "Тенденциозное резюме представляет только одну сторону."
+                      ],
+                      [
+                          "equivocal",
+                          "уклончивый",
+                          "The spokesperson gave an equivocal answer.",
+                          "Представитель дал уклончивый ответ."
+                      ],
+                      [
+                          "anodyne",
+                          "нарочито нейтральный",
+                          "The committee released an anodyne statement.",
+                          "Комитет опубликовал нарочито нейтральное заявление."
+                      ],
+                      [
+                          "perfunctory",
+                          "формальный и поверхностный",
+                          "The report received only a perfunctory review.",
+                          "Отчёт просмотрели лишь формально и поверхностно."
+                      ],
+                      [
+                          "insidious",
+                          "коварный и незаметный",
+                          "The insidious effects became clear much later.",
+                          "Коварные последствия стали очевидны гораздо позже."
+                      ],
+                      [
+                          "disingenuous",
+                          "неискренний",
+                          "It was disingenuous to claim that no one objected.",
+                          "Утверждать, что никто не возражал, было неискренне."
+                      ],
+                      [
+                          "ostensibly",
+                          "якобы",
+                          "The change was ostensibly intended to simplify the process.",
+                          "Изменение якобы должно было упростить процесс."
+                      ],
+                      [
+                          "unwarranted",
+                          "необоснованный",
+                          "The conclusion seems unwarranted given the evidence.",
+                          "С учётом доказательств вывод кажется необоснованным."
+                      ],
+                      [
+                          "reductive",
+                          "чрезмерно упрощающий",
+                          "That is a reductive account of a complex dispute.",
+                          "Это чрезмерно упрощённое описание сложного спора."
+                      ],
+                      [
+                          "connotation",
+                          "смысловой оттенок",
+                          "The two words have very different connotations.",
+                          "У этих двух слов очень разные смысловые оттенки."
+                      ],
+                      [
+                          "circumspect",
+                          "осмотрительный",
+                          "He was circumspect about discussing the results.",
+                          "Он осмотрительно подходил к обсуждению результатов."
+                      ],
+                      [
+                          "invidious",
+                          "порождающий неприязнь",
+                          "The system makes invidious distinctions between groups.",
+                          "Система проводит между группами различия, вызывающие неприязнь."
+                      ],
+                      [
+                          "specious",
+                          "кажущийся убедительным, но ложный",
+                          "His specious reassurance collapsed under scrutiny.",
+                          "Его внешне убедительное заверение рассыпалось при проверке."
+                      ],
+                      [
+                          "pejorative",
+                          "уничижительный",
+                          "The term has acquired a distinctly pejorative tone.",
+                          "Этот термин приобрёл отчётливо уничижительный оттенок."
+                      ],
+                      [
+                          "equivocate",
+                          "увиливать, говорить двусмысленно",
+                          "Witnesses must answer plainly rather than equivocate.",
+                          "Свидетели должны отвечать прямо, а не увиливать."
+                      ],
+                      [
+                          "trenchant",
+                          "резкий, меткий",
+                          "Her trenchant commentary exposed the policy flaw.",
+                          "Её меткий комментарий вскрыл изъян политики."
+                      ]
+                  ]
+    },
+    {
+        "id":  "critical",
+        "title":  "Критика и точные глаголы",
+        "level":  "C2",
+        "theme":  "blue",
+        "icon":  "pencil",
+        "description":  "Опровержение, квалификация и структура аргумента",
+        "words":  [
+                      [
+                          "refute",
+                          "опровергнуть",
+                          "The author attempts to refute the strongest objection.",
+                          "Автор пытается опровергнуть самое сильное возражение."
+                      ],
+                      [
+                          "conflate",
+                          "смешивать разные понятия",
+                          "The paper conflates correlation with causation.",
+                          "В статье смешивают корреляцию и причинность."
+                      ],
+                      [
+                          "corroborate",
+                          "независимо подтвердить",
+                          "Two other records corroborate her account.",
+                          "Две другие записи независимо подтверждают её рассказ."
+                      ],
+                      [
+                          "obfuscate",
+                          "намеренно запутывать",
+                          "Technical jargon can obfuscate a straightforward issue.",
+                          "Профессиональный жаргон может запутать простой вопрос."
+                      ],
+                      [
+                          "preclude",
+                          "исключать возможность",
+                          "The agreement does not preclude further talks.",
+                          "Соглашение не исключает дальнейших переговоров."
+                      ],
+                      [
+                          "circumvent",
+                          "обходить ограничение",
+                          "The proposal sought to circumvent an outdated rule.",
+                          "Предложение было направлено на обход устаревшего правила."
+                      ],
+                      [
+                          "delineate",
+                          "чётко очертить",
+                          "The introduction delineates the limits of the inquiry.",
+                          "Во введении чётко очерчены границы исследования."
+                      ],
+                      [
+                          "reconcile",
+                          "согласовать противоречия",
+                          "It is difficult to reconcile these two accounts.",
+                          "Эти два описания трудно согласовать."
+                      ],
+                      [
+                          "extrapolate",
+                          "экстраполировать",
+                          "We cannot extrapolate the results to the whole population.",
+                          "Мы не можем экстраполировать результаты на всё население."
+                      ],
+                      [
+                          "belie",
+                          "опровергать внешнее впечатление",
+                          "Her quiet voice belied her confidence.",
+                          "За её тихим голосом скрывалась уверенность."
+                      ],
+                      [
+                          "attenuate",
+                          "ослаблять воздействие",
+                          "The added layer attenuates the noise.",
+                          "Дополнительный слой ослабляет шум."
+                      ],
+                      [
+                          "adduce",
+                          "приводить в подтверждение",
+                          "The defence adduced further evidence.",
+                          "Защита привела дополнительные доказательства."
+                      ],
+                      [
+                          "dissect",
+                          "детально разбирать",
+                          "The essay aims to dissect the assumptions behind the bill.",
+                          "Эссе ставит целью детально разобрать предпосылки законопроекта."
+                      ],
+                      [
+                          "controvert",
+                          "оспаривать",
+                          "Few historians would controvert the archival evidence.",
+                          "Немногие историки стали бы оспаривать архивные данные."
+                      ],
+                      [
+                          "substantiation",
+                          "обоснование фактами",
+                          "Bold claims require rigorous substantiation.",
+                          "Смелые утверждения требуют строгого фактического обоснования."
+                      ],
+                      [
+                          "repudiate",
+                          "отвергать, отрекаться",
+                          "The committee chose to repudiate the flawed audit.",
+                          "Комитет решил отвергнуть ошибочный аудит."
+                      ]
+                  ]
+    },
+    {
+        "id":  "register",
+        "title":  "Регистр и официальный тон",
+        "level":  "C2",
+        "theme":  "mint",
+        "icon":  "briefcase",
+        "description":  "Деликатные формулировки и институциональный язык",
+        "words":  [
+                      [
+                          "forthcoming",
+                          "открытый в общении",
+                          "The officials were not forthcoming about the changes.",
+                          "Чиновники неохотно рассказывали об изменениях."
+                      ],
+                      [
+                          "cursory",
+                          "беглый",
+                          "Even a cursory look reveals several errors.",
+                          "Даже беглый взгляд позволяет заметить несколько ошибок."
+                      ],
+                      [
+                          "reticent",
+                          "сдержанный в высказываниях",
+                          "She was reticent about the previous discussions.",
+                          "Она неохотно рассказывала о предыдущих обсуждениях."
+                      ],
+                      [
+                          "unequivocal",
+                          "недвусмысленный",
+                          "The board expressed unequivocal support.",
+                          "Совет выразил недвусмысленную поддержку."
+                      ],
+                      [
+                          "inadvertent",
+                          "непреднамеренный",
+                          "The inadvertent omission was quickly corrected.",
+                          "Непреднамеренное упущение быстро исправили."
+                      ],
+                      [
+                          "onerous",
+                          "обременительный",
+                          "The new obligations proved onerous for small firms.",
+                          "Новые обязательства оказались обременительными для небольших компаний."
+                      ],
+                      [
+                          "repercussion",
+                          "неблагоприятное последствие",
+                          "The decision had an unexpected repercussion.",
+                          "У решения оказалось непредвиденное неблагоприятное последствие."
+                      ],
+                      [
+                          "contingent on",
+                          "обусловленный",
+                          "The offer is contingent on final approval.",
+                          "Предложение действует при условии окончательного одобрения."
+                      ],
+                      [
+                          "without prejudice to",
+                          "без ущерба для",
+                          "The amendment applies without prejudice to existing rights.",
+                          "Поправка действует без ущерба для существующих прав."
+                      ],
+                      [
+                          "due diligence",
+                          "комплексная проверка",
+                          "The buyers carried out due diligence before signing.",
+                          "Покупатели провели комплексную проверку до подписания."
+                      ],
+                      [
+                          "at the discretion of",
+                          "по усмотрению",
+                          "Requests are reviewed at the discretion of the committee.",
+                          "Запросы рассматриваются по усмотрению комитета."
+                      ],
+                      [
+                          "in the absence of",
+                          "при отсутствии",
+                          "In the absence of an objection, the motion will pass.",
+                          "При отсутствии возражений предложение будет принято."
+                      ],
+                      [
+                          "pursuant to",
+                          "в соответствии с",
+                          "Records were disclosed pursuant to the new statute.",
+                          "Документы были раскрыты в соответствии с новым законом."
+                      ],
+                      [
+                          "stipulate",
+                          "оговаривать, устанавливать условие",
+                          "The contract clauses stipulate a thirty-day notice.",
+                          "Пункты контракта оговаривают уведомление за тридцать дней."
+                      ],
+                      [
+                          "forthwith",
+                          "незамедлительно",
+                          "The board requested the revised figures forthwith.",
+                          "Совет директоров запросил обновлённые цифры незамедлительно."
+                      ],
+                      [
+                          "heretofore",
+                          "до настоящего времени",
+                          "Heretofore, the archive remained closed to researchers.",
+                          "До настоящего времени архив оставался закрытым для исследователей."
+                      ]
+                  ]
+    },
+    {
+        "id":  "idiomatic",
+        "title":  "Идиомы высокого уровня",
+        "level":  "C2",
+        "theme":  "yellow",
+        "icon":  "sparkle",
+        "description":  "Устойчивые выражения с переносным смыслом",
+        "words":  [
+                      [
+                          "move the goalposts",
+                          "менять условия по ходу дела",
+                          "They moved the goalposts halfway through the review.",
+                          "Они изменили условия на середине проверки."
+                      ],
+                      [
+                          "a red herring",
+                          "отвлекающий манёвр",
+                          "The pricing dispute turned out to be a red herring.",
+                          "Спор о цене оказался отвлекающим манёвром."
+                      ],
+                      [
+                          "take issue with",
+                          "возразить против",
+                          "I take issue with the way the evidence was presented.",
+                          "Я возражаю против того, как были представлены доказательства."
+                      ],
+                      [
+                          "cut through the noise",
+                          "отделить главное от лишнего",
+                          "Her summary cut through the noise.",
+                          "Её краткое изложение помогло увидеть главное."
+                      ],
+                      [
+                          "be beside the point",
+                          "не относиться к сути",
+                          "Whether it was popular is beside the point.",
+                          "Было ли это популярно, к сути вопроса не относится."
+                      ],
+                      [
+                          "hold water",
+                          "выдерживать проверку",
+                          "That explanation does not hold water.",
+                          "Это объяснение не выдерживает проверки."
+                      ],
+                      [
+                          "the thin end of the wedge",
+                          "начало опасного прецедента",
+                          "Critics saw the rule as the thin end of the wedge.",
+                          "Критики увидели в правиле начало опасного прецедента."
+                      ],
+                      [
+                          "notwithstanding",
+                          "несмотря на",
+                          "Notwithstanding these objections, the proposal advanced.",
+                          "Несмотря на эти возражения, предложение получило поддержку."
+                      ],
+                      [
+                          "give short shrift to",
+                          "уделить недостаточно внимания",
+                          "The report gives short shrift to alternative explanations.",
+                          "В отчёте уделено недостаточно внимания альтернативным объяснениям."
+                      ],
+                      [
+                          "take pains to",
+                          "приложить особые усилия",
+                          "The writer took pains to distinguish fact from opinion.",
+                          "Автор приложил особые усилия, чтобы отделить факты от мнений."
+                      ],
+                      [
+                          "a foregone conclusion",
+                          "предрешённый исход",
+                          "The result was far from a foregone conclusion.",
+                          "Исход был далеко не предрешён."
+                      ],
+                      [
+                          "cut both ways",
+                          "действовать в обе стороны",
+                          "The argument about fairness cuts both ways.",
+                          "Аргумент о справедливости действует в обе стороны."
+                      ],
+                      [
+                          "throw down the gauntlet",
+                          "бросить вызов",
+                          "The rival lab decided to throw down the gauntlet publicly.",
+                          "Конкурирующая лаборатория решила публично бросить вызов."
+                      ],
+                      [
+                          "par for the course",
+                          "в порядке вещей",
+                          "Last-minute edits are par for the course in publishing.",
+                          "Правки в последний момент — в порядке вещей в издательстве."
+                      ],
+                      [
+                          "steal one\u0027s thunder",
+                          "перетянуть внимание на себя",
+                          "He worried the rival launch might steal one\u0027s thunder.",
+                          "Он опасался, что запуск конкурента перетянет внимание на себя."
+                      ],
+                      [
+                          "fall by the wayside",
+                          "отойти на второй план, выбыть",
+                          "Ambitious pledges often fall by the wayside during budget cuts.",
+                          "Амбициозные обещания часто отходят на второй план при сокращении бюджета."
+                      ]
+                  ]
+    },
+    {
+        "id":  "classroom",
+        "title":  "В классе",
+        "level":  "A1",
+        "theme":  "blue",
+        "icon":  "book",
+        "description":  "Назови предметы в классе и попроси нужную вещь.",
+        "words":  [
+                      [
+                          "book",
+                          "книга",
+                          "Open your book.",
+                          "Открой свою книгу."
+                      ],
+                      [
+                          "pen",
+                          "ручка",
+                          "Can I have a pen?",
+                          "Можно мне ручку?"
+                      ],
+                      [
+                          "pencil",
+                          "карандаш",
+                          "My pencil is yellow.",
+                          "Мой карандаш жёлтый."
+                      ],
+                      [
+                          "notebook",
+                          "тетрадь",
+                          "Write your name in your notebook.",
+                          "Напиши своё имя в тетради."
+                      ],
+                      [
+                          "desk",
+                          "парта",
+                          "My desk is near the door.",
+                          "Моя парта у двери."
+                      ],
+                      [
+                          "board",
+                          "доска",
+                          "Look at the board.",
+                          "Посмотри на доску."
+                      ],
+                      [
+                          "bag",
+                          "сумка",
+                          "Your bag is under the chair.",
+                          "Твоя сумка под стулом."
+                      ],
+                      [
+                          "paper",
+                          "бумага",
+                          "I need some paper.",
+                          "Мне нужна бумага."
+                      ],
+                      [
+                          "page",
+                          "страница",
+                          "Read the first page.",
+                          "Прочитай первую страницу."
+                      ],
+                      [
+                          "word",
+                          "слово",
+                          "What does this word mean?",
+                          "Что значит это слово?"
+                      ],
+                      [
+                          "read",
+                          "читать",
+                          "We read a short story in class.",
+                          "На уроке мы читаем короткий рассказ."
+                      ],
+                      [
+                          "write",
+                          "писать",
+                          "Please write your answer here.",
+                          "Напиши свой ответ здесь, пожалуйста."
+                      ],
+                      [
+                          "eraser",
+                          "ластик",
+                          "May I borrow your eraser for a second?",
+                          "Можно одолжить твой ластик на секунду?"
+                      ],
+                      [
+                          "ruler",
+                          "линейка",
+                          "Use a ruler to draw a straight line.",
+                          "Используй линейку, чтобы провести прямую линию."
+                      ],
+                      [
+                          "backpack",
+                          "рюкзак",
+                          "My textbook is inside my backpack.",
+                          "Мой учебник лежит внутри рюкзака."
+                      ],
+                      [
+                          "listen",
+                          "слушать",
+                          "Please listen carefully to the short audio.",
+                          "Пожалуйста, внимательно послушай короткую запись."
+                      ]
+                  ]
+    },
+    {
+        "id":  "clock",
+        "title":  "Мой день",
+        "level":  "A1",
+        "theme":  "yellow",
+        "icon":  "target",
+        "description":  "Расскажи, во сколько ты встаёшь и чем занят вечером.",
+        "words":  [
+                      [
+                          "morning",
+                          "утро",
+                          "I drink milk every morning.",
+                          "Каждое утро я пью молоко."
+                      ],
+                      [
+                          "afternoon",
+                          "вторая половина дня",
+                          "We have English in the afternoon.",
+                          "После обеда у нас английский."
+                      ],
+                      [
+                          "evening",
+                          "вечер",
+                          "We play cards in the evening.",
+                          "Вечером мы играем в карты."
+                      ],
+                      [
+                          "night",
+                          "ночь",
+                          "I sleep at night.",
+                          "Ночью я сплю."
+                      ],
+                      [
+                          "early",
+                          "рано",
+                          "I go to school early.",
+                          "Я рано иду в школу."
+                      ],
+                      [
+                          "late",
+                          "поздно",
+                          "We eat late on Fridays.",
+                          "По пятницам мы едим поздно."
+                      ],
+                      [
+                          "hour",
+                          "час",
+                          "The lesson is one hour long.",
+                          "Урок длится один час."
+                      ],
+                      [
+                          "minute",
+                          "минута",
+                          "Wait a minute, please.",
+                          "Подожди минуту, пожалуйста."
+                      ],
+                      [
+                          "week",
+                          "неделя",
+                          "I see him every week.",
+                          "Я вижу его каждую неделю."
+                      ],
+                      [
+                          "weekend",
+                          "выходные",
+                          "What do you do at the weekend?",
+                          "Что ты делаешь в выходные?"
+                      ],
+                      [
+                          "get up",
+                          "вставать",
+                          "I get up at seven.",
+                          "Я встаю в семь."
+                      ],
+                      [
+                          "go to bed",
+                          "ложиться спать",
+                          "We go to bed at ten.",
+                          "Мы ложимся спать в десять."
+                      ],
+                      [
+                          "noon",
+                          "полдень",
+                          "We always eat lunch right at noon.",
+                          "Мы всегда обедаем ровно в полдень."
+                      ],
+                      [
+                          "midnight",
+                          "полночь",
+                          "The train arrived just after midnight.",
+                          "Поезд прибыл сразу после полуночи."
+                      ],
+                      [
+                          "alarm",
+                          "будильник",
+                          "My alarm rings at seven every weekday.",
+                          "Мой будильник звонит в семь каждый будний день."
+                      ],
+                      [
+                          "tonight",
+                          "сегодня вечером",
+                          "Are you watching the game tonight?",
+                          "Ты будешь смотреть матч сегодня вечером?"
+                      ]
+                  ]
+    },
+    {
+        "id":  "outside",
+        "title":  "За окном",
+        "level":  "A1",
+        "theme":  "mint",
+        "icon":  "globe",
+        "description":  "Опиши погоду и выбери, куда пойти гулять.",
+        "words":  [
+                      [
+                          "sun",
+                          "солнце",
+                          "The sun is behind a cloud.",
+                          "Солнце за облаком."
+                      ],
+                      [
+                          "rain",
+                          "дождь",
+                          "I can hear the rain.",
+                          "Я слышу дождь."
+                      ],
+                      [
+                          "snow",
+                          "снег",
+                          "There is snow in the park.",
+                          "В парке лежит снег."
+                      ],
+                      [
+                          "wind",
+                          "ветер",
+                          "The wind is cold today.",
+                          "Сегодня холодный ветер."
+                      ],
+                      [
+                          "sky",
+                          "небо",
+                          "The sky is blue.",
+                          "Небо голубое."
+                      ],
+                      [
+                          "tree",
+                          "дерево",
+                          "There is a bird in the tree.",
+                          "На дереве сидит птица."
+                      ],
+                      [
+                          "flower",
+                          "цветок",
+                          "This flower is red.",
+                          "Этот цветок красный."
+                      ],
+                      [
+                          "river",
+                          "река",
+                          "We live near a river.",
+                          "Мы живём у реки."
+                      ],
+                      [
+                          "park",
+                          "парк",
+                          "Let\u0027s walk to the park.",
+                          "Давай сходим в парк."
+                      ],
+                      [
+                          "hot",
+                          "жарко",
+                          "It is hot today.",
+                          "Сегодня жарко."
+                      ],
+                      [
+                          "cold",
+                          "холодно",
+                          "It\u0027s cold outside.",
+                          "На улице холодно."
+                      ],
+                      [
+                          "warm",
+                          "тепло",
+                          "It is warm in the garden.",
+                          "В саду тепло."
+                      ],
+                      [
+                          "cloud",
+                          "облако",
+                          "A white cloud moved slowly across the sky.",
+                          "Белое облако медленно плыло по небу."
+                      ],
+                      [
+                          "lake",
+                          "озеро",
+                          "We walked around the quiet lake on Sunday.",
+                          "В воскресенье мы гуляли вокруг тихого озера."
+                      ],
+                      [
+                          "hill",
+                          "холм",
+                          "You can see the whole town from that hill.",
+                          "С того холма виден весь город."
+                      ],
+                      [
+                          "grass",
+                          "трава",
+                          "The morning grass was wet with dew.",
+                          "Утренняя трава была мокрой от росы."
+                      ]
+                  ]
+    },
+    {
+        "id":  "family",
+        "title":  "Семейный альбом",
+        "level":  "A1",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Представь свою семью и подпиши фотографии.",
+        "words":  [
+                      [
+                          "mother",
+                          "мать",
+                          "My mother is a teacher.",
+                          "Моя мама работает учительницей."
+                      ],
+                      [
+                          "father",
+                          "отец",
+                          "My father likes music.",
+                          "Мой папа любит музыку."
+                      ],
+                      [
+                          "sister",
+                          "сестра",
+                          "My sister is ten.",
+                          "Моей сестре десять лет."
+                      ],
+                      [
+                          "brother",
+                          "брат",
+                          "I have one brother.",
+                          "У меня один брат."
+                      ],
+                      [
+                          "daughter",
+                          "дочь",
+                          "Their daughter lives here.",
+                          "Их дочь живёт здесь."
+                      ],
+                      [
+                          "son",
+                          "сын",
+                          "Our son is at school.",
+                          "Наш сын в школе."
+                      ],
+                      [
+                          "baby",
+                          "младенец",
+                          "The baby is asleep.",
+                          "Малыш спит."
+                      ],
+                      [
+                          "child",
+                          "ребёнок",
+                          "A child is playing outside.",
+                          "На улице играет ребёнок."
+                      ],
+                      [
+                          "parents",
+                          "родители",
+                          "My parents are at home.",
+                          "Мои родители дома."
+                      ],
+                      [
+                          "grandmother",
+                          "бабушка",
+                          "My grandmother makes soup.",
+                          "Моя бабушка готовит суп."
+                      ],
+                      [
+                          "grandfather",
+                          "дедушка",
+                          "My grandfather has a dog.",
+                          "У моего дедушки есть собака."
+                      ],
+                      [
+                          "photo",
+                          "фотография",
+                          "Who is in this photo?",
+                          "Кто на этой фотографии?"
+                      ],
+                      [
+                          "aunt",
+                          "тётя",
+                          "My aunt bakes the best apple pie.",
+                          "Моя тётя печёт лучший яблочный пирог."
+                      ],
+                      [
+                          "uncle",
+                          "дядя",
+                          "My uncle taught me how to play chess.",
+                          "Мой дядя научил меня играть в шахматы."
+                      ],
+                      [
+                          "cousin",
+                          "двоюродный брат или сестра",
+                          "My cousin is visiting us this weekend.",
+                          "Мой двоюродный брат приезжает к нам на эти выходные."
+                      ],
+                      [
+                          "husband",
+                          "муж",
+                          "Her husband works at a local bakery.",
+                          "Её муж работает в местной пекарне."
+                      ]
+                  ]
+    },
+    {
+        "id":  "directions",
+        "title":  "Как пройти?",
+        "level":  "A2",
+        "theme":  "blue",
+        "icon":  "globe",
+        "description":  "Спроси дорогу и объясни маршрут по городу.",
+        "words":  [
+                      [
+                          "corner",
+                          "угол",
+                          "Turn at the corner.",
+                          "Поверни на углу."
+                      ],
+                      [
+                          "bridge",
+                          "мост",
+                          "Cross the bridge on foot.",
+                          "Перейди мост пешком."
+                      ],
+                      [
+                          "opposite",
+                          "напротив",
+                          "The bakery is opposite the bank.",
+                          "Пекарня находится напротив банка."
+                      ],
+                      [
+                          "straight ahead",
+                          "прямо",
+                          "Walk straight ahead for two minutes.",
+                          "Иди прямо две минуты."
+                      ],
+                      [
+                          "turn left",
+                          "повернуть налево",
+                          "Turn left after the school.",
+                          "После школы поверни налево."
+                      ],
+                      [
+                          "turn right",
+                          "повернуть направо",
+                          "Turn right at the lights.",
+                          "Поверни направо у светофора."
+                      ],
+                      [
+                          "traffic lights",
+                          "светофор",
+                          "Wait at the traffic lights.",
+                          "Подожди у светофора."
+                      ],
+                      [
+                          "square",
+                          "площадь",
+                          "The market is in the main square.",
+                          "Рынок находится на главной площади."
+                      ],
+                      [
+                          "post office",
+                          "почта",
+                          "Is there a post office near here?",
+                          "Поблизости есть почта?"
+                      ],
+                      [
+                          "library",
+                          "библиотека",
+                          "The library closes at six.",
+                          "Библиотека закрывается в шесть."
+                      ],
+                      [
+                          "cross",
+                          "переходить",
+                          "We cross the road here.",
+                          "Мы переходим дорогу здесь."
+                      ],
+                      [
+                          "on foot",
+                          "пешком",
+                          "The station is ten minutes away on foot.",
+                          "До вокзала десять минут пешком."
+                      ],
+                      [
+                          "roundabout",
+                          "круговое движение",
+                          "Take the second exit at the roundabout.",
+                          "Съезжай на втором съезде на круговом движении."
+                      ],
+                      [
+                          "pedestrian",
+                          "пешеход",
+                          "Slow down near the pedestrian crossing.",
+                          "Сбавь скорость возле пешеходного перехода."
+                      ],
+                      [
+                          "pavement",
+                          "тротуар",
+                          "Keep your bicycle off the narrow pavement.",
+                          "Не выезжай на велосипеде на узкий тротуар."
+                      ],
+                      [
+                          "shortcut",
+                          "короткий путь",
+                          "Walking through the park is a nice shortcut.",
+                          "Пройти через парк — хороший короткий путь."
+                      ]
+                  ]
+    },
+    {
+        "id":  "kitchen",
+        "title":  "Готовим вместе",
+        "level":  "A2",
+        "theme":  "peach",
+        "icon":  "coffee",
+        "description":  "Прочитай рецепт и объясни, что делать дальше.",
+        "words":  [
+                      [
+                          "recipe",
+                          "рецепт блюда",
+                          "This recipe is for four people.",
+                          "Этот рецепт на четверых."
+                      ],
+                      [
+                          "bowl",
+                          "миска",
+                          "Put the eggs in a bowl.",
+                          "Положи яйца в миску."
+                      ],
+                      [
+                          "knife",
+                          "нож",
+                          "Use a knife to cut the bread.",
+                          "Нарежь хлеб ножом."
+                      ],
+                      [
+                          "spoon",
+                          "ложка",
+                          "Mix the soup with a spoon.",
+                          "Помешай суп ложкой."
+                      ],
+                      [
+                          "boil",
+                          "кипятить",
+                          "Boil the water first.",
+                          "Сначала вскипяти воду."
+                      ],
+                      [
+                          "bake",
+                          "запекать",
+                          "Bake the potatoes for an hour.",
+                          "Запекай картофель час."
+                      ],
+                      [
+                          "mix",
+                          "смешивать",
+                          "Mix the eggs and milk.",
+                          "Смешай яйца и молоко."
+                      ],
+                      [
+                          "add",
+                          "добавлять",
+                          "Add a little salt.",
+                          "Добавь немного соли."
+                      ],
+                      [
+                          "pour",
+                          "наливать",
+                          "Pour the juice into a glass.",
+                          "Налей сок в стакан."
+                      ],
+                      [
+                          "slice",
+                          "ломтик",
+                          "Would you like a slice of bread?",
+                          "Хочешь ломтик хлеба?"
+                      ],
+                      [
+                          "salt",
+                          "соль",
+                          "The soup needs more salt.",
+                          "В суп стоит добавить соли."
+                      ],
+                      [
+                          "onion",
+                          "луковица",
+                          "Cut one onion into small pieces.",
+                          "Мелко нарежь одну луковицу."
+                      ],
+                      [
+                          "fry",
+                          "жарить",
+                          "Heat the pan before you fry the mushrooms.",
+                          "Разогрей сковороду, прежде чем жарить грибы."
+                      ],
+                      [
+                          "garlic",
+                          "чеснок",
+                          "Chop two cloves of garlic for the sauce.",
+                          "Нарежь два зубчика чеснока для соуса."
+                      ],
+                      [
+                          "kettle",
+                          "чайник",
+                          "Put the kettle on and I will get the cups.",
+                          "Поставь чайник, а я достану чашки."
+                      ],
+                      [
+                          "oven",
+                          "духовка",
+                          "Preheat the oven to two hundred degrees.",
+                          "Разогрей духовку до двухсот градусов."
+                      ]
+                  ]
+    },
+    {
+        "id":  "leisure",
+        "title":  "Свободный вечер",
+        "level":  "A2",
+        "theme":  "violet",
+        "icon":  "message",
+        "description":  "Договорись с друзьями, как провести выходные.",
+        "words":  [
+                      [
+                          "concert",
+                          "концерт",
+                          "The concert starts at eight.",
+                          "Концерт начинается в восемь."
+                      ],
+                      [
+                          "cinema",
+                          "кинотеатр",
+                          "Let\u0027s meet outside the cinema.",
+                          "Встретимся у кинотеатра."
+                      ],
+                      [
+                          "museum",
+                          "музей",
+                          "The museum is free on Sundays.",
+                          "По воскресеньям вход в музей бесплатный."
+                      ],
+                      [
+                          "hobby",
+                          "увлечение",
+                          "Painting is my favourite hobby.",
+                          "Рисование — моё любимое увлечение."
+                      ],
+                      [
+                          "invite",
+                          "приглашать",
+                          "Let\u0027s invite Anna too.",
+                          "Давай пригласим и Анну."
+                      ],
+                      [
+                          "join",
+                          "присоединяться",
+                          "Can I join your game?",
+                          "Можно присоединиться к вашей игре?"
+                      ],
+                      [
+                          "dance",
+                          "танцевать",
+                          "Do you like to dance?",
+                          "Тебе нравится танцевать?"
+                      ],
+                      [
+                          "swim",
+                          "плавать",
+                          "We swim in the lake in summer.",
+                          "Летом мы плаваем в озере."
+                      ],
+                      [
+                          "match",
+                          "матч",
+                          "We watched a football match.",
+                          "Мы смотрели футбольный матч."
+                      ],
+                      [
+                          "picnic",
+                          "пикник",
+                          "Shall we have a picnic by the river?",
+                          "Устроим пикник у реки?"
+                      ],
+                      [
+                          "free time",
+                          "свободное время",
+                          "I draw in my free time.",
+                          "В свободное время я рисую."
+                      ],
+                      [
+                          "borrow",
+                          "брать взаймы",
+                          "Can I borrow your guitar?",
+                          "Можно одолжить твою гитару?"
+                      ],
+                      [
+                          "board game",
+                          "настольная игра",
+                          "We played a fun board game all evening.",
+                          "Мы весь вечер играли в весёлую настольную игру."
+                      ],
+                      [
+                          "gallery",
+                          "галерея",
+                          "A new photo gallery opened downtown.",
+                          "В центре открылась новая фотогалерея."
+                      ],
+                      [
+                          "festival",
+                          "фестиваль",
+                          "The summer jazz festival drew huge crowds.",
+                          "Летний джазовый фестиваль собрал огромные толпы."
+                      ],
+                      [
+                          "camping",
+                          "поход с палатками",
+                          "They go camping by the river every July.",
+                          "Они ходят в поход с палатками к реке каждый июль."
+                      ]
+                  ]
+    },
+    {
+        "id":  "staying",
+        "title":  "В гостинице",
+        "level":  "A2",
+        "theme":  "mint",
+        "icon":  "home",
+        "description":  "Заселись в номер и обратись за помощью на стойку.",
+        "words":  [
+                      [
+                          "reception",
+                          "стойка регистрации",
+                          "Ask at reception for a map.",
+                          "Попроси карту на стойке регистрации."
+                      ],
+                      [
+                          "guest",
+                          "гость",
+                          "Each guest gets a key.",
+                          "Каждому гостю дают ключ."
+                      ],
+                      [
+                          "towel",
+                          "полотенце",
+                          "Could I have a clean towel?",
+                          "Можно мне чистое полотенце?"
+                      ],
+                      [
+                          "shower",
+                          "душ",
+                          "The shower is next to the bath.",
+                          "Душ рядом с ванной."
+                      ],
+                      [
+                          "lift",
+                          "лифт",
+                          "The lift is by the stairs.",
+                          "Лифт рядом с лестницей."
+                      ],
+                      [
+                          "single room",
+                          "одноместный номер",
+                          "I\u0027d like a single room for tonight.",
+                          "Мне нужен одноместный номер на эту ночь."
+                      ],
+                      [
+                          "double room",
+                          "двухместный номер",
+                          "We booked a double room.",
+                          "Мы забронировали двухместный номер."
+                      ],
+                      [
+                          "check in",
+                          "заселяться",
+                          "Can we check in at two?",
+                          "Можно заселиться в два часа?"
+                      ],
+                      [
+                          "check out",
+                          "выезжать из гостиницы",
+                          "We check out tomorrow morning.",
+                          "Мы выезжаем из гостиницы завтра утром."
+                      ],
+                      [
+                          "book a room",
+                          "забронировать номер",
+                          "I\u0027d like to book a room for June.",
+                          "Я хочу забронировать номер на июнь."
+                      ],
+                      [
+                          "upstairs",
+                          "наверху",
+                          "The bedrooms are upstairs.",
+                          "Спальни находятся наверху."
+                      ],
+                      [
+                          "downstairs",
+                          "внизу",
+                          "Breakfast is downstairs.",
+                          "Завтрак подают внизу."
+                      ],
+                      [
+                          "keycard",
+                          "ключ-карта",
+                          "Tap your keycard to unlock the room door.",
+                          "Приложи ключ-карту, чтобы открыть дверь номера."
+                      ],
+                      [
+                          "balcony",
+                          "балкон",
+                          "Our room has a sunny balcony facing the sea.",
+                          "В нашем номере есть солнечный балкон с видом на море."
+                      ],
+                      [
+                          "housekeeping",
+                          "уборка номеров",
+                          "Call housekeeping if you need extra pillows.",
+                          "Позвони в службу уборки, если нужны дополнительные подушки."
+                      ],
+                      [
+                          "lobby",
+                          "лобби, вестибюль",
+                          "Meet me in the hotel lobby at eight.",
+                          "Встретимся в лобби отеля в восемь."
+                      ]
+                  ]
+    },
+    {
+        "id":  "renting",
+        "title":  "Снимаем квартиру",
+        "level":  "B1",
+        "theme":  "blue",
+        "icon":  "home",
+        "description":  "Обсуди объявление, условия аренды и переезд.",
+        "words":  [
+                      [
+                          "rent",
+                          "арендная плата",
+                          "The rent includes water.",
+                          "В арендную плату входит вода."
+                      ],
+                      [
+                          "landlord",
+                          "арендодатель",
+                          "Ask the landlord about repairs.",
+                          "Спроси арендодателя о ремонте."
+                      ],
+                      [
+                          "deposit",
+                          "залог",
+                          "We paid a deposit before moving in.",
+                          "Мы внесли залог перед переездом."
+                      ],
+                      [
+                          "furnished",
+                          "меблированный",
+                          "I am looking for a furnished flat.",
+                          "Я ищу меблированную квартиру."
+                      ],
+                      [
+                          "flatmate",
+                          "сосед по квартире",
+                          "My flatmate does the shopping on Mondays.",
+                          "По понедельникам за покупками ходит мой сосед по квартире."
+                      ],
+                      [
+                          "move in",
+                          "въезжать",
+                          "When can we move in?",
+                          "Когда мы можем въехать?"
+                      ],
+                      [
+                          "utilities",
+                          "коммунальные услуги",
+                          "The rent does not cover utilities.",
+                          "Коммунальные услуги оплачиваются отдельно от аренды."
+                      ],
+                      [
+                          "repair",
+                          "ремонт",
+                          "Who will pay for the repair?",
+                          "Кто оплатит ремонт?"
+                      ],
+                      [
+                          "leak",
+                          "протечка",
+                          "There is a leak under the sink.",
+                          "Под раковиной протечка."
+                      ],
+                      [
+                          "heating",
+                          "отопление",
+                          "The heating comes on at six.",
+                          "Отопление включается в шесть."
+                      ],
+                      [
+                          "viewing",
+                          "осмотр квартиры",
+                          "Can we arrange a viewing on Friday?",
+                          "Можно договориться об осмотре квартиры в пятницу?"
+                      ],
+                      [
+                          "notice",
+                          "предупреждение заранее",
+                          "We must give a month\u0027s notice before we leave.",
+                          "Мы должны предупредить о выезде за месяц."
+                      ],
+                      [
+                          "tenant",
+                          "арендатор",
+                          "Every new tenant signs a twelve-month lease.",
+                          "Каждый новый арендатор подписывает договор на двенадцать месяцев."
+                      ],
+                      [
+                          "lease",
+                          "договор аренды",
+                          "Read the lease carefully before paying the deposit.",
+                          "Внимательно прочитай договор аренды перед внесением залога."
+                      ],
+                      [
+                          "balcony view",
+                          "вид с балкона",
+                          "The apartment has an amazing balcony view of the river.",
+                          "Из квартиры открывается потрясающий вид с балкона на реку."
+                      ],
+                      [
+                          "maintenance fee",
+                          "плата за обслуживание",
+                          "Ask whether the rent covers the monthly maintenance fee.",
+                          "Уточни, включает ли аренда ежемесячную плату за обслуживание."
+                      ]
+                  ]
+    },
+    {
+        "id":  "connections",
+        "title":  "Пересадки в пути",
+        "level":  "B1",
+        "theme":  "violet",
+        "icon":  "plane",
+        "description":  "Разберись с расписанием и изменениями в дороге.",
+        "words":  [
+                      [
+                          "platform",
+                          "платформа",
+                          "The train leaves from platform six.",
+                          "Поезд отправляется с шестой платформы."
+                      ],
+                      [
+                          "connection",
+                          "пересадка на другой рейс",
+                          "We missed our connection in Berlin.",
+                          "В Берлине мы опоздали на пересадку."
+                      ],
+                      [
+                          "departure",
+                          "отправление",
+                          "Check the departure time on the screen.",
+                          "Проверь время отправления на табло."
+                      ],
+                      [
+                          "arrival",
+                          "прибытие",
+                          "They sent us the arrival time.",
+                          "Нам прислали время прибытия."
+                      ],
+                      [
+                          "cancelled",
+                          "отменённый",
+                          "The last train was cancelled.",
+                          "Последний поезд отменили."
+                      ],
+                      [
+                          "replacement",
+                          "замена",
+                          "A replacement bus is waiting outside.",
+                          "Снаружи ждёт автобус, который заменит поезд."
+                      ],
+                      [
+                          "one-way",
+                          "в одну сторону",
+                          "I\u0027d like a one-way ticket to York.",
+                          "Мне нужен билет до Йорка в одну сторону."
+                      ],
+                      [
+                          "return ticket",
+                          "билет туда и обратно",
+                          "A return ticket is cheaper than two singles.",
+                          "Билет туда и обратно дешевле двух отдельных билетов."
+                      ],
+                      [
+                          "fare",
+                          "стоимость проезда",
+                          "The fare goes up in January.",
+                          "В январе проезд подорожает."
+                      ],
+                      [
+                          "aisle",
+                          "проход между рядами",
+                          "My seat is across the aisle.",
+                          "Моё место через проход."
+                      ],
+                      [
+                          "get off",
+                          "выходить из транспорта",
+                          "We get off at the next stop.",
+                          "Мы выходим на следующей остановке."
+                      ],
+                      [
+                          "on time",
+                          "вовремя",
+                          "We arrived on time despite the snow.",
+                          "Несмотря на снег, мы прибыли вовремя."
+                      ],
+                      [
+                          "timetable",
+                          "расписание движения",
+                          "Check the updated timetable before leaving home.",
+                          "Проверь обновлённое расписание перед выходом из дома."
+                      ],
+                      [
+                          "conductor",
+                          "кондуктор, проводник",
+                          "Show your digital ticket to the conductor.",
+                          "Покажи электронный билет проводнику."
+                      ],
+                      [
+                          "coach",
+                          "вагон, междугородний автобус",
+                          "Our seats are in the quiet coach near the front.",
+                          "Наши места в тихом вагоне ближе к началу поезда."
+                      ],
+                      [
+                          "commute",
+                          "дорога на работу",
+                          "Her daily commute takes forty minutes by train.",
+                          "Её ежедневная дорога на работу занимает сорок минут на электричке."
+                      ]
+                  ]
+    },
+    {
+        "id":  "services",
+        "title":  "Возврат и обмен",
+        "level":  "B1",
+        "theme":  "peach",
+        "icon":  "briefcase",
+        "description":  "Объясни проблему с покупкой и договорись о решении.",
+        "words":  [
+                      [
+                          "refund",
+                          "возврат денег",
+                          "Can I get a refund for these shoes?",
+                          "Можно вернуть деньги за эти туфли?"
+                      ],
+                      [
+                          "exchange",
+                          "обменивать",
+                          "I\u0027d like to exchange this shirt for a larger one.",
+                          "Я хочу обменять эту рубашку на размер побольше."
+                      ],
+                      [
+                          "faulty",
+                          "неисправный",
+                          "The shop replaced the faulty lamp.",
+                          "Магазин заменил неисправную лампу."
+                      ],
+                      [
+                          "complaint",
+                          "жалоба",
+                          "I sent a complaint about the delivery.",
+                          "Я отправил жалобу на доставку."
+                      ],
+                      [
+                          "order number",
+                          "номер заказа",
+                          "Please include your order number.",
+                          "Пожалуйста, укажите номер заказа."
+                      ],
+                      [
+                          "delivery",
+                          "доставка",
+                          "Is delivery free for this order?",
+                          "Доставка этого заказа бесплатная?"
+                      ],
+                      [
+                          "parcel",
+                          "посылка",
+                          "The parcel arrived this morning.",
+                          "Посылка пришла сегодня утром."
+                      ],
+                      [
+                          "damaged",
+                          "повреждённый",
+                          "The box was damaged in the post.",
+                          "Коробку повредили при пересылке."
+                      ],
+                      [
+                          "out of stock",
+                          "нет в наличии",
+                          "The blue jacket is out of stock.",
+                          "Синей куртки нет в наличии."
+                      ],
+                      [
+                          "customer",
+                          "покупатель",
+                          "A customer left a bag at the counter.",
+                          "Покупатель оставил сумку у кассы."
+                      ],
+                      [
+                          "keep the receipt",
+                          "сохранить чек",
+                          "Please keep the receipt until you try it on.",
+                          "Сохраните чек, пока не примерите покупку."
+                      ],
+                      [
+                          "fit",
+                          "подходить по размеру",
+                          "These boots fit me well.",
+                          "Эти ботинки мне впору."
+                      ],
+                      [
+                          "tracking number",
+                          "трек-номер",
+                          "Use the tracking number to follow your shipment.",
+                          "Используй трек-номер, чтобы отследить посылку."
+                      ],
+                      [
+                          "voucher code",
+                          "промокод",
+                          "Enter the voucher code at checkout for ten percent off.",
+                          "Введи промокод при оплате, чтобы получить скидку десять процентов."
+                      ],
+                      [
+                          "support desk",
+                          "служба поддержки",
+                          "The support desk replied within twenty minutes.",
+                          "Служба поддержки ответила в течение двадцати минут."
+                      ],
+                      [
+                          "replacement item",
+                          "товар на замену",
+                          "They shipped a replacement item free of charge.",
+                          "Они отправили товар на замену бесплатно."
+                      ]
+                  ]
+    },
+    {
+        "id":  "learning",
+        "title":  "Как мы учимся",
+        "level":  "B1",
+        "theme":  "mint",
+        "icon":  "book",
+        "description":  "Расскажи о своих успехах и попроси объяснить сложное.",
+        "words":  [
+                      [
+                          "improve",
+                          "улучшать",
+                          "I want to improve my listening skills.",
+                          "Я хочу лучше понимать речь на слух."
+                      ],
+                      [
+                          "make progress",
+                          "добиваться успехов",
+                          "We make progress when we practise often.",
+                          "Мы добиваемся успехов, когда часто тренируемся."
+                      ],
+                      [
+                          "revise",
+                          "повторять к экзамену",
+                          "I revise my notes before a test.",
+                          "Перед контрольной я повторяю свои записи."
+                      ],
+                      [
+                          "take notes",
+                          "вести записи",
+                          "I take notes during the lesson.",
+                          "Я веду записи во время урока."
+                      ],
+                      [
+                          "look up",
+                          "искать в справочнике",
+                          "I look up new words after class.",
+                          "После занятия я ищу новые слова в словаре."
+                      ],
+                      [
+                          "pronounce",
+                          "произносить",
+                          "How do you pronounce this name?",
+                          "Как произносится это имя?"
+                      ],
+                      [
+                          "meaning",
+                          "значение",
+                          "I guessed the meaning from the story.",
+                          "Я догадался о значении из рассказа."
+                      ],
+                      [
+                          "fluently",
+                          "бегло",
+                          "She speaks English fluently.",
+                          "Она бегло говорит по-английски."
+                      ],
+                      [
+                          "goal",
+                          "цель",
+                          "My goal is to read a book in English.",
+                          "Моя цель — прочитать книгу на английском."
+                      ],
+                      [
+                          "concentrate",
+                          "сосредоточиться",
+                          "I find it easier to concentrate in the morning.",
+                          "Утром мне легче сосредоточиться."
+                      ],
+                      [
+                          "hand in",
+                          "сдавать работу",
+                          "We hand in our essays on Friday.",
+                          "Мы сдаём сочинения в пятницу."
+                      ],
+                      [
+                          "catch up",
+                          "наверстать",
+                          "I need to catch up after missing two lessons.",
+                          "Мне нужно наверстать пропущенное после двух занятий."
+                      ],
+                      [
+                          "flashcard",
+                          "учебная карточка",
+                          "Reviewing one flashcard deck a day builds strong recall.",
+                          "Повторение одной колоды карточек в день отлично укрепляет память."
+                      ],
+                      [
+                          "syllabus",
+                          "учебная программа",
+                          "The syllabus lists every exam topic in order.",
+                          "Учебная программа перечисляет все темы экзамена по порядку."
+                      ],
+                      [
+                          "memorise",
+                          "запоминать",
+                          "Context helps you memorise phrases faster than lists.",
+                          "Контекст помогает запоминать фразы быстрее, чем списки."
+                      ],
+                      [
+                          "tutor",
+                          "репетитор",
+                          "Her online tutor focuses on speaking confidence.",
+                          "Её онлайн-репетитор делает упор на уверенность в речи."
+                      ]
+                  ]
+    },
+    {
+        "id":  "finance",
+        "title":  "Личные финансы",
+        "level":  "B2",
+        "theme":  "yellow",
+        "icon":  "briefcase",
+        "description":  "Сравни счета, выплаты и условия кредита.",
+        "words":  [
+                      [
+                          "interest rate",
+                          "процентная ставка",
+                          "The interest rate is fixed for two years.",
+                          "Процентная ставка зафиксирована на два года."
+                      ],
+                      [
+                          "instalment",
+                          "платёж в рассрочку",
+                          "The final instalment is due in May.",
+                          "Последний платёж по рассрочке надо внести в мае."
+                      ],
+                      [
+                          "overdraft",
+                          "овердрафт",
+                          "The bank charged a fee for the overdraft.",
+                          "Банк взял комиссию за овердрафт."
+                      ],
+                      [
+                          "savings",
+                          "сбережения",
+                          "We used our savings to replace the roof.",
+                          "Мы потратили сбережения на замену крыши."
+                      ],
+                      [
+                          "afford",
+                          "позволить себе",
+                          "We cannot afford a second car.",
+                          "Мы не можем позволить себе вторую машину."
+                      ],
+                      [
+                          "set aside",
+                          "откладывать",
+                          "I set aside a little money each month.",
+                          "Каждый месяц я откладываю немного денег."
+                      ],
+                      [
+                          "income",
+                          "доход",
+                          "Her income varies from month to month.",
+                          "Её доход меняется от месяца к месяцу."
+                      ],
+                      [
+                          "expense",
+                          "трата",
+                          "The repair was an unexpected expense.",
+                          "Ремонт оказался непредвиденной тратой."
+                      ],
+                      [
+                          "withdraw",
+                          "снимать деньги",
+                          "You can withdraw cash at the station.",
+                          "На вокзале можно снять наличные."
+                      ],
+                      [
+                          "transfer",
+                          "переводить деньги",
+                          "Please transfer the deposit by Friday.",
+                          "Переведите залог до пятницы."
+                      ],
+                      [
+                          "debt",
+                          "долг",
+                          "It took him a year to pay off the debt.",
+                          "Ему понадобился год, чтобы выплатить долг."
+                      ],
+                      [
+                          "insurance",
+                          "страхование",
+                          "Travel insurance covers lost luggage.",
+                          "Туристическая страховка покрывает потерю багажа."
+                      ],
+                      [
+                          "mortgage",
+                          "ипотека",
+                          "They compared three banks before choosing a mortgage.",
+                          "Они сравнили три банка, прежде чем выбрать ипотеку."
+                      ],
+                      [
+                          "dividend",
+                          "дивиденд",
+                          "The fund pays a steady quarterly dividend.",
+                          "Фонд выплачивает стабильные квартальные дивиденды."
+                      ],
+                      [
+                          "collateral",
+                          "залог, обеспечение",
+                          "Small loans rarely require property as collateral.",
+                          "Небольшие кредиты редко требуют недвижимость в качестве залога."
+                      ],
+                      [
+                          "compound interest",
+                          "сложный процент",
+                          "Starting early lets compound interest work in your favour.",
+                          "Ранний старт позволяет сложному проценту работать на тебя."
+                      ]
+                  ]
+    },
+    {
+        "id":  "arts",
+        "title":  "Искусство и впечатления",
+        "level":  "B2",
+        "theme":  "pink",
+        "icon":  "sparkle",
+        "description":  "Обсуди выставку и объясни, что произвело впечатление.",
+        "words":  [
+                      [
+                          "exhibition",
+                          "выставка",
+                          "The exhibition brings together five local artists.",
+                          "На выставке представлены работы пяти местных художников."
+                      ],
+                      [
+                          "portray",
+                          "изображать",
+                          "Both paintings portray the same harbour.",
+                          "Обе картины изображают одну и ту же гавань."
+                      ],
+                      [
+                          "depiction",
+                          "изображение",
+                          "The film offers a vivid depiction of city life.",
+                          "Фильм живо изображает городскую жизнь."
+                      ],
+                      [
+                          "striking",
+                          "поразительный",
+                          "The two portraits show a striking contrast.",
+                          "Контраст между двумя портретами поразителен."
+                      ],
+                      [
+                          "abstract",
+                          "абстрактный",
+                          "She prefers abstract shapes to detailed portraits.",
+                          "Она предпочитает абстрактные формы детальным портретам."
+                      ],
+                      [
+                          "foreground",
+                          "передний план",
+                          "A small boat fills the foreground.",
+                          "Небольшая лодка занимает передний план."
+                      ],
+                      [
+                          "background",
+                          "задний план",
+                          "The hills in the background look almost blue.",
+                          "Холмы на заднем плане кажутся почти синими."
+                      ],
+                      [
+                          "masterpiece",
+                          "шедевр",
+                          "Critics called the novel a masterpiece.",
+                          "Критики назвали роман шедевром."
+                      ],
+                      [
+                          "originality",
+                          "оригинальность",
+                          "The judges praised the originality of her design.",
+                          "Судьи похвалили оригинальность её дизайна."
+                      ],
+                      [
+                          "appeal",
+                          "привлекательность",
+                          "Much of the painting\u0027s appeal lies in its colours.",
+                          "Картина привлекает во многом благодаря своим краскам."
+                      ],
+                      [
+                          "capture",
+                          "передавать в искусстве",
+                          "These photos capture the mood of the festival.",
+                          "Эти фотографии передают настроение фестиваля."
+                      ],
+                      [
+                          "inspired by",
+                          "вдохновлённый чем-либо",
+                          "The sculpture was inspired by ocean waves.",
+                          "На создание скульптуры автора вдохновили океанские волны."
+                      ],
+                      [
+                          "brushstroke",
+                          "мазок кисти",
+                          "Every brushstroke adds energy to the seascape.",
+                          "Каждый мазок кисти добавляет энергии морскому пейзажу."
+                      ],
+                      [
+                          "curator",
+                          "куратор выставки",
+                          "The curator arranged the sculptures by decade.",
+                          "Куратор расставил скульптуры по десятилетиям."
+                      ],
+                      [
+                          "motif",
+                          "мотив, повторяющийся элемент",
+                          "Water is a recurring motif throughout the film.",
+                          "Вода — повторяющийся мотив на протяжении всего фильма."
+                      ],
+                      [
+                          "palette",
+                          "цветовая палитра",
+                          "The painter chose a muted autumn palette.",
+                          "Художник выбрал приглушённую осеннюю палитру."
+                      ]
+                  ]
+    },
+    {
+        "id":  "teamwork",
+        "title":  "Разногласия в команде",
+        "level":  "B2",
+        "theme":  "violet",
+        "icon":  "message",
+        "description":  "Обсуди спорный вопрос и помоги команде договориться.",
+        "words":  [
+                      [
+                          "compromise",
+                          "компромисс",
+                          "We reached a compromise on the deadline.",
+                          "Мы достигли компромисса по срокам."
+                      ],
+                      [
+                          "misunderstanding",
+                          "недоразумение",
+                          "A quick call cleared up the misunderstanding.",
+                          "Короткий звонок помог устранить недоразумение."
+                      ],
+                      [
+                          "raise a concern",
+                          "высказать опасение",
+                          "May I raise a concern about the timing?",
+                          "Можно высказать опасение по поводу сроков?"
+                      ],
+                      [
+                          "clarify",
+                          "прояснять",
+                          "Could you clarify what the team agreed to?",
+                          "Ты можешь прояснить, о чём договорилась команда?"
+                      ],
+                      [
+                          "constructive",
+                          "конструктивный",
+                          "We need constructive comments on this draft.",
+                          "Нам нужны конструктивные замечания по этому черновику."
+                      ],
+                      [
+                          "respectful",
+                          "уважительный",
+                          "They kept a respectful tone throughout.",
+                          "Весь разговор они сохраняли уважительный тон."
+                      ],
+                      [
+                          "take responsibility",
+                          "брать на себя ответственность",
+                          "I take responsibility for the delay.",
+                          "Я беру на себя ответственность за задержку."
+                      ],
+                      [
+                          "blame",
+                          "винить",
+                          "It would be unfair to blame the new assistant.",
+                          "Было бы несправедливо винить нового помощника."
+                      ],
+                      [
+                          "common ground",
+                          "точки соприкосновения",
+                          "Both sides found common ground on safety.",
+                          "Обе стороны нашли точки соприкосновения в вопросе безопасности."
+                      ],
+                      [
+                          "object to",
+                          "возражать против",
+                          "Several members object to the new schedule.",
+                          "Несколько участников возражают против нового расписания."
+                      ],
+                      [
+                          "resolve",
+                          "разрешать спор",
+                          "We met to resolve the dispute.",
+                          "Мы встретились, чтобы разрешить спор."
+                      ],
+                      [
+                          "outline",
+                          "кратко изложить",
+                          "Could you outline the next steps?",
+                          "Можешь кратко изложить дальнейшие шаги?"
+                      ],
+                      [
+                          "alignment",
+                          "согласованность",
+                          "A brief kickoff call ensures alignment across teams.",
+                          "Короткий стартовый звонок обеспечивает согласованность между командами."
+                      ],
+                      [
+                          "de-escalate",
+                          "снижать напряжённость",
+                          "Her calm tone helped de-escalate the argument.",
+                          "Её спокойный тон помог снизить напряжённость спора."
+                      ],
+                      [
+                          "accountable",
+                          "ответственный",
+                          "Clear roles keep every member accountable.",
+                          "Чёткие роли делают каждого участника ответственным."
+                      ],
+                      [
+                          "mediate",
+                          "выступать посредником",
+                          "He was asked to mediate between design and engineering.",
+                          "Его попросили выступить посредником между дизайном и разработкой."
+                      ]
+                  ]
+    },
+    {
+        "id":  "nature",
+        "title":  "Природа и ресурсы",
+        "level":  "B2",
+        "theme":  "mint",
+        "icon":  "globe",
+        "description":  "Разбери причины изменений в природе и возможные решения.",
+        "words":  [
+                      [
+                          "habitat",
+                          "среда обитания",
+                          "The marsh is a habitat for rare birds.",
+                          "Болото служит средой обитания для редких птиц."
+                      ],
+                      [
+                          "species",
+                          "биологический вид",
+                          "One species of fish has disappeared from the lake.",
+                          "Один вид рыб исчез из озера."
+                      ],
+                      [
+                          "endangered",
+                          "под угрозой исчезновения",
+                          "The park protects endangered animals.",
+                          "Парк охраняет животных под угрозой исчезновения."
+                      ],
+                      [
+                          "conservation",
+                          "охрана природы",
+                          "The fee supports conservation in the valley.",
+                          "Этот сбор идёт на охрану природы в долине."
+                      ],
+                      [
+                          "drought",
+                          "засуха",
+                          "A long drought damaged the harvest.",
+                          "Длительная засуха погубила урожай."
+                      ],
+                      [
+                          "soil",
+                          "почва",
+                          "Heavy rain washed away the soil.",
+                          "Сильный дождь смыл почву."
+                      ],
+                      [
+                          "erosion",
+                          "эрозия",
+                          "Trees help slow down erosion on slopes.",
+                          "Деревья помогают замедлить эрозию склонов."
+                      ],
+                      [
+                          "emissions",
+                          "выбросы",
+                          "The city aims to cut transport emissions.",
+                          "Город стремится снизить выбросы от транспорта."
+                      ],
+                      [
+                          "shortage",
+                          "нехватка",
+                          "The village faces a shortage of clean water.",
+                          "В деревне не хватает чистой воды."
+                      ],
+                      [
+                          "sustainable",
+                          "экологически устойчивый",
+                          "The farm is testing more sustainable methods.",
+                          "Ферма испытывает более экологически устойчивые методы."
+                      ],
+                      [
+                          "restore",
+                          "восстанавливать",
+                          "The project aims to restore the wetland.",
+                          "Проект нацелен на восстановление заболоченной территории."
+                      ],
+                      [
+                          "long-term",
+                          "долгосрочный",
+                          "The long-term effects are still unclear.",
+                          "Долгосрочные последствия пока неясны."
+                      ],
+                      [
+                          "biodiversity",
+                          "биоразнообразие",
+                          "Wetlands support remarkable local biodiversity.",
+                          "Водно-болотные угодья поддерживают удивительное местное биоразнообразие."
+                      ],
+                      [
+                          "reforestation",
+                          "восстановление лесов",
+                          "Reforestation projects help cool dry regions.",
+                          "Проекты по восстановлению лесов помогают охлаждать засушливые регионы."
+                      ],
+                      [
+                          "ecosystem",
+                          "экосистема",
+                          "Even small changes can ripple through an entire ecosystem.",
+                          "Даже небольшие изменения могут отразиться на всей экосистеме."
+                      ],
+                      [
+                          "watershed",
+                          "водораздел, переломный момент",
+                          "Protecting the watershed keeps drinking water clean.",
+                          "Защита водораздела сохраняет питьевую воду чистой."
+                      ]
+                  ]
+    },
+    {
+        "id":  "research",
+        "title":  "Как устроено исследование",
+        "level":  "C1",
+        "theme":  "blue",
+        "icon":  "target",
+        "description":  "Оцени методику, ограничения выборки и силу вывода.",
+        "words":  [
+                      [
+                          "replicate",
+                          "воспроизводить результат",
+                          "Other teams struggled to replicate the finding.",
+                          "Другим группам было трудно воспроизвести результат."
+                      ],
+                      [
+                          "confounding factor",
+                          "искажающий фактор",
+                          "Age may be a confounding factor in this study.",
+                          "Возраст может быть искажающим фактором в этом исследовании."
+                      ],
+                      [
+                          "peer review",
+                          "экспертное рецензирование",
+                          "The article changed substantially after peer review.",
+                          "После экспертного рецензирования статья существенно изменилась."
+                      ],
+                      [
+                          "underlying",
+                          "лежащий в основе",
+                          "The model rests on two underlying assumptions.",
+                          "В основе модели лежат два допущения."
+                      ],
+                      [
+                          "robust",
+                          "устойчивый к изменениям",
+                          "The pattern is robust across different samples.",
+                          "Эта закономерность сохраняется в разных выборках."
+                      ],
+                      [
+                          "bias",
+                          "систематическое смещение",
+                          "The short survey reduced but did not remove bias.",
+                          "Короткий опрос уменьшил систематическое смещение, но не устранил его."
+                      ],
+                      [
+                          "randomised",
+                          "рандомизированный",
+                          "The team ran a randomised trial across four sites.",
+                          "Группа провела рандомизированное испытание на четырёх площадках."
+                      ],
+                      [
+                          "representative",
+                          "репрезентативный",
+                          "The sample was representative of local residents.",
+                          "Выборка отражала состав местного населения."
+                      ],
+                      [
+                          "attribute to",
+                          "приписывать чему-либо",
+                          "Which changes can we attribute to the new policy?",
+                          "Какие изменения можно приписать новой политике?"
+                      ],
+                      [
+                          "rule out",
+                          "исключать возможность",
+                          "The data do not rule out a seasonal effect.",
+                          "Данные не исключают влияние сезона."
+                      ],
+                      [
+                          "inconclusive",
+                          "не дающий определённого ответа",
+                          "The initial tests were inconclusive.",
+                          "Первые проверки не дали определённого ответа."
+                      ],
+                      [
+                          "margin of error",
+                          "предел погрешности",
+                          "The lead is within the margin of error.",
+                          "Преимущество укладывается в предел погрешности."
+                      ],
+                      [
+                          "hypothesis",
+                          "гипотеза",
+                          "The experiment was designed to test a clear hypothesis.",
+                          "Эксперимент был разработан для проверки чёткой гипотезы."
+                      ],
+                      [
+                          "longitudinal",
+                          "лонгитюдный, долгосрочный",
+                          "A longitudinal study tracked participants for ten years.",
+                          "Долгосрочное исследование наблюдало за участниками десять лет."
+                      ],
+                      [
+                          "methodology",
+                          "методология",
+                          "Reviewers praised the transparent methodology.",
+                          "Рецензенты высоко оценили прозрачную методологию."
+                      ],
+                      [
+                          "empirical",
+                          "эмпирический, основанный на опыте",
+                          "Strong theories rest on solid empirical proof.",
+                          "Сильные теории опираются на прочные эмпирические доказательства."
+                      ]
+                  ]
+    },
+    {
+        "id":  "organisation",
+        "title":  "Перемены в организации",
+        "level":  "C1",
+        "theme":  "peach",
+        "icon":  "briefcase",
+        "description":  "Объясни, от чего зависит успех изменений в команде.",
+        "words":  [
+                      [
+                          "overhaul",
+                          "коренной пересмотр",
+                          "The process needs a complete overhaul.",
+                          "Процесс нуждается в коренном пересмотре."
+                      ],
+                      [
+                          "bottleneck",
+                          "узкое место",
+                          "Manual approval creates a bottleneck in production.",
+                          "Ручное согласование создаёт узкое место в производстве."
+                      ],
+                      [
+                          "delegate",
+                          "делегировать",
+                          "Leaders must delegate decisions as the team grows.",
+                          "По мере роста команды руководителям нужно делегировать решения."
+                      ],
+                      [
+                          "autonomy",
+                          "самостоятельность",
+                          "Local branches gained autonomy over hiring.",
+                          "Местные филиалы получили самостоятельность в вопросах найма."
+                      ],
+                      [
+                          "inertia",
+                          "инерция",
+                          "Institutional inertia slowed the reform.",
+                          "Инерция организации затормозила реформу."
+                      ],
+                      [
+                          "consensus",
+                          "единство мнений",
+                          "There was broad consensus on the overall direction.",
+                          "По общему направлению сложилось широкое согласие."
+                      ],
+                      [
+                          "ownership",
+                          "личная ответственность за дело",
+                          "Giving teams ownership improved the final design.",
+                          "Когда команды стали сами отвечать за проект, итоговый вариант улучшился."
+                      ],
+                      [
+                          "feasibility",
+                          "осуществимость",
+                          "We assessed the feasibility of a shorter working week.",
+                          "Мы оценили осуществимость сокращённой рабочей недели."
+                      ],
+                      [
+                          "contingency",
+                          "непредвиденное обстоятельство",
+                          "The plan allows for one major contingency.",
+                          "План учитывает одно серьёзное непредвиденное обстоятельство."
+                      ],
+                      [
+                          "phased",
+                          "поэтапный",
+                          "A phased introduction gave staff time to adapt.",
+                          "Поэтапное внедрение дало сотрудникам время на адаптацию."
+                      ],
+                      [
+                          "understaffed",
+                          "испытывающий нехватку персонала",
+                          "The evening shift is consistently understaffed.",
+                          "В вечернюю смену постоянно не хватает сотрудников."
+                      ],
+                      [
+                          "retain",
+                          "удерживать",
+                          "Flexible hours help retain experienced staff.",
+                          "Гибкий график помогает удерживать опытных сотрудников."
+                      ],
+                      [
+                          "restructure",
+                          "реструктурировать",
+                          "Leadership decided to restructure regional teams.",
+                          "Руководство решило реструктурировать региональные команды."
+                      ],
+                      [
+                          "streamlining",
+                          "оптимизация процессов",
+                          "Streamlining approvals cut delivery times in half.",
+                          "Оптимизация согласований сократила сроки вдвое."
+                      ],
+                      [
+                          "attrition",
+                          "текучесть кадров",
+                          "Flexible hours helped reduce staff attrition.",
+                          "Гибкий график помог снизить текучесть кадров."
+                      ],
+                      [
+                          "scalability",
+                          "масштабируемость",
+                          "We redesigned the workflow with scalability in mind.",
+                          "Мы переделали рабочий процесс с расчётом на масштабируемость."
+                      ]
+                  ]
+    },
+    {
+        "id":  "oral",
+        "title":  "Выступление и вопросы",
+        "level":  "C1",
+        "theme":  "pink",
+        "icon":  "message",
+        "description":  "Веди обсуждение и реагируй на сложные вопросы аудитории.",
+        "words":  [
+                      [
+                          "address",
+                          "рассматривать вопрос",
+                          "Let me address your second question first.",
+                          "Позвольте сначала рассмотреть ваш второй вопрос."
+                      ],
+                      [
+                          "anticipate",
+                          "предвидеть",
+                          "Try to anticipate objections from the audience.",
+                          "Постарайся предвидеть возражения аудитории."
+                      ],
+                      [
+                          "digress",
+                          "отклоняться от темы",
+                          "I will digress briefly to explain the reference.",
+                          "Я ненадолго отклонюсь от темы, чтобы пояснить отсылку."
+                      ],
+                      [
+                          "reiterate",
+                          "повторно подчёркивать",
+                          "Let me reiterate our main concern.",
+                          "Позвольте ещё раз подчеркнуть наше главное опасение."
+                      ],
+                      [
+                          "compelling",
+                          "захватывающий и убедительный",
+                          "The speaker made a compelling case for change.",
+                          "Выступающий привёл убедительные доводы в пользу перемен."
+                      ],
+                      [
+                          "takeaway",
+                          "основной вывод",
+                          "My main takeaway was the value of early feedback.",
+                          "Главным выводом для меня стала ценность ранней обратной связи."
+                      ],
+                      [
+                          "premature",
+                          "преждевременный",
+                          "It would be premature to name a winner.",
+                          "Объявлять победителя было бы преждевременно."
+                      ],
+                      [
+                          "pertinent",
+                          "относящийся к делу",
+                          "Her question was particularly pertinent to our debate.",
+                          "Её вопрос был особенно уместен в нашем обсуждении."
+                      ],
+                      [
+                          "elicit",
+                          "вызывать отклик",
+                          "Open questions often elicit more detailed answers.",
+                          "Открытые вопросы часто вызывают более подробные ответы."
+                      ],
+                      [
+                          "rapport",
+                          "взаимопонимание",
+                          "A short story helped build rapport with listeners.",
+                          "Короткая история помогла установить контакт со слушателями."
+                      ],
+                      [
+                          "emphasise",
+                          "подчёркивать",
+                          "I want to emphasise the practical implications.",
+                          "Я хочу подчеркнуть практические последствия."
+                      ],
+                      [
+                          "to put it briefly",
+                          "короче говоря",
+                          "To put it briefly, the trial exceeded our expectations.",
+                          "Короче говоря, испытание превзошло наши ожидания."
+                      ],
+                      [
+                          "cadence",
+                          "ритм речи, интонация",
+                          "Her steady cadence kept the audience engaged.",
+                          "Её ровный ритм речи удерживал внимание аудитории."
+                      ],
+                      [
+                          "anecdote",
+                          "короткий случай из жизни",
+                          "Opening with a personal anecdote broke the tension.",
+                          "Начало с личной истории сняло напряжение."
+                      ],
+                      [
+                          "signpost",
+                          "обозначать структуру речи",
+                          "Good speakers signpost transitions between sections.",
+                          "Хорошие ораторы обозначают переходы между разделами."
+                      ],
+                      [
+                          "articulation",
+                          "чёткая дикция и формулировка",
+                          "Clear articulation matters in a large auditorium.",
+                          "Чёткая дикция важна в большой аудитории."
+                      ]
+                  ]
+    },
+    {
+        "id":  "places",
+        "title":  "Городская среда",
+        "level":  "C1",
+        "theme":  "mint",
+        "icon":  "globe",
+        "description":  "Разбери проект развития района и его влияние на жителей.",
+        "words":  [
+                      [
+                          "urban sprawl",
+                          "разрастание города",
+                          "Urban sprawl has consumed much of the farmland.",
+                          "Разрастание города поглотило значительную часть сельхозугодий."
+                      ],
+                      [
+                          "infrastructure",
+                          "инфраструктура",
+                          "Local infrastructure is struggling to meet demand.",
+                          "Местная инфраструктура с трудом справляется с нагрузкой."
+                      ],
+                      [
+                          "redevelopment",
+                          "перестройка территории",
+                          "The redevelopment of the docks took a decade.",
+                          "Перестройка портовой зоны заняла десять лет."
+                      ],
+                      [
+                          "displacement",
+                          "вытеснение жителей",
+                          "Rising rents led to the displacement of many families.",
+                          "Рост арендной платы привёл к вытеснению многих семей."
+                      ],
+                      [
+                          "affordable housing",
+                          "доступное жильё",
+                          "The plan reserves land for affordable housing.",
+                          "План предусматривает выделение земли под доступное жильё."
+                      ],
+                      [
+                          "pedestrianise",
+                          "делать пешеходной зоной",
+                          "The council voted to pedestrianise the main street.",
+                          "Совет проголосовал за превращение главной улицы в пешеходную зону."
+                      ],
+                      [
+                          "density",
+                          "плотность",
+                          "Population density varies sharply across the city.",
+                          "Плотность населения сильно различается по районам города."
+                      ],
+                      [
+                          "amenities",
+                          "объекты местной инфраструктуры",
+                          "Local amenities include a pool and two libraries.",
+                          "Среди местных объектов есть бассейн и две библиотеки."
+                      ],
+                      [
+                          "heritage",
+                          "культурное наследие",
+                          "Residents fought to preserve the town\u0027s industrial heritage.",
+                          "Жители боролись за сохранение промышленного наследия города."
+                      ],
+                      [
+                          "resilient",
+                          "устойчивый к потрясениям",
+                          "The new network is more resilient to storms.",
+                          "Новая сеть устойчивее к штормам."
+                      ],
+                      [
+                          "consultation",
+                          "общественное обсуждение",
+                          "The design changed after public consultation.",
+                          "Проект изменили после общественного обсуждения."
+                      ],
+                      [
+                          "livelihood",
+                          "источник средств к существованию",
+                          "Fishing is the main livelihood on the island.",
+                          "Рыболовство — главный источник средств к существованию на острове."
+                      ],
+                      [
+                          "zoning",
+                          "зонирование территории",
+                          "Flexible zoning allowed shops on the ground floor.",
+                          "Гибкое зонирование позволило разместить магазины на первых этажах."
+                      ],
+                      [
+                          "gentrification",
+                          "джентрификация",
+                          "Rapid gentrification pushed rents beyond local incomes.",
+                          "Быстрая джентрификация подняла аренду выше местных доходов."
+                      ],
+                      [
+                          "transit-oriented",
+                          "ориентированный на общественный транспорт",
+                          "Transit-oriented districts reduce reliance on private cars.",
+                          "Районы, ориентированные на транспорт, снижают зависимость от личных авто."
+                      ],
+                      [
+                          "civic",
+                          "гражданский, городской",
+                          "The library acts as a welcoming civic hub.",
+                          "Библиотека служит гостеприимным городским центром."
+                      ]
+                  ]
+    },
+    {
+        "id":  "literary",
+        "title":  "Читаем между строк",
+        "level":  "C2",
+        "theme":  "pink",
+        "icon":  "book",
+        "description":  "Распознай приёмы рассказчика и оттенки литературной речи.",
+        "words":  [
+                      [
+                          "allusion",
+                          "косвенная отсылка",
+                          "The final line contains an allusion to an earlier poem.",
+                          "Последняя строка содержит отсылку к более раннему стихотворению."
+                      ],
+                      [
+                          "juxtaposition",
+                          "смысловое сопоставление",
+                          "The juxtaposition of laughter and silence unsettles the reader.",
+                          "Сопоставление смеха и тишины тревожит читателя."
+                      ],
+                      [
+                          "understatement",
+                          "намеренное преуменьшение",
+                          "Calling the disaster inconvenient was a remarkable understatement.",
+                          "Назвать катастрофу неудобством было поразительным преуменьшением."
+                      ],
+                      [
+                          "poignant",
+                          "щемящий",
+                          "The empty chair gives the ending a poignant simplicity.",
+                          "Пустой стул придаёт финалу щемящую простоту."
+                      ],
+                      [
+                          "evocative",
+                          "вызывающий яркие образы",
+                          "The opening paragraph is remarkably evocative of autumn.",
+                          "Первый абзац с поразительной живостью воскрешает образы осени."
+                      ],
+                      [
+                          "sparse",
+                          "скупой на детали",
+                          "The sparse prose leaves room for the reader\u0027s imagination.",
+                          "Скупая на детали проза оставляет простор воображению читателя."
+                      ],
+                      [
+                          "wry",
+                          "ироничный с оттенком грусти",
+                          "The narrator offers a wry comment on his own ambitions.",
+                          "Рассказчик с грустной иронией отзывается о собственных амбициях."
+                      ],
+                      [
+                          "detached",
+                          "отстранённый",
+                          "The detached voice makes the scene more disturbing.",
+                          "Отстранённый тон придаёт сцене ещё более тревожный характер."
+                      ],
+                      [
+                          "foil",
+                          "персонаж для контраста",
+                          "The cautious brother serves as a foil to the reckless hero.",
+                          "Осторожный брат оттеняет безрассудство главного героя."
+                      ],
+                      [
+                          "subtext",
+                          "подтекст",
+                          "The cordial exchange has a bitter subtext.",
+                          "За любезным обменом репликами скрывается горький подтекст."
+                      ],
+                      [
+                          "foreshadow",
+                          "предвосхищать в повествовании",
+                          "The letters foreshadow the family\u0027s eventual separation.",
+                          "Письма предвосхищают грядущую разлуку семьи."
+                      ],
+                      [
+                          "denouement",
+                          "развязка сюжета",
+                          "The quiet denouement reframes the opening scene.",
+                          "Спокойная развязка заставляет по-новому взглянуть на первую сцену."
+                      ],
+                      [
+                          "allegory",
+                          "аллегория",
+                          "The novel works both as a fable and a political allegory.",
+                          "Роман читается и как притча, и как политическая аллегория."
+                      ],
+                      [
+                          "verisimilitude",
+                          "правдоподобие",
+                          "Period details lend striking verisimilitude to the story.",
+                          "Детали эпохи придают истории поразительное правдоподобие."
+                      ],
+                      [
+                          "anachronism",
+                          "анахронизм",
+                          "A wristwatch in a medieval film is an obvious anachronism.",
+                          "Наручные часы в средневековом фильме — очевидный анахронизм."
+                      ],
+                      [
+                          "elegiac",
+                          "элегический, светло-грустный",
+                          "The closing chapter adopts a quiet, elegiac mood.",
+                          "Заключительная глава проникнута тихим элегическим настроением."
+                      ]
+                  ]
+    },
+    {
+        "id":  "judgement",
+        "title":  "Точность суждения",
+        "level":  "C2",
+        "theme":  "blue",
+        "icon":  "target",
+        "description":  "Подбери формулировку по силе доказательства и контексту.",
+        "words":  [
+                      [
+                          "tenable",
+                          "выдерживающий критику",
+                          "That account is no longer tenable in light of the records.",
+                          "С учётом архивных данных эта версия больше не выдерживает критики."
+                      ],
+                      [
+                          "spurious",
+                          "ложный при видимой достоверности",
+                          "The apparent correlation proved spurious.",
+                          "Кажущаяся корреляция оказалась ложной."
+                      ],
+                      [
+                          "indiscriminate",
+                          "неизбирательный",
+                          "Indiscriminate cuts weakened even the most effective services.",
+                          "Неизбирательные сокращения ослабили даже самые эффективные службы."
+                      ],
+                      [
+                          "salient",
+                          "особенно значимый",
+                          "The summary omits the most salient distinction.",
+                          "В кратком изложении упущено самое значимое различие."
+                      ],
+                      [
+                          "negligible",
+                          "пренебрежимо малый",
+                          "The change had a negligible effect on the total.",
+                          "Изменение оказало пренебрежимо малое влияние на итог."
+                      ],
+                      [
+                          "provisional",
+                          "предварительный",
+                          "The panel stressed that its conclusions were provisional.",
+                          "Комиссия подчеркнула, что её выводы предварительны."
+                      ],
+                      [
+                          "unfounded",
+                          "безосновательный",
+                          "Later testimony showed the suspicion was unfounded.",
+                          "Позднейшие показания подтвердили безосновательность подозрения."
+                      ],
+                      [
+                          "irreconcilable",
+                          "непримиримый",
+                          "The accounts differ in ways that seem irreconcilable.",
+                          "В этих рассказах есть, по-видимому, непримиримые расхождения."
+                      ],
+                      [
+                          "discrepancy",
+                          "расхождение",
+                          "A small discrepancy cast doubt on the entire account.",
+                          "Небольшое расхождение поставило под сомнение весь рассказ."
+                      ],
+                      [
+                          "ostensible",
+                          "заявленный как действительный",
+                          "The ostensible purpose of the visit was to exchange ideas.",
+                          "Заявленной целью визита был обмен идеями."
+                      ],
+                      [
+                          "warrant",
+                          "давать основания для",
+                          "The figures hardly warrant such sweeping claims.",
+                          "Эти цифры едва ли дают основания для столь широких заявлений."
+                      ],
+                      [
+                          "on the face of it",
+                          "на первый взгляд",
+                          "On the face of it, the two releases tell the same story.",
+                          "На первый взгляд оба сообщения описывают одно и то же."
+                      ],
+                      [
+                          "probative",
+                          "доказательный",
+                          "The memo had little probative value without dates.",
+                          "Записка имела малую доказательную силу без дат."
+                      ],
+                      [
+                          "perspicacious",
+                          "проницательный",
+                          "A perspicacious analyst noticed the missing footnote.",
+                          "Проницательный аналитик заметил пропавшую сноску."
+                      ],
+                      [
+                          "apodictic",
+                          "неопровержимый, несомненный",
+                          "Few social forecasts can claim apodictic certainty.",
+                          "Немногие социальные прогнозы могут претендовать на неопровержимую точность."
+                      ],
+                      [
+                          "equanimity",
+                          "невозмутимость, хладнокровие",
+                          "She met harsh criticism with remarkable equanimity.",
+                          "Она встретила резкую критику с поразительным хладнокровием."
+                      ]
+                  ]
+    },
+    {
+        "id":  "diplomacy",
+        "title":  "Дипломатичная речь",
+        "level":  "C2",
+        "theme":  "violet",
+        "icon":  "message",
+        "description":  "Передай сомнение, возражение или согласие с нужной степенью такта.",
+        "words":  [
+                      [
+                          "reservations",
+                          "оговорки и сомнения",
+                          "We expressed serious reservations about the wording.",
+                          "Мы высказали серьёзные сомнения по поводу формулировки."
+                      ],
+                      [
+                          "contention",
+                          "спорное утверждение",
+                          "Her central contention remains open to challenge.",
+                          "Её основной тезис по-прежнему можно оспорить."
+                      ],
+                      [
+                          "defer to",
+                          "полагаться на чужое суждение",
+                          "On this point I defer to your expertise.",
+                          "В этом вопросе я полагаюсь на ваши профессиональные знания."
+                      ],
+                      [
+                          "impasse",
+                          "тупик в переговорах",
+                          "Neither side could see a way past the impasse.",
+                          "Ни одна сторона не видела выхода из тупика."
+                      ],
+                      [
+                          "conciliatory",
+                          "примирительный",
+                          "Her conciliatory reply helped restart the talks.",
+                          "Её примирительный ответ помог возобновить переговоры."
+                      ],
+                      [
+                          "tacit",
+                          "негласный",
+                          "Their silence was taken as tacit approval.",
+                          "Их молчание сочли негласным одобрением."
+                      ],
+                      [
+                          "candid",
+                          "откровенный",
+                          "The chair welcomed a candid exchange of views.",
+                          "Председатель приветствовал откровенный обмен мнениями."
+                      ],
+                      [
+                          "receptive",
+                          "открытый для предложений",
+                          "The committee was receptive to a narrower proposal.",
+                          "Комиссия была открыта к более узкому предложению."
+                      ],
+                      [
+                          "in good faith",
+                          "добросовестно",
+                          "Both delegations entered the talks in good faith.",
+                          "Обе делегации добросовестно приступили к переговорам."
+                      ],
+                      [
+                          "misgiving",
+                          "опасение",
+                          "Her one misgiving concerned the timetable.",
+                          "Её единственное опасение касалось сроков."
+                      ],
+                      [
+                          "reassurance",
+                          "заверение, снимающее тревогу",
+                          "The letter offered little reassurance to residents.",
+                          "Письмо едва ли успокоило жителей."
+                      ],
+                      [
+                          "meet halfway",
+                          "идти на взаимные уступки",
+                          "Both sides were willing to meet halfway.",
+                          "Обе стороны были готовы пойти на взаимные уступки."
+                      ],
+                      [
+                          "detente",
+                          "разрядка напряжённости",
+                          "Quiet backchannels paved the way for a lasting detente.",
+                          "Тихие неформальные каналы проложили путь к прочной разрядке."
+                      ],
+                      [
+                          "rapprochement",
+                          "сближение",
+                          "Cultural exchanges signalled a cautious rapprochement.",
+                          "Культурные обмены обозначили осторожное сближение."
+                      ],
+                      [
+                          "proviso",
+                          "оговорка, условие",
+                          "They signed the accord with one crucial proviso.",
+                          "Они подписали соглашение с одной важной оговоркой."
+                      ],
+                      [
+                          "acrimony",
+                          "ожесточённость, резкость",
+                          "Both envoys worked to replace acrimony with dialogue.",
+                          "Оба посланника стремились заменить резкость диалогом."
+                      ]
+                  ]
+    },
+    {
+        "id":  "turnsofphrase",
+        "title":  "Устойчивые обороты в контексте",
+        "level":  "C2",
+        "theme":  "yellow",
+        "icon":  "sparkle",
+        "description":  "Передай сложную мысль одной точной идиомой.",
+        "words":  [
+                      [
+                          "a moot point",
+                          "спорный вопрос",
+                          "Whether the change helped is still a moot point.",
+                          "Помогло ли это изменение, до сих пор остаётся спорным вопросом."
+                      ],
+                      [
+                          "at odds with",
+                          "в противоречии с",
+                          "The claim is at odds with the original report.",
+                          "Утверждение противоречит первоначальному отчёту."
+                      ],
+                      [
+                          "a case in point",
+                          "показательный пример",
+                          "The closure of our library is a case in point.",
+                          "Закрытие нашей библиотеки — показательный пример."
+                      ],
+                      [
+                          "in the same vein",
+                          "в том же духе",
+                          "Two later essays continue in the same vein.",
+                          "Два более поздних эссе написаны в том же духе."
+                      ],
+                      [
+                          "by no means",
+                          "отнюдь не",
+                          "A quick recovery is by no means certain.",
+                          "Скорое восстановление отнюдь не гарантировано."
+                      ],
+                      [
+                          "for all intents and purposes",
+                          "фактически",
+                          "The two posts are identical for all intents and purposes.",
+                          "Фактически обе должности одинаковы."
+                      ],
+                      [
+                          "in its own right",
+                          "сам по себе",
+                          "The translation is a literary achievement in its own right.",
+                          "Перевод сам по себе является литературным достижением."
+                      ],
+                      [
+                          "strike a chord",
+                          "находить отклик",
+                          "Personal stories often strike a chord with the audience.",
+                          "Личные истории часто находят отклик у слушателей."
+                      ],
+                      [
+                          "ring hollow",
+                          "звучать неубедительно",
+                          "Without a timetable, those promises ring hollow.",
+                          "Без конкретных сроков эти обещания звучат неубедительно."
+                      ],
+                      [
+                          "beg the question",
+                          "предполагать доказуемое заранее",
+                          "Arguments that assume their own conclusion beg the question.",
+                          "Доводы, которые заранее исходят из собственного вывода, образуют логический круг."
+                      ],
+                      [
+                          "a far cry from",
+                          "совсем не то же самое, что",
+                          "The draft is a far cry from the polished final text.",
+                          "Черновик разительно отличается от выверенного окончательного текста."
+                      ],
+                      [
+                          "with hindsight",
+                          "оглядываясь назад",
+                          "With hindsight, the signs of trouble seem obvious.",
+                          "Оглядываясь назад, легко увидеть признаки надвигавшихся проблем."
+                      ],
+                      [
+                          "on the cusp of",
+                          "на пороге чего-либо",
+                          "The team stood on the cusp of a major breakthrough.",
+                          "Команда стояла на пороге крупного прорыва."
+                      ],
+                      [
+                          "in no uncertain terms",
+                          "предельно ясно, недвусмысленно",
+                          "The chair rejected the rumour in no uncertain terms.",
+                          "Председатель предельно ясно опроверг этот слух."
+                      ],
+                      [
+                          "a watershed moment",
+                          "переломный момент",
+                          "That verdict became a watershed moment for digital rights.",
+                          "Этот вердикт стал переломным моментом для цифровых прав."
+                      ],
+                      [
+                          "for want of",
+                          "за неимением",
+                          "The project stalled for want of reliable local data.",
+                          "Проект забуксовал за неимением надёжных локальных данных."
+                      ]
+                  ]
+    },
+    {
+        "id":  "hobbies_a1",
+        "title":  "Хобби и игры",
+        "level":  "A1",
+        "theme":  "violet",
+        "icon":  "sparkle",
+        "description":  "Любимые занятия, музыка, игры и творчество.",
+        "words":  [
+                      [
+                          "game",
+                          "игра",
+                          "This new video game is very fun.",
+                          "Эта новая видеоигра очень весёлая."
+                      ],
+                      [
+                          "music",
+                          "музыка",
+                          "I listen to music on the bus.",
+                          "Я слушаю музыку в автобусе."
+                      ],
+                      [
+                          "song",
+                          "песня",
+                          "This song is easy to remember.",
+                          "Эту песню легко запомнить."
+                      ],
+                      [
+                          "guitar",
+                          "гитара",
+                          "My brother plays the guitar every evening.",
+                          "Мой брат играет на гитаре каждый вечер."
+                      ],
+                      [
+                          "piano",
+                          "пианино",
+                          "She can play a short tune on the piano.",
+                          "Она умеет играть короткую мелодию на пианино."
+                      ],
+                      [
+                          "draw",
+                          "рисовать",
+                          "Children love to draw animals and houses.",
+                          "Дети любят рисовать животных и дома."
+                      ],
+                      [
+                          "paint",
+                          "рисовать красками",
+                          "We paint pictures on Sunday afternoon.",
+                          "Мы рисуем картины в воскресенье днём."
+                      ],
+                      [
+                          "sport",
+                          "спорт",
+                          "Football is my favourite sport.",
+                          "Футбол — мой любимый вид спорта."
+                      ],
+                      [
+                          "ball",
+                          "мяч",
+                          "Throw the ball to me, please.",
+                          "Брось мне мяч, пожалуйста."
+                      ],
+                      [
+                          "run",
+                          "бегать",
+                          "I run in the park before work.",
+                          "Я бегаю в парке перед работой."
+                      ],
+                      [
+                          "bike",
+                          "велосипед",
+                          "He rides his bike to school.",
+                          "Он ездит в школу на велосипеде."
+                      ],
+                      [
+                          "chess",
+                          "шахматы",
+                          "Do you know how to play chess?",
+                          "Ты умеешь играть в шахматы?"
+                      ],
+                      [
+                          "movie",
+                          "фильм",
+                          "Let us watch a funny movie tonight.",
+                          "Давай посмотрим смешной фильм сегодня вечером."
+                      ],
+                      [
+                          "camera",
+                          "камера, фотоаппарат",
+                          "She took her camera on the walk.",
+                          "Она взяла фотоаппарат на прогулку."
+                      ],
+                      [
+                          "sing",
+                          "петь",
+                          "We sing together in the car.",
+                          "Мы поём вместе в машине."
+                      ],
+                      [
+                          "play",
+                          "играть",
+                          "The kids play outside after lunch.",
+                          "Дети играют на улице после обеда."
+                      ]
+                  ]
+    },
+    {
+        "id":  "animals_a1",
+        "title":  "Животные и питомцы",
+        "level":  "A1",
+        "theme":  "mint",
+        "icon":  "heart",
+        "description":  "Домашние питомцы, птицы и дикие животные.",
+        "words":  [
+                      [
+                          "dog",
+                          "собака",
+                          "Our dog loves long walks in the park.",
+                          "Наша собака любит долгие прогулки в парке."
+                      ],
+                      [
+                          "cat",
+                          "кот, кошка",
+                          "The black cat is sitting by the window.",
+                          "Чёрный кот сидит у окна."
+                      ],
+                      [
+                          "bird",
+                          "птица",
+                          "A small bird is singing on the tree.",
+                          "Маленькая птица поёт на дереве."
+                      ],
+                      [
+                          "fish",
+                          "рыба",
+                          "There are five orange fish in the tank.",
+                          "В аквариуме пять оранжевых рыбок."
+                      ],
+                      [
+                          "horse",
+                          "лошадь",
+                          "The white horse ran across the field.",
+                          "Белая лошадь побежала по полю."
+                      ],
+                      [
+                          "rabbit",
+                          "кролик",
+                          "The grey rabbit likes fresh carrots.",
+                          "Серый кролик любит свежую морковь."
+                      ],
+                      [
+                          "bear",
+                          "медведь",
+                          "We saw a brown bear in the documentary.",
+                          "Мы видели бурого медведя в документальном фильме."
+                      ],
+                      [
+                          "lion",
+                          "лев",
+                          "The lion rested under a tall tree.",
+                          "Лев отдыхал под высоким деревом."
+                      ],
+                      [
+                          "elephant",
+                          "слон",
+                          "An elephant can drink a lot of water.",
+                          "Слон может выпить очень много воды."
+                      ],
+                      [
+                          "monkey",
+                          "обезьяна",
+                          "The playful monkey climbed up quickly.",
+                          "Игривая обезьяна быстро забралась наверх."
+                      ],
+                      [
+                          "duck",
+                          "утка",
+                          "A duck swam slowly across the pond.",
+                          "Утка медленно проплыла по пруду."
+                      ],
+                      [
+                          "cow",
+                          "корова",
+                          "The cow is eating green grass.",
+                          "Корова ест зелёную траву."
+                      ],
+                      [
+                          "sheep",
+                          "овца",
+                          "Ten white sheep walked down the hill.",
+                          "Десять белых овец спустились с холма."
+                      ],
+                      [
+                          "pet",
+                          "питомец",
+                          "Having a pet makes the house lively.",
+                          "Питомец делает дом более живым."
+                      ],
+                      [
+                          "tail",
+                          "хвост",
+                          "The puppy moved its tail when it saw us.",
+                          "Щенок завилял хвостом, когда увидел нас."
+                      ],
+                      [
+                          "wing",
+                          "крыло",
+                          "The bird opened each wide wing.",
+                          "Птица расправила оба широких крыла."
+                      ]
+                  ]
+    },
+    {
+        "id":  "city_a1",
+        "title":  "Места в городе",
+        "level":  "A1",
+        "theme":  "blue",
+        "icon":  "globe",
+        "description":  "Улицы, магазины, банки и важные места рядом.",
+        "words":  [
+                      [
+                          "street",
+                          "улица",
+                          "Our street is very quiet at night.",
+                          "Наша улица очень тихая ночью."
+                      ],
+                      [
+                          "shop",
+                          "магазин",
+                          "The corner shop closes at ten.",
+                          "Магазин на углу закрывается в десять."
+                      ],
+                      [
+                          "bank",
+                          "банк",
+                          "I need to visit the bank before noon.",
+                          "Мне нужно зайти в банк до полудня."
+                      ],
+                      [
+                          "hospital",
+                          "больница",
+                          "The new hospital is near the park.",
+                          "Новая больница находится рядом с парком."
+                      ],
+                      [
+                          "school",
+                          "школа",
+                          "Her school is five minutes from home.",
+                          "Её школа в пяти минутах от дома."
+                      ],
+                      [
+                          "cafe",
+                          "кафе",
+                          "We meet at that cozy cafe every Friday.",
+                          "Мы встречаемся в том уютном кафе каждую пятницу."
+                      ],
+                      [
+                          "market",
+                          "рынок",
+                          "Fresh fruit is cheaper at the morning market.",
+                          "Свежие фрукты дешевле на утреннем рынке."
+                      ],
+                      [
+                          "bakery",
+                          "пекарня",
+                          "The bakery smells like warm bread.",
+                          "В пекарне пахнет тёплым хлебом."
+                      ],
+                      [
+                          "center",
+                          "центр",
+                          "We live ten minutes from the city center.",
+                          "Мы живём в десяти минутах от центра города."
+                      ],
+                      [
+                          "metro",
+                          "метро",
+                          "Taking the metro is fast in the morning.",
+                          "Ехать на метро быстро по утрам."
+                      ],
+                      [
+                          "stop",
+                          "остановка",
+                          "Wait for me at the bus stop.",
+                          "Подожди меня на автобусной остановке."
+                      ],
+                      [
+                          "building",
+                          "здание",
+                          "That tall building has a glass roof.",
+                          "У того высокого здания стеклянная крыша."
+                      ],
+                      [
+                          "office building",
+                          "офисное здание",
+                          "She works in a modern office building.",
+                          "Она работает в современном офисном здании."
+                      ],
+                      [
+                          "park bench",
+                          "скамейка в парке",
+                          "He read a book on a sunny park bench.",
+                          "Он читал книгу на солнечной скамейке в парке."
+                      ],
+                      [
+                          "pharmacy shop",
+                          "аптечный пункт",
+                          "There is a pharmacy shop next to the bakery.",
+                          "Рядом с пекарней есть аптечный пункт."
+                      ],
+                      [
+                          "city map",
+                          "карта города",
+                          "Take a city map before your walk.",
+                          "Возьми карту города перед прогулкой."
+                      ]
+                  ]
+    },
+    {
+        "id":  "clothes_a1",
+        "title":  "Одежда и цвета",
+        "level":  "A1",
+        "theme":  "peach",
+        "icon":  "briefcase",
+        "description":  "Повседневные вещи, обувь и базовые цвета.",
+        "words":  [
+                      [
+                          "coat",
+                          "пальто",
+                          "Put on your warm coat today.",
+                          "Надень сегодня своё тёплое пальто."
+                      ],
+                      [
+                          "hat",
+                          "шапка, шляпа",
+                          "He wears a wool hat in winter.",
+                          "Зимой он носит шерстяную шапку."
+                      ],
+                      [
+                          "scarf",
+                          "шарф",
+                          "This red scarf is very soft.",
+                          "Этот красный шарф очень мягкий."
+                      ],
+                      [
+                          "dress",
+                          "платье",
+                          "She bought a light blue dress for summer.",
+                          "Она купила светло-голубое платье на лето."
+                      ],
+                      [
+                          "jeans",
+                          "джинсы",
+                          "These dark jeans fit really well.",
+                          "Эти тёмные джинсы отлично сидят."
+                      ],
+                      [
+                          "sweater",
+                          "свитер",
+                          "My green sweater keeps me warm.",
+                          "Мой зелёный свитер хорошо греет."
+                      ],
+                      [
+                          "socks",
+                          "носки",
+                          "I always pack extra socks for trips.",
+                          "Я всегда беру запасные носки в поездки."
+                      ],
+                      [
+                          "boots",
+                          "ботинки, сапоги",
+                          "Wear strong boots when it rains.",
+                          "Надевай прочные ботинки, когда идёт дождь."
+                      ],
+                      [
+                          "gloves",
+                          "перчатки",
+                          "I forgot my winter gloves at home.",
+                          "Я забыл зимние перчатки дома."
+                      ],
+                      [
+                          "pocket",
+                          "карман",
+                          "My phone is in my left pocket.",
+                          "Мой телефон в левом кармане."
+                      ],
+                      [
+                          "button",
+                          "пуговица",
+                          "One small button fell off my shirt.",
+                          "Одна маленькая пуговица оторвалась от рубашки."
+                      ],
+                      [
+                          "belt",
+                          "ремень",
+                          "He chose a brown leather belt.",
+                          "Он выбрал коричневый кожаный ремень."
+                      ],
+                      [
+                          "white",
+                          "белый",
+                          "She likes clean white sneakers.",
+                          "Ей нравятся чистые белые кроссовки."
+                      ],
+                      [
+                          "black",
+                          "чёрный",
+                          "A black bag goes with everything.",
+                          "Чёрная сумка подходит ко всему."
+                      ],
+                      [
+                          "blue",
+                          "синий, голубой",
+                          "The sky is clear and bright blue.",
+                          "Небо чистое и ярко-голубое."
+                      ],
+                      [
+                          "green",
+                          "зелёный",
+                          "He painted the door dark green.",
+                          "Он покрасил дверь в тёмно-зелёный цвет."
+                      ]
+                  ]
+    },
+    {
+        "id":  "body_a1",
+        "title":  "Внешность и тело",
+        "level":  "A1",
+        "theme":  "pink",
+        "icon":  "target",
+        "description":  "Части тела и простые слова для описания людей.",
+        "words":  [
+                      [
+                          "head",
+                          "голова",
+                          "Wear a cap to protect your head from the sun.",
+                          "Надень кепку, чтобы защитить голову от солнца."
+                      ],
+                      [
+                          "face",
+                          "лицо",
+                          "Wash your face with cool water.",
+                          "Умой лицо прохладной водой."
+                      ],
+                      [
+                          "eye",
+                          "глаз",
+                          "Something small got into my left eye.",
+                          "Что-то мелкое попало мне в левый глаз."
+                      ],
+                      [
+                          "ear",
+                          "ухо",
+                          "She whispered a joke in my ear.",
+                          "Она шепнула мне шутку на ухо."
+                      ],
+                      [
+                          "nose",
+                          "нос",
+                          "My nose gets cold in January.",
+                          "Мой нос мёрзнет в январе."
+                      ],
+                      [
+                          "mouth",
+                          "рот",
+                          "Do not talk with a full mouth.",
+                          "Не разговаривай с полным ртом."
+                      ],
+                      [
+                          "hand",
+                          "рука, кисть",
+                          "Raise your hand if you know the word.",
+                          "Подними руку, если знаешь слово."
+                      ],
+                      [
+                          "arm",
+                          "рука (от плеча)",
+                          "He carried the box under one arm.",
+                          "Он нёс коробку под мышкой."
+                      ],
+                      [
+                          "leg",
+                          "нога",
+                          "My leg feels better after a short rest.",
+                          "Моей ноге стало лучше после короткого отдыха."
+                      ],
+                      [
+                          "foot",
+                          "ступня",
+                          "These shoes are very soft on my foot.",
+                          "Эти туфли очень мягкие для ноги."
+                      ],
+                      [
+                          "hair",
+                          "волосы",
+                          "She has long wavy brown hair.",
+                          "У неё длинные волнистые каштановые волосы."
+                      ],
+                      [
+                          "tall",
+                          "высокий",
+                          "My younger brother is already very tall.",
+                          "Мой младший брат уже очень высокий."
+                      ],
+                      [
+                          "short",
+                          "невысокий, короткий",
+                          "He has short dark hair and glasses.",
+                          "У него короткие тёмные волосы и очки."
+                      ],
+                      [
+                          "young",
+                          "молодой",
+                          "The young pianist played without notes.",
+                          "Молодой пианист играл без нот."
+                      ],
+                      [
+                          "strong",
+                          "сильный",
+                          "Regular swimming makes your back strong.",
+                          "Регулярное плавание делает спину сильной."
+                      ],
+                      [
+                          "glasses",
+                          "очки",
+                          "I need my glasses to read small text.",
+                          "Мне нужны очки, чтобы читать мелкий текст."
+                      ]
+                  ]
+    },
+    {
+        "id":  "tech_a1",
+        "title":  "Телефон и интернет",
+        "level":  "A1",
+        "theme":  "yellow",
+        "icon":  "bolt",
+        "description":  "Базовые слова для смартфона, сети и сообщений.",
+        "words":  [
+                      [
+                          "phone",
+                          "телефон",
+                          "Where did I put my phone?",
+                          "Куда я положил свой телефон?"
+                      ],
+                      [
+                          "screen",
+                          "экран",
+                          "Clean the screen with a soft cloth.",
+                          "Протри экран мягкой салфеткой."
+                      ],
+                      [
+                          "battery",
+                          "батарея, заряд",
+                          "My battery is almost empty.",
+                          "Моя батарея почти разряжена."
+                      ],
+                      [
+                          "charger",
+                          "зарядное устройство",
+                          "Can I use your charger for ten minutes?",
+                          "Можно воспользоваться твоей зарядкой на десять минут?"
+                      ],
+                      [
+                          "message",
+                          "сообщение",
+                          "I sent you a quick message.",
+                          "Я отправил тебе короткое сообщение."
+                      ],
+                      [
+                          "email",
+                          "электронная почта",
+                          "Check your email for the tickets.",
+                          "Проверь электронную почту, там билеты."
+                      ],
+                      [
+                          "password",
+                          "пароль",
+                          "Never share your password with strangers.",
+                          "Никогда не делись своим паролем с незнакомцами."
+                      ],
+                      [
+                          "wifi",
+                          "вай-фай",
+                          "Does this cafe have free wifi?",
+                          "В этом кафе есть бесплатный вай-фай?"
+                      ],
+                      [
+                          "website",
+                          "сайт",
+                          "This website has clear grammar tips.",
+                          "На этом сайте есть понятные советы по грамматике."
+                      ],
+                      [
+                          "video",
+                          "видео",
+                          "We watched a short cooking video.",
+                          "Мы посмотрели короткое кулинарное видео."
+                      ],
+                      [
+                          "scroll",
+                          "пролистывать",
+                          "Scroll down to read the whole story.",
+                          "Пролистай вниз, чтобы прочитать всю историю."
+                      ],
+                      [
+                          "type",
+                          "печатать",
+                          "She can type very fast on a keyboard.",
+                          "Она умеет очень быстро печатать на клавиатуре."
+                      ],
+                      [
+                          "keyboard",
+                          "клавиатура",
+                          "This quiet keyboard feels great to use.",
+                          "Этой тихой клавиатурой очень приятно пользоваться."
+                      ],
+                      [
+                          "mouse",
+                          "компьютерная мышь",
+                          "Move the mouse to the top corner.",
+                          "Передвинь мышь в верхний угол."
+                      ],
+                      [
+                          "online",
+                          "онлайн, в сети",
+                          "My friend is online right now.",
+                          "Мой друг сейчас в сети."
+                      ],
+                      [
+                          "sound",
+                          "звук",
+                          "Turn up the sound so we can hear.",
+                          "Сделай звук погромче, чтобы мы слышали."
+                      ]
+                  ]
+    },
+    {
+        "id":  "sports_a2",
+        "title":  "Спорт и фитнес",
+        "level":  "A2",
+        "theme":  "mint",
+        "icon":  "bolt",
+        "description":  "Тренировки, спортзал, бег и командные игры.",
+        "words":  [
+                      [
+                          "workout",
+                          "тренировка",
+                          "A thirty-minute workout wakes me up.",
+                          "Тридцатиминутная тренировка помогает мне проснуться."
+                      ],
+                      [
+                          "gym",
+                          "спортзал",
+                          "I go to the gym three times a week.",
+                          "Я хожу в спортзал три раза в неделю."
+                      ],
+                      [
+                          "trainer",
+                          "тренер",
+                          "The trainer showed me a safer stretch.",
+                          "Тренер показал мне более безопасную растяжку."
+                      ],
+                      [
+                          "warm up",
+                          "разминаться",
+                          "Always warm up before running fast.",
+                          "Всегда разминайся перед быстрым бегом."
+                      ],
+                      [
+                          "stretch",
+                          "растягиваться",
+                          "Remember to stretch your legs after jogging.",
+                          "Не забудь растянуть ноги после пробежки."
+                      ],
+                      [
+                          "jogging",
+                          "бег трусцой",
+                          "She goes jogging along the river every morning.",
+                          "Она бегает трусцой вдоль реки каждое утро."
+                      ],
+                      [
+                          "swimming pool",
+                          "бассейн",
+                          "The indoor swimming pool opens at seven.",
+                          "Крытый бассейн открывается в семь."
+                      ],
+                      [
+                          "score",
+                          "счёт, забить гол",
+                          "Our team managed to score in the last minute.",
+                          "Наша команда сумела забить на последней минуте."
+                      ],
+                      [
+                          "win",
+                          "победить",
+                          "They trained hard to win the local cup.",
+                          "Они упорно тренировались, чтобы выиграть местный кубок."
+                      ],
+                      [
+                          "lose",
+                          "проиграть",
+                          "Nobody likes to lose a close match.",
+                          "Никто не любит проигрывать равный матч."
+                      ],
+                      [
+                          "medal",
+                          "медаль",
+                          "She won a silver medal in the city race.",
+                          "Она выиграла серебряную медаль в городском забеге."
+                      ],
+                      [
+                          "helmet",
+                          "шлем",
+                          "Always wear a helmet when cycling downtown.",
+                          "Всегда надевай шлем при езде на велосипеде в центре."
+                      ],
+                      [
+                          "stadium",
+                          "стадион",
+                          "The stadium was full an hour before kickoff.",
+                          "Стадион был полон за час до начала матча."
+                      ],
+                      [
+                          "fitness",
+                          "физическая форма, фитнес",
+                          "Daily walks do wonders for your fitness.",
+                          "Ежедневные прогулки творят чудеса с твоей формой."
+                      ],
+                      [
+                          "muscle",
+                          "мышца",
+                          "Rest helps every tired muscle recover.",
+                          "Отдых помогает каждой уставшей мышце восстановиться."
+                      ],
+                      [
+                          "champion",
+                          "чемпион",
+                          "The young champion thanked her family.",
+                          "Юная чемпионка поблагодарила свою семью."
+                      ]
+                  ]
+    },
+    {
+        "id":  "weather_a2",
+        "title":  "Погода и сезоны",
+        "level":  "A2",
+        "theme":  "blue",
+        "icon":  "globe",
+        "description":  "Прогноз погоды, грозы, жара и времена года.",
+        "words":  [
+                      [
+                          "forecast",
+                          "прогноз погоды",
+                          "The forecast promises clear skies tomorrow.",
+                          "Прогноз обещает ясное небо завтра."
+                      ],
+                      [
+                          "storm",
+                          "шторм, буря",
+                          "A sudden storm broke several tree branches.",
+                          "Внезапная буря сломала несколько веток."
+                      ],
+                      [
+                          "thunder",
+                          "гром",
+                          "We heard distant thunder before the rain started.",
+                          "Мы услышали далёкий гром перед началом дождя."
+                      ],
+                      [
+                          "lightning",
+                          "молния",
+                          "Bright lightning lit up the dark clouds.",
+                          "Яркая молния осветила тёмные облака."
+                      ],
+                      [
+                          "fog",
+                          "туман",
+                          "Thick morning fog covered the bridge.",
+                          "Густой утренний туман накрыл мост."
+                      ],
+                      [
+                          "freezing",
+                          "ледяной, очень холодный",
+                          "It is freezing outside, so wear gloves.",
+                          "На улице жутко холодно, надень перчатки."
+                      ],
+                      [
+                          "chilly",
+                          "прохладный",
+                          "Evenings get chilly by the sea in September.",
+                          "Вечера у моря в сентябре становятся прохладными."
+                      ],
+                      [
+                          "humid",
+                          "влажный",
+                          "August can feel very humid in the south.",
+                          "Август на юге бывает очень влажным."
+                      ],
+                      [
+                          "breeze",
+                          "лёгкий ветерок",
+                          "A cool breeze blew through the open window.",
+                          "Прохладный ветерок дул в открытое окно."
+                      ],
+                      [
+                          "umbrella",
+                          "зонт",
+                          "Take an umbrella just in case it rains.",
+                          "Возьми зонт на случай, если пойдёт дождь."
+                      ],
+                      [
+                          "degree",
+                          "градус",
+                          "The temperature dropped by one degree every hour.",
+                          "Температура падала на один градус каждый час."
+                      ],
+                      [
+                          "season",
+                          "время года",
+                          "Autumn is my favourite season for hiking.",
+                          "Осень — моё любимое время года для походов."
+                      ],
+                      [
+                          "spring",
+                          "весна",
+                          "Flowers bloom everywhere in late spring.",
+                          "Поздней весной цветы цветут повсюду."
+                      ],
+                      [
+                          "summer",
+                          "лето",
+                          "We spent two weeks by the lake last summer.",
+                          "Прошлым летом мы провели две недели у озера."
+                      ],
+                      [
+                          "autumn",
+                          "осень",
+                          "Golden leaves cover the path in autumn.",
+                          "Осенью золотые листья покрывают дорожку."
+                      ],
+                      [
+                          "winter",
+                          "зима",
+                          "Days are short and snowy during winter.",
+                          "Зимой дни короткие и снежные."
+                      ]
+                  ]
+    },
+    {
+        "id":  "cinema_a2",
+        "title":  "Кино и музыка",
+        "level":  "A2",
+        "theme":  "pink",
+        "icon":  "sparkle",
+        "description":  "Фильмы, актёры, концерты и любимые плейлисты.",
+        "words":  [
+                      [
+                          "actor",
+                          "актёр",
+                          "That actor played the detective brilliantly.",
+                          "Этот актёр блестяще сыграл детектива."
+                      ],
+                      [
+                          "director",
+                          "режиссёр",
+                          "The director answered questions after the screening.",
+                          "Режиссёр ответил на вопросы после показа."
+                      ],
+                      [
+                          "comedy",
+                          "комедия",
+                          "We chose a light comedy for Friday night.",
+                          "Мы выбрали лёгкую комедию на вечер пятницы."
+                      ],
+                      [
+                          "thriller",
+                          "триллер",
+                          "The thriller kept everyone guessing until the end.",
+                          "Триллер держал всех в напряжении до самого конца."
+                      ],
+                      [
+                          "subtitles",
+                          "субтитры",
+                          "Watching films with English subtitles helps my listening.",
+                          "Просмотр фильмов с английскими субтитрами помогает аудированию."
+                      ],
+                      [
+                          "soundtrack",
+                          "саундтрек",
+                          "I downloaded the whole movie soundtrack yesterday.",
+                          "Вчера я скачал весь саундтрек фильма."
+                      ],
+                      [
+                          "stage",
+                          "сцена",
+                          "The band walked onto the stage to loud applause.",
+                          "Группа вышла на сцену под громкие аплодисменты."
+                      ],
+                      [
+                          "singer",
+                          "певец, певица",
+                          "The lead singer has an unforgettable voice.",
+                          "У солиста незабываемый голос."
+                      ],
+                      [
+                          "album",
+                          "музыкальный альбом",
+                          "Their new album comes out next Friday.",
+                          "Их новый альбом выходит в следующую пятницу."
+                      ],
+                      [
+                          "playlist",
+                          "плейлист",
+                          "She made a calm playlist for studying.",
+                          "Она собрала спокойный плейлист для учёбы."
+                      ],
+                      [
+                          "ticket office",
+                          "билетная касса",
+                          "Pick up your passes at the main ticket office.",
+                          "Забери билеты в главной билетной кассе."
+                      ],
+                      [
+                          "front row",
+                          "первый ряд",
+                          "We were lucky to get seats in the front row.",
+                          "Нам повезло достать места в первом ряду."
+                      ],
+                      [
+                          "applause",
+                          "аплодисменты",
+                          "The final song ended with warm applause.",
+                          "Финальная песня завершилась тёплыми аплодисментами."
+                      ],
+                      [
+                          "trailer",
+                          "трейлер",
+                          "The short trailer made me want to see the film.",
+                          "Короткий трейлер вызвал желание посмотреть фильм."
+                      ],
+                      [
+                          "episode",
+                          "серия, эпизод",
+                          "Let us watch just one more episode before bed.",
+                          "Давай посмотрим ещё одну серию перед сном."
+                      ],
+                      [
+                          "series",
+                          "сериал",
+                          "That science series has only six short parts.",
+                          "В том научном сериале всего шесть коротких серий."
+                      ]
+                  ]
+    },
+    {
+        "id":  "transport_a2",
+        "title":  "Транспорт и дорога",
+        "level":  "A2",
+        "theme":  "violet",
+        "icon":  "plane",
+        "description":  "Поездки по городу, пробки, парковка и маршруты.",
+        "words":  [
+                      [
+                          "traffic jam",
+                          "пробка на дороге",
+                          "We sat in a traffic jam for twenty minutes.",
+                          "Мы простояли в пробке двадцать минут."
+                      ],
+                      [
+                          "parking",
+                          "парковка",
+                          "Free parking is available behind the market.",
+                          "Бесплатная парковка есть за рынком."
+                      ],
+                      [
+                          "driver",
+                          "водитель",
+                          "The driver waited patiently near the gate.",
+                          "Водитель терпеливо ждал возле ворот."
+                      ],
+                      [
+                          "passenger",
+                          "пассажир",
+                          "Every passenger must fasten their seat belt.",
+                          "Каждый пассажир должен пристегнуть ремень безопасности."
+                      ],
+                      [
+                          "route",
+                          "маршрут",
+                          "The scenic route takes ten minutes longer.",
+                          "Живописный маршрут занимает на десять минут больше."
+                      ],
+                      [
+                          "petrol",
+                          "бензин",
+                          "We need to stop for petrol before the highway.",
+                          "Нам нужно заехать за бензином перед трассой."
+                      ],
+                      [
+                          "highway",
+                          "шоссе, магистраль",
+                          "Driving on the highway saves half an hour.",
+                          "Поездка по шоссе экономит полчаса."
+                      ],
+                      [
+                          "seat belt",
+                          "ремень безопасности",
+                          "Please check your seat belt before we move.",
+                          "Пожалуйста, проверь ремень безопасности перед выездом."
+                      ],
+                      [
+                          "speed limit",
+                          "ограничение скорости",
+                          "Always watch the speed limit near schools.",
+                          "Всегда следи за ограничением скорости возле школ."
+                      ],
+                      [
+                          "tram",
+                          "трамвай",
+                          "The vintage tram runs straight through the center.",
+                          "Старинный трамвай идёт прямо через центр."
+                      ],
+                      [
+                          "ferry",
+                          "паром",
+                          "We took a morning ferry across the bay.",
+                          "Мы переправились через залив на утреннем пароме."
+                      ],
+                      [
+                          "scooter",
+                          "самокат, скутер",
+                          "He rents an electric scooter for short rides.",
+                          "Он арендует электросамокат для коротких поездок."
+                      ],
+                      [
+                          "tyre",
+                          "шина, колесо",
+                          "Check the rear tyre before your long trip.",
+                          "Проверь заднюю шину перед дальней поездкой."
+                      ],
+                      [
+                          "garage",
+                          "гараж, автосервис",
+                          "The car is at the garage for a quick check.",
+                          "Машина в автосервисе на быстрой проверке."
+                      ],
+                      [
+                          "rush hour",
+                          "час пик",
+                          "Trains are packed during morning rush hour.",
+                          "Поезда переполнены в утренний час пик."
+                      ],
+                      [
+                          "bus lane",
+                          "выделенная полоса для автобусов",
+                          "Buses move faster thanks to the dedicated bus lane.",
+                          "Автобусы едут быстрее благодаря выделенной полосе."
+                      ]
+                  ]
+    },
+    {
+        "id":  "holidays_a2",
+        "title":  "Праздники и подарки",
+        "level":  "A2",
+        "theme":  "peach",
+        "icon":  "heart",
+        "description":  "Поздравления, вечеринки, подарки и традиции.",
+        "words":  [
+                      [
+                          "birthday",
+                          "день рождения",
+                          "We baked a chocolate cake for her birthday.",
+                          "Мы испекли шоколадный торт на её день рождения."
+                      ],
+                      [
+                          "present",
+                          "подарок",
+                          "He wrapped the present in bright blue paper.",
+                          "Он завернул подарок в ярко-синюю бумагу."
+                      ],
+                      [
+                          "surprise",
+                          "сюрприз",
+                          "Everyone kept the party a complete surprise.",
+                          "Все сохранили вечеринку в полном секрете."
+                      ],
+                      [
+                          "candle",
+                          "свеча",
+                          "Make a wish before blowing out the candle.",
+                          "Загадай желание, прежде чем задуть свечу."
+                      ],
+                      [
+                          "postcard",
+                          "открытка",
+                          "I sent a postcard from every city we visited.",
+                          "Я отправил открытку из каждого города, где мы побывали."
+                      ],
+                      [
+                          "celebrate",
+                          "праздновать",
+                          "Let us celebrate your new job with dinner.",
+                          "Давай отпразднуем твою новую работу ужином."
+                      ],
+                      [
+                          "invitation",
+                          "приглашение",
+                          "Thank you for the warm wedding invitation.",
+                          "Спасибо за тёплое приглашение на свадьбу."
+                      ],
+                      [
+                          "wedding",
+                          "свадьба",
+                          "Their summer wedding took place in a garden.",
+                          "Их летняя свадьба прошла в саду."
+                      ],
+                      [
+                          "fireworks",
+                          "фейерверк",
+                          "Colorful fireworks lit up the river at midnight.",
+                          "Разноцветный фейерверк осветил реку в полночь."
+                      ],
+                      [
+                          "balloon",
+                          "воздушный шар",
+                          "A yellow balloon floated up to the ceiling.",
+                          "Жёлтый воздушный шар поднялся к потолку."
+                      ],
+                      [
+                          "toast",
+                          "тост (поздравление)",
+                          "She raised her glass and gave a short toast.",
+                          "Она подняла бокал и произнесла короткий тост."
+                      ],
+                      [
+                          "tradition",
+                          "традиция",
+                          "Making pancakes on Sunday is our family tradition.",
+                          "Печь блины по воскресеньям — наша семейная традиция."
+                      ],
+                      [
+                          "decoration",
+                          "украшение",
+                          "Every paper decoration was made by hand.",
+                          "Каждое бумажное украшение было сделано вручную."
+                      ],
+                      [
+                          "guest list",
+                          "список гостей",
+                          "We checked the guest list twice before booking.",
+                          "Мы дважды проверили список гостей перед бронью."
+                      ],
+                      [
+                          "congratulations",
+                          "поздравляю",
+                          "Congratulations on passing your driving test!",
+                          "Поздравляю со сдачей экзамена по вождению!"
+                      ],
+                      [
+                          "ribbon",
+                          "ленточка",
+                          "She tied a silver ribbon around the box.",
+                          "Она повязала серебряную ленту вокруг коробки."
+                      ]
+                  ]
+    },
+    {
+        "id":  "gadgets_a2",
+        "title":  "Гаджеты и приложения",
+        "level":  "A2",
+        "theme":  "yellow",
+        "icon":  "target",
+        "description":  "Приложения, файлы, наушники и повседневная техника.",
+        "words":  [
+                      [
+                          "headphones",
+                          "наушники",
+                          "Noise-cancelling headphones help me focus on trains.",
+                          "Наушники с шумоподавлением помогают мне сосредоточиться в поездах."
+                      ],
+                      [
+                          "speaker",
+                          "колонка",
+                          "Connect your phone to the portable speaker.",
+                          "Подключи телефон к портативной колонке."
+                      ],
+                      [
+                          "tablet",
+                          "планшет",
+                          "I read digital books on my tablet.",
+                          "Я читаю электронные книги на планшете."
+                      ],
+                      [
+                          "folder",
+                          "папка",
+                          "Save all travel documents in one folder.",
+                          "Сохрани все документы для поездки в одной папке."
+                      ],
+                      [
+                          "file",
+                          "файл",
+                          "Please send me the updated file today.",
+                          "Пожалуйста, отправь мне обновлённый файл сегодня."
+                      ],
+                      [
+                          "download",
+                          "скачивать",
+                          "You can download the map for offline use.",
+                          "Ты можешь скачать карту для использования без сети."
+                      ],
+                      [
+                          "upload",
+                          "загружать в сеть",
+                          "It took two minutes to upload the photos.",
+                          "Загрузка фотографий заняла две минуты."
+                      ],
+                      [
+                          "notification",
+                          "уведомление",
+                          "I mute every notification while studying.",
+                          "Я отключаю все уведомления во время учёбы."
+                      ],
+                      [
+                          "settings",
+                          "настройки",
+                          "You can change the language inside settings.",
+                          "Ты можешь сменить язык в настройках."
+                      ],
+                      [
+                          "shortcut key",
+                          "горячая клавиша",
+                          "Learning one shortcut key saves time every day.",
+                          "Знание одной горячей клавиши экономит время каждый день."
+                      ],
+                      [
+                          "touchscreen",
+                          "сенсорный экран",
+                          "The touchscreen works well even in bright sun.",
+                          "Сенсорный экран хорошо работает даже на ярком солнце."
+                      ],
+                      [
+                          "storage",
+                          "память устройства",
+                          "My phone is running low on free storage.",
+                          "На моём телефоне заканчивается свободная память."
+                      ],
+                      [
+                          "smartwatch",
+                          "умные часы",
+                          "My smartwatch counts my steps and sleep.",
+                          "Мои умные часы считают шаги и сон."
+                      ],
+                      [
+                          "cable",
+                          "кабель",
+                          "Keep a spare charging cable in your bag.",
+                          "Держи запасной зарядный кабель в сумке."
+                      ],
+                      [
+                          "restart",
+                          "перезагрузить",
+                          "Try to restart the router if the signal drops.",
+                          "Попробуй перезагрузить роутер, если пропал сигнал."
+                      ],
+                      [
+                          "install",
+                          "установить программу",
+                          "It takes less than a minute to install the app.",
+                          "Установка приложения занимает меньше минуты."
+                      ]
+                  ]
+    },
+    {
+        "id":  "career_b1",
+        "title":  "Карьера и собеседование",
+        "level":  "B1",
+        "theme":  "yellow",
+        "icon":  "briefcase",
+        "description":  "Резюме, интервью, стажировка и профессиональный рост.",
+        "words":  [
+                      [
+                          "resume",
+                          "резюме",
+                          "Tailor your resume to each role you apply for.",
+                          "Адаптируй своё резюме под каждую вакансию."
+                      ],
+                      [
+                          "interview",
+                          "собеседование",
+                          "She prepared three clear stories before the interview.",
+                          "Она подготовила три чётких примера перед собеседованием."
+                      ],
+                      [
+                          "internship",
+                          "стажировка",
+                          "A summer internship gave him real studio experience.",
+                          "Летняя стажировка дала ему настоящий опыт в студии."
+                      ],
+                      [
+                          "promotion",
+                          "повышение",
+                          "Her hard work led to a well-earned promotion.",
+                          "Её упорная работа привела к заслуженному повышению."
+                      ],
+                      [
+                          "employer",
+                          "работодатель",
+                          "A good employer invests in team training.",
+                          "Хороший работодатель вкладывается в обучение команды."
+                      ],
+                      [
+                          "applicant",
+                          "кандидат, соискатель",
+                          "Each applicant completes a short practical task.",
+                          "Каждый кандидат выполняет короткое практическое задание."
+                      ],
+                      [
+                          "qualification",
+                          "квалификация",
+                          "Hands-on experience matters as much as any formal qualification.",
+                          "Практический опыт важен не меньше формальной квалификации."
+                      ],
+                      [
+                          "reference",
+                          "рекомендация",
+                          "My previous manager offered to write a reference.",
+                          "Мой прошлый руководитель предложил написать рекомендацию."
+                      ],
+                      [
+                          "probation",
+                          "испытательный срок",
+                          "New hires have a three-month probation period.",
+                          "У новых сотрудников трёхмесячный испытательный срок."
+                      ],
+                      [
+                          "full-time",
+                          "на полную ставку",
+                          "He switched from freelance work to a full-time role.",
+                          "Он перешёл с фриланса на полную ставку."
+                      ],
+                      [
+                          "part-time",
+                          "на неполный день",
+                          "Many students take a part-time job on weekends.",
+                          "Многие студенты подрабатывают на неполный день по выходным."
+                      ],
+                      [
+                          "remote work",
+                          "удалённая работа",
+                          "Remote work lets her live closer to her parents.",
+                          "Удалённая работа позволяет ей жить ближе к родителям."
+                      ],
+                      [
+                          "skill set",
+                          "набор навыков",
+                          "Learning English expands your professional skill set.",
+                          "Изучение английского расширяет твой профессиональный набор навыков."
+                      ],
+                      [
+                          "career path",
+                          "карьерный путь",
+                          "Talking to mentors helped clarify his career path.",
+                          "Общение с наставниками помогло прояснить его карьерный путь."
+                      ],
+                      [
+                          "workload",
+                          "рабочая нагрузка",
+                          "We balanced the workload before the holiday week.",
+                          "Мы равномерно распределили нагрузку перед праздничной неделей."
+                      ],
+                      [
+                          "hire",
+                          "нанимать",
+                          "The design team plans to hire two junior editors.",
+                          "Команда дизайна планирует нанять двух младших редакторов."
+                      ]
+                  ]
+    },
+    {
+        "id":  "wellness_b1",
+        "title":  "Сон, стресс и привычки",
+        "level":  "B1",
+        "theme":  "mint",
+        "icon":  "heart",
+        "description":  "Энергия, восстановление, баланс и забота о себе.",
+        "words":  [
+                      [
+                          "burnout",
+                          "выгорание",
+                          "Regular weekends off help prevent burnout.",
+                          "Регулярные выходные помогают предотвратить выгорание."
+                      ],
+                      [
+                          "mindfulness",
+                          "осознанность",
+                          "Five minutes of mindfulness calms a racing mind.",
+                          "Пять минут осознанности успокаивают бегущие мысли."
+                      ],
+                      [
+                          "insomnia",
+                          "бессонница",
+                          "Late caffeine often triggers mild insomnia.",
+                          "Поздний кофеин часто вызывает лёгкую бессонницу."
+                      ],
+                      [
+                          "hydration",
+                          "водный баланс",
+                          "Good hydration keeps your concentration steady.",
+                          "Хороший водный баланс поддерживает стабильную концентрацию."
+                      ],
+                      [
+                          "posture",
+                          "осанка",
+                          "Adjusting your chair height improves your posture.",
+                          "Настройка высоты стула улучшает осанку."
+                      ],
+                      [
+                          "recharge",
+                          "восстановить силы",
+                          "A quiet walk in nature helps me recharge.",
+                          "Тихая прогулка на природе помогает мне восстановить силы."
+                      ],
+                      [
+                          "overwhelmed",
+                          "перегруженный",
+                          "Break large projects into steps when you feel overwhelmed.",
+                          "Разбивай большие проекты на шаги, когда чувствуешь перегрузку."
+                      ],
+                      [
+                          "nap",
+                          "короткий дневной сон",
+                          "A twenty-minute nap restored my energy.",
+                          "Двадцатиминутный дневной сон восстановил мою энергию."
+                      ],
+                      [
+                          "breathe",
+                          "дышать",
+                          "Stop and breathe slowly before answering.",
+                          "Остановись и спокойно подыши перед ответом."
+                      ],
+                      [
+                          "balanced diet",
+                          "сбалансированное питание",
+                          "A balanced diet gives you steady focus all afternoon.",
+                          "Сбалансированное питание даёт ровную концентрацию весь день."
+                      ],
+                      [
+                          "screen time",
+                          "экранное время",
+                          "Cutting evening screen time improved my sleep.",
+                          "Сокращение вечернего экранного времени улучшило мой сон."
+                      ],
+                      [
+                          "unwind",
+                          "расслабиться после дня",
+                          "Herbal tea helps me unwind after a busy shift.",
+                          "Травяной чай помогает мне расслабиться после тяжёлой смены."
+                      ],
+                      [
+                          "stamina",
+                          "выносливость",
+                          "Gradual running builds lasting stamina.",
+                          "Постепенный бег развивает устойчивую выносливость."
+                      ],
+                      [
+                          "self-care",
+                          "забота о себе",
+                          "Saying no sometimes is an essential part of self-care.",
+                          "Умение иногда сказать «нет» — важная часть заботы о себе."
+                      ],
+                      [
+                          "sleep cycle",
+                          "цикл сна",
+                          "Waking up at the same hour protects your sleep cycle.",
+                          "Подъём в одно и то же время бережёт твой цикл сна."
+                      ],
+                      [
+                          "well-being",
+                          "благополучие, самочувствие",
+                          "Strong friendships play a huge role in well-being.",
+                          "Крепкая дружба играет огромную роль в благополучии."
+                      ]
+                  ]
+    },
+    {
+        "id":  "cooking_b1",
+        "title":  "Кулинария и рецепты",
+        "level":  "B1",
+        "theme":  "peach",
+        "icon":  "coffee",
+        "description":  "Способы готовки, текстуры, специи и вкусные детали.",
+        "words":  [
+                      [
+                          "ingredient",
+                          "ингредиент",
+                          "Fresh basil is the secret ingredient in this sauce.",
+                          "Свежий базилик — секретный ингредиент этого соуса."
+                      ],
+                      [
+                          "seasoning",
+                          "приправа",
+                          "Taste the broth and adjust the seasoning.",
+                          "Попробуй бульон и подправь приправы."
+                      ],
+                      [
+                          "crispy",
+                          "хрустящий",
+                          "Roast the potatoes until the edges turn crispy.",
+                          "Запекай картофель, пока края не станут хрустящими."
+                      ],
+                      [
+                          "tender",
+                          "нежный, мягкий",
+                          "Slow cooking makes the beef wonderfully tender.",
+                          "Медленное томление делает говядину удивительно нежной."
+                      ],
+                      [
+                          "simmer",
+                          "томить на слабом огне",
+                          "Let the tomato stew simmer for twenty minutes.",
+                          "Дай томатному рагу потомиться двадцать минут."
+                      ],
+                      [
+                          "chop",
+                          "мелко рубить, нарезать",
+                          "Chop the fresh herbs right before serving.",
+                          "Мелко нарежь свежую зелень прямо перед подачей."
+                      ],
+                      [
+                          "marinate",
+                          "мариновать",
+                          "Marinate the tofu in ginger and soy sauce.",
+                          "Замаринуй тофу в имбире и соевом соусе."
+                      ],
+                      [
+                          "grate",
+                          "тереть на тёрке",
+                          "Grate a little lemon zest over the cake.",
+                          "Натри немного лимонной цедры поверх пирога."
+                      ],
+                      [
+                          "whisk",
+                          "взбивать венчиком",
+                          "Whisk the eggs and cream until smooth.",
+                          "Взбей яйца со сливками до однородности."
+                      ],
+                      [
+                          "dough",
+                          "тесто",
+                          "Cover the dough and let it rise for an hour.",
+                          "Накрой тесто и дай ему подойти в течение часа."
+                      ],
+                      [
+                          "leftovers",
+                          "остатки еды на потом",
+                          "We packed the leftovers for tomorrow\u0027s lunch.",
+                          "Мы упаковали остатки ужина на завтрашний обед."
+                      ],
+                      [
+                          "garnish",
+                          "украшение блюда",
+                          "Add mint leaves as a simple green garnish.",
+                          "Добавь листья мяты как простое зелёное украшение."
+                      ],
+                      [
+                          "crunchy",
+                          "хрусткий",
+                          "Toasted nuts give the salad a crunchy texture.",
+                          "Поджаренные орехи придают салату хрустящую текстуру."
+                      ],
+                      [
+                          "sour",
+                          "кислый",
+                          "Fresh lime adds a bright sour note.",
+                          "Свежий лайм добавляет яркую кислую нотку."
+                      ],
+                      [
+                          "bitter",
+                          "горький",
+                          "Dark chocolate has a rich, slightly bitter taste.",
+                          "Тёмный шоколад обладает насыщенным, слегка горьким вкусом."
+                      ],
+                      [
+                          "homemade",
+                          "домашний",
+                          "Nothing beats a bowl of homemade soup in winter.",
+                          "Ничто не сравнится с тарелкой домашнего супа зимой."
+                      ]
+                  ]
+    },
+    {
+        "id":  "science_b1",
+        "title":  "Наука и космос",
+        "level":  "B1",
+        "theme":  "blue",
+        "icon":  "orbit",
+        "description":  "Планеты, открытия, лаборатории и законы природы.",
+        "words":  [
+                      [
+                          "planet",
+                          "планета",
+                          "Mars is the closest rocky planet to study next.",
+                          "Марс — ближайшая каменистая планета для дальнейшего изучения."
+                      ],
+                      [
+                          "orbit",
+                          "орбита",
+                          "The weather satellite stays in a steady orbit.",
+                          "Метеоспутник остаётся на стабильной орбите."
+                      ],
+                      [
+                          "gravity",
+                          "гравитация",
+                          "Low gravity makes astronauts float inside the station.",
+                          "Слабая гравитация заставляет астронавтов парить внутри станции."
+                      ],
+                      [
+                          "telescope",
+                          "телескоп",
+                          "We saw Saturn\u0027s rings through a backyard telescope.",
+                          "Мы увидели кольца Сатурна в домашний телескоп."
+                      ],
+                      [
+                          "satellite",
+                          "спутник",
+                          "The new satellite maps ocean temperatures daily.",
+                          "Новый спутник ежедневно измеряет температуру океанов."
+                      ],
+                      [
+                          "discovery",
+                          "открытие",
+                          "That accidental discovery changed modern medicine.",
+                          "Это случайное открытие изменило современную медицину."
+                      ],
+                      [
+                          "experiment",
+                          "эксперимент",
+                          "Students repeated the experiment to verify results.",
+                          "Студенты повторили эксперимент, чтобы проверить результаты."
+                      ],
+                      [
+                          "laboratory",
+                          "лаборатория",
+                          "The laboratory tests clean water samples every day.",
+                          "Лаборатория каждый день проверяет пробы чистой воды."
+                      ],
+                      [
+                          "solar system",
+                          "Солнечная система",
+                          "Jupiter is the largest body in our solar system.",
+                          "Юпитер — самое крупное тело в нашей Солнечной системе."
+                      ],
+                      [
+                          "eclipse",
+                          "затмение",
+                          "Crowds gathered on the hill to watch the eclipse.",
+                          "Люди собрались на холме, чтобы посмотреть на затмение."
+                      ],
+                      [
+                          "oxygen",
+                          "кислород",
+                          "Forests produce vital oxygen for the atmosphere.",
+                          "Леса вырабатывают жизненно важный кислород для атмосферы."
+                      ],
+                      [
+                          "molecule",
+                          "молекула",
+                          "Every water molecule contains hydrogen and oxygen.",
+                          "Каждая молекула воды состоит из водорода и кислорода."
+                      ],
+                      [
+                          "astronaut",
+                          "астронавт, космонавт",
+                          "Each astronaut trains underwater before a spacewalk.",
+                          "Каждый астронавт тренируется под водой перед выходом в космос."
+                      ],
+                      [
+                          "comet",
+                          "комета",
+                          "A bright comet passed across the northern sky.",
+                          "Яркая комета пролетела по северному небу."
+                      ],
+                      [
+                          "microscope",
+                          "микроскоп",
+                          "Look at the leaf cells under the microscope.",
+                          "Посмотри на клетки листа под микроскопом."
+                      ],
+                      [
+                          "breakthrough",
+                          "прорыв",
+                          "Battery research achieved a major breakthrough this year.",
+                          "Исследования аккумуляторов совершили крупный прорыв в этом году."
+                      ]
+                  ]
+    },
+    {
+        "id":  "internet_b1",
+        "title":  "Соцсети и безопасность",
+        "level":  "B1",
+        "theme":  "violet",
+        "icon":  "bolt",
+        "description":  "Контент, алгоритмы, подписки и цифровая гигиена.",
+        "words":  [
+                      [
+                          "subscriber",
+                          "подписчик",
+                          "The channel thanked every loyal subscriber.",
+                          "Канал поблагодарил каждого преданного подписчика."
+                      ],
+                      [
+                          "algorithm",
+                          "алгоритм",
+                          "The recommendation algorithm noticed my guitar videos.",
+                          "Алгоритм рекомендаций заметил мои видео про гитару."
+                      ],
+                      [
+                          "viral",
+                          "вирусный (в сети)",
+                          "Her thirty-second recipe went viral overnight.",
+                          "Её тридцатисекундный рецепт стал вирусным за одну ночь."
+                      ],
+                      [
+                          "scam",
+                          "мошенничество",
+                          "Never click links from an obvious prize scam.",
+                          "Никогда не переходи по ссылкам из очевидного мошенничества с призами."
+                      ],
+                      [
+                          "phishing",
+                          "фишинг",
+                          "Banks warn clients about fake phishing emails.",
+                          "Банки предупреждают клиентов о поддельных фишинговых письмах."
+                      ],
+                      [
+                          "two-factor",
+                          "двухфакторный",
+                          "Turn on two-factor login to protect your account.",
+                          "Включи двухфакторный вход, чтобы защитить свой аккаунт."
+                      ],
+                      [
+                          "username",
+                          "имя пользователя",
+                          "Pick a short username that is easy to spell.",
+                          "Выбери короткое имя пользователя, которое легко написать."
+                      ],
+                      [
+                          "livestream",
+                          "прямой эфир",
+                          "Thousands joined the charity livestream on Saturday.",
+                          "Тысячи людей присоединились к благотворительному прямому эфиру в субботу."
+                      ],
+                      [
+                          "hashtag",
+                          "хештег",
+                          "Use one relevant hashtag instead of twenty.",
+                          "Используй один уместный хештег вместо двадцати."
+                      ],
+                      [
+                          "bookmark",
+                          "закладка",
+                          "I saved that grammar guide as a browser bookmark.",
+                          "Я сохранил этот справочник по грамматике в закладки браузера."
+                      ],
+                      [
+                          "fact-check",
+                          "проверять факты",
+                          "Always fact-check surprising claims before sharing.",
+                          "Всегда проверяй удивительные заявления, прежде чем делиться ими."
+                      ],
+                      [
+                          "comment section",
+                          "раздел комментариев",
+                          "The comment section was full of helpful tips.",
+                          "Раздел комментариев был полон полезных советов."
+                      ],
+                      [
+                          "content creator",
+                          "автор контента",
+                          "Every content creator needs a steady schedule.",
+                          "Каждому автору контента нужен стабильный график."
+                      ],
+                      [
+                          "mute",
+                          "отключить звук/уведомления",
+                          "I mute busy group chats during work hours.",
+                          "Я отключаю уведомления в шумных чатах в рабочие часы."
+                      ],
+                      [
+                          "spam",
+                          "спам",
+                          "My email filter blocks almost all spam automatically.",
+                          "Мой почтовый фильтр почти весь спам блокирует автоматически."
+                      ],
+                      [
+                          "digital footprint",
+                          "цифровой след",
+                          "Think about your digital footprint before posting publicly.",
+                          "Подумай о своём цифровом следе перед публичной публикацией."
+                      ]
+                  ]
+    },
+    {
+        "id":  "psychology_b2",
+        "title":  "Психология и мотивация",
+        "level":  "B2",
+        "theme":  "pink",
+        "icon":  "heart",
+        "description":  "Эмпатия, когнитивные искажения, эмоции и устойчивость.",
+        "words":  [
+                      [
+                          "empathy",
+                          "эмпатия",
+                          "Genuine empathy builds trust faster than advice.",
+                          "Искренняя эмпатия строит доверие быстрее любых советов."
+                      ],
+                      [
+                          "resilience",
+                          "психологическая устойчивость",
+                          "Emotional resilience grows when you navigate setbacks.",
+                          "Эмоциональная устойчивость растёт, когда ты преодолеваешь трудности."
+                      ],
+                      [
+                          "cognitive",
+                          "когнитивный, познавательный",
+                          "Sleep loss reduces cognitive flexibility.",
+                          "Недосып снижает когнитивную гибкость."
+                      ],
+                      [
+                          "procrastination",
+                          "прокрастинация",
+                          "Perfectionism is often the hidden root of procrastination.",
+                          "Перфекционизм часто является скрытой причиной прокрастинации."
+                      ],
+                      [
+                          "intrinsic",
+                          "внутренний (о мотивации)",
+                          "Curiosity creates strong intrinsic motivation.",
+                          "Любопытство создаёт сильную внутреннюю мотивацию."
+                      ],
+                      [
+                          "trigger",
+                          "триггер, пусковой фактор",
+                          "Noticing an emotional trigger helps you pause first.",
+                          "Заметив эмоциональный триггер, легче сначала сделать паузу."
+                      ],
+                      [
+                          "mindset",
+                          "образ мышления",
+                          "A growth mindset treats mistakes as useful data.",
+                          "Мышление роста воспринимает ошибки как полезные данные."
+                      ],
+                      [
+                          "perception",
+                          "восприятие",
+                          "Tone of voice strongly shapes our perception of honesty.",
+                          "Интонация сильно влияет на наше восприятие искренности."
+                      ],
+                      [
+                          "subconscious",
+                          "подсознательный",
+                          "Many daily routines run on subconscious cues.",
+                          "Многие повседневные привычки работают на подсознательных сигналах."
+                      ],
+                      [
+                          "introvert",
+                          "интроверт",
+                          "An introvert often recharges through quiet solitude.",
+                          "Интроверт часто восстанавливает силы в тихом уединении."
+                      ],
+                      [
+                          "extrovert",
+                          "экстраверт",
+                          "An extrovert usually gains energy from lively groups.",
+                          "Экстраверт обычно черпает энергию в живых компаниях."
+                      ],
+                      [
+                          "imposter syndrome",
+                          "синдром самозванца",
+                          "Even experienced leaders occasionally face imposter syndrome.",
+                          "Даже опытные руководители иногда сталкиваются с синдромом самозванца."
+                      ],
+                      [
+                          "coping mechanism",
+                          "механизм преодоления стресса",
+                          "Journaling became her healthiest coping mechanism.",
+                          "Ведение дневника стало её самым здоровым способом справляться со стрессом."
+                      ],
+                      [
+                          "self-awareness",
+                          "самосознание, понимание себя",
+                          "Honest reflection deepens your self-awareness.",
+                          "Честная рефлексия углубляет понимание самого себя."
+                      ],
+                      [
+                          "reinforce",
+                          "подкреплять, усиливать",
+                          "Small daily wins reinforce positive habits.",
+                          "Маленькие ежедневные победы подкрепляют полезные привычки."
+                      ],
+                      [
+                          "burn out",
+                          "выгореть",
+                          "Without clear boundaries, even passionate teams burn out.",
+                          "Без чётких границ выгорают даже увлечённые команды."
+                      ]
+                  ]
+    },
+    {
+        "id":  "startups_b2",
+        "title":  "Стартапы и продукт",
+        "level":  "B2",
+        "theme":  "violet",
+        "icon":  "bolt",
+        "description":  "Запуск продукта, прототипы, метрики и инвестиции.",
+        "words":  [
+                      [
+                          "prototype",
+                          "прототип",
+                          "We tested a clickable prototype with ten users.",
+                          "Мы протестировали кликабельный прототип на десяти пользователях."
+                      ],
+                      [
+                          "pitch",
+                          "питч, короткая презентация",
+                          "Keep your investor pitch under three clear minutes.",
+                          "Уложи презентацию для инвесторов в три чёткие минуты."
+                      ],
+                      [
+                          "traction",
+                          "динамика роста, спрос",
+                          "Organic referrals proved the app had real traction.",
+                          "Органические рекомендации доказали, что у приложения есть реальный спрос."
+                      ],
+                      [
+                          "retention",
+                          "удержание пользователей",
+                          "Better onboarding lifted thirty-day retention.",
+                          "Улучшенный онбординг поднял удержание за тридцать дней."
+                      ],
+                      [
+                          "churn",
+                          "отток клиентов",
+                          "Fast support cut monthly churn nearly in half.",
+                          "Быстрая поддержка сократила ежемесячный отток почти вдвое."
+                      ],
+                      [
+                          "pivot",
+                          "резкая смена стратегии",
+                          "The founders made a bold pivot toward education.",
+                          "Основатели сделали смелый разворот в сторону образования."
+                      ],
+                      [
+                          "bootstrap",
+                          "развиваться на свои средства",
+                          "They chose to bootstrap instead of raising outside capital.",
+                          "Они решили развиваться на свои средства вместо привлечения инвестиций."
+                      ],
+                      [
+                          "venture capital",
+                          "венчурный капитал",
+                          "Venture capital accelerates growth when timing matters.",
+                          "Венчурный капитал ускоряет рост, когда важна скорость."
+                      ],
+                      [
+                          "roadmap",
+                          "дорожная карта",
+                          "Our public roadmap highlights features for autumn.",
+                          "Наша публичная дорожная карта показывает функции на осень."
+                      ],
+                      [
+                          "iteration",
+                          "итерация, цикл доработки",
+                          "Each iteration removed two unnecessary clicks.",
+                          "Каждая итерация убирала два лишних клика."
+                      ],
+                      [
+                          "pain point",
+                          "болевая точка клиента",
+                          "Good interviews uncover the user\u0027s real pain point.",
+                          "Хорошие интервью выявляют настоящую боль пользователя."
+                      ],
+                      [
+                          "freemium",
+                          "условно-бесплатная модель",
+                          "The studio adopted a generous freemium model.",
+                          "Студия выбрала щедрую условно-бесплатную модель."
+                      ],
+                      [
+                          "scale up",
+                          "масштабироваться",
+                          "Reliable automation lets small teams scale up smoothly.",
+                          "Надёжная автоматизация позволяет маленьким командам плавно масштабироваться."
+                      ],
+                      [
+                          "early adopter",
+                          "ранний последователь",
+                          "Every early adopter gave brutally honest feedback.",
+                          "Каждый ранний пользователь дал предельно честную обратную связь."
+                      ],
+                      [
+                          "onboarding",
+                          "адаптация нового пользователя",
+                          "Simple onboarding helps beginners succeed in one minute.",
+                          "Простой онбординг помогает новичкам добиться результата за минуту."
+                      ],
+                      [
+                          "value proposition",
+                          "ценностное предложение",
+                          "State your core value proposition in a single line.",
+                          "Сформулируй главное ценностное предложение в одной строке."
+                      ]
+                  ]
+    },
+    {
+        "id":  "law_b2",
+        "title":  "Право и контракты",
+        "level":  "B2",
+        "theme":  "blue",
+        "icon":  "briefcase",
+        "description":  "Договоры, права, ответственность и урегулирование споров.",
+        "words":  [
+                      [
+                          "clause",
+                          "пункт договора",
+                          "Check the cancellation clause before signing.",
+                          "Проверь пункт о расторжении перед подписанием."
+                      ],
+                      [
+                          "liability",
+                          "юридическая ответственность",
+                          "The policy clearly limits third-party liability.",
+                          "Полис чётко ограничивает ответственность перед третьими лицами."
+                      ],
+                      [
+                          "consent",
+                          "согласие",
+                          "Apps must obtain clear user consent before tracking.",
+                          "Приложения должны получать явное согласие пользователя перед отслеживанием."
+                      ],
+                      [
+                          "breach",
+                          "нарушение (договора)",
+                          "Late delivery amounted to a minor breach of contract.",
+                          "Задержка доставки стала незначительным нарушением контракта."
+                      ],
+                      [
+                          "copyright",
+                          "авторское право",
+                          "Original illustrations are protected by copyright.",
+                          "Оригинальные иллюстрации защищены авторским правом."
+                      ],
+                      [
+                          "trademark",
+                          "товарный знак",
+                          "The company registered its logo as a trademark.",
+                          "Компания зарегистрировала свой логотип как товарный знак."
+                      ],
+                      [
+                          "confidential",
+                          "конфиденциальный",
+                          "Treat all client salary figures as strictly confidential.",
+                          "Относись ко всем данным о зарплатах клиентов как к строго конфиденциальным."
+                      ],
+                      [
+                          "dispute",
+                          "спор, разногласие",
+                          "They settled the boundary dispute out of court.",
+                          "Они урегулировали спор о границе во внесудебном порядке."
+                      ],
+                      [
+                          "verdict",
+                          "вердикт, решение суда",
+                          "The jury reached a unanimous verdict by Friday.",
+                          "Присяжные вынесли единогласный вердикт к пятнице."
+                      ],
+                      [
+                          "attorney",
+                          "адвокат, юрист",
+                          "Ask an attorney to review the partnership draft.",
+                          "Попроси юриста проверить черновик партнёрского договора."
+                      ],
+                      [
+                          "compliance",
+                          "соблюдение требований",
+                          "Annual audits ensure full regulatory compliance.",
+                          "Ежегодные аудиты обеспечивают полное соблюдение норм."
+                      ],
+                      [
+                          "amendment",
+                          "поправка, изменение",
+                          "Both partners signed a short amendment to extend dates.",
+                          "Оба партнёра подписали короткую поправку о продлении сроков."
+                      ],
+                      [
+                          "jurisdiction",
+                          "юрисдикция",
+                          "Specify which jurisdiction governs international orders.",
+                          "Укажи, какая юрисдикция регулирует международные заказы."
+                      ],
+                      [
+                          "enforceable",
+                          "имеющий юридическую силу",
+                          "Vague verbal promises are rarely enforceable.",
+                          "Расплывчатые устные обещания редко имеют юридическую силу."
+                      ],
+                      [
+                          "arbitration",
+                          "арбитраж",
+                          "Commercial arbitration is often faster than litigation.",
+                          "Коммерческий арбитраж часто проходит быстрее судебного процесса."
+                      ],
+                      [
+                          "intellectual property",
+                          "интеллектуальная собственность",
+                          "Startups carefully safeguard their intellectual property.",
+                          "Стартапы тщательно защищают свою интеллектуальную собственность."
+                      ]
+                  ]
+    },
+    {
+        "id":  "architecture_b2",
+        "title":  "Дизайн и архитектура",
+        "level":  "B2",
+        "theme":  "peach",
+        "icon":  "home",
+        "description":  "Пространство, планировка, фасады и эстетика среды.",
+        "words":  [
+                      [
+                          "facade",
+                          "фасад здания",
+                          "Restorers cleaned the nineteenth-century stone facade.",
+                          "Реставраторы очистили каменный фасад девятнадцатого века."
+                      ],
+                      [
+                          "layout",
+                          "планировка",
+                          "An open layout brings daylight into the kitchen.",
+                          "Открытая планировка наполняет кухню дневным светом."
+                      ],
+                      [
+                          "minimalism",
+                          "минимализм",
+                          "Warm wood softened the strict minimalism of the loft.",
+                          "Тёплое дерево смягчило строгий минимализм лофта."
+                      ],
+                      [
+                          "blueprint",
+                          "чертёж, план проекта",
+                          "Engineers reviewed the final structural blueprint.",
+                          "Инженеры проверили финальный строительный чертёж."
+                      ],
+                      [
+                          "courtyard",
+                          "внутренний двор",
+                          "A shaded courtyard connects the four apartment blocks.",
+                          "Тенистый внутренний двор соединяет четыре жилых корпуса."
+                      ],
+                      [
+                          "skylight",
+                          "световой люк в крыше",
+                          "The studio stays bright thanks to a wide skylight.",
+                          "В студии светло благодаря широкому окну в крыше."
+                      ],
+                      [
+                          "acoustics",
+                          "акустика",
+                          "Curved timber panels improved the hall\u0027s acoustics.",
+                          "Изогнутые деревянные панели улучшили акустику зала."
+                      ],
+                      [
+                          "ergonomic",
+                          "эргономичный",
+                          "An ergonomic desk setup prevents wrist strain.",
+                          "Эргономичное рабочее место предотвращает усталость запястий."
+                      ],
+                      [
+                          "aesthetic",
+                          "эстетический, эстетика",
+                          "The cafe blends industrial brick with a cozy aesthetic.",
+                          "Кафе сочетает индустриальный кирпич с уютной эстетикой."
+                      ],
+                      [
+                          "proportion",
+                          "пропорция",
+                          "Balanced proportion makes even small rooms feel spacious.",
+                          "Сбалансированные пропорции делают просторными даже маленькие комнаты."
+                      ],
+                      [
+                          "renovation",
+                          "реновация, капитальный ремонт",
+                          "The library reopened after a two-year renovation.",
+                          "Библиотека вновь открылась после двухлетней реновации."
+                      ],
+                      [
+                          "structural",
+                          "конструктивный, несущий",
+                          "Never remove a structural wall without an inspection.",
+                          "Никогда не сноси несущую стену без экспертизы."
+                      ],
+                      [
+                          "timber",
+                          "древесина, строительный лес",
+                          "Sustainably sourced timber is returning to tall buildings.",
+                          "Экологичная древесина возвращается в многоэтажное строительство."
+                      ],
+                      [
+                          "landmark",
+                          "архитектурный ориентир, достопримечательность",
+                          "The glass bridge quickly became a city landmark.",
+                          "Стеклянный мост быстро стал городской достопримечательностью."
+                      ],
+                      [
+                          "contrast",
+                          "контраст",
+                          "Subtle color contrast guides the eye effortlessly.",
+                          "Тонкий цветовой контраст мягко направляет взгляд."
+                      ],
+                      [
+                          "functionality",
+                          "функциональность",
+                          "Great design balances beauty with everyday functionality.",
+                          "Отличный дизайн сочетает красоту с повседневной функциональностью."
+                      ]
+                  ]
+    },
+    {
+        "id":  "economics_c1",
+        "title":  "Экономика и рынки",
+        "level":  "C1",
+        "theme":  "yellow",
+        "icon":  "briefcase",
+        "description":  "Инфляция, волатильность, дефицит и макроэкономика.",
+        "words":  [
+                      [
+                          "volatility",
+                          "волатильность",
+                          "Currency volatility complicated long-term export pricing.",
+                          "Волатильность валют осложнила долгосрочное экспортное ценообразование."
+                      ],
+                      [
+                          "inflation",
+                          "инфляция",
+                          "Persistent inflation eroded household purchasing power.",
+                          "Устойчивая инфляция снизила покупательную способность домохозяйств."
+                      ],
+                      [
+                          "deficit",
+                          "дефицит бюджета",
+                          "The treasury outlined a three-year plan to narrow the deficit.",
+                          "Казначейство представило трёхлетний план по сокращению дефицита."
+                      ],
+                      [
+                          "liquidity",
+                          "ликвидность",
+                          "Central banks stepped in to preserve market liquidity.",
+                          "Центробанки вмешались, чтобы сохранить рыночную ликвидность."
+                      ],
+                      [
+                          "recession",
+                          "рецессия, спад",
+                          "Consumer spending cooled ahead of the mild recession.",
+                          "Потребительские расходы замедлились в преддверии мягкой рецессии."
+                      ],
+                      [
+                          "tariff",
+                          "таможенная пошлина",
+                          "A sudden import tariff reshaped regional supply chains.",
+                          "Внезапная импортная пошлина перестроила региональные цепочки поставок."
+                      ],
+                      [
+                          "monopoly",
+                          "монополия",
+                          "Regulators moved to curb the platform\u0027s local monopoly.",
+                          "Регуляторы предприняли шаги по ограничению локальной монополии платформы."
+                      ],
+                      [
+                          "fiscal",
+                          "фискальный, бюджетный",
+                          "Tight fiscal discipline steadied bond yields.",
+                          "Жёсткая бюджетная дисциплина стабилизировала доходность облигаций."
+                      ],
+                      [
+                          "stagnation",
+                          "стагнация, застой",
+                          "Chronic wage stagnation dampened domestic demand.",
+                          "Хроническая стагнация зарплат сдерживала внутренний спрос."
+                      ],
+                      [
+                          "surplus",
+                          "профицит, излишек",
+                          "Strong energy exports generated a rare trade surplus.",
+                          "Сильный экспорт энергии обеспечил редкий торговый профицит."
+                      ],
+                      [
+                          "arbitrage",
+                          "арбитраж (игра на разнице цен)",
+                          "Automated desks quickly erased the brief price arbitrage.",
+                          "Автоматические системы быстро устранили краткий ценовой арбитраж."
+                      ],
+                      [
+                          "diversify",
+                          "диверсифицировать",
+                          "Advisers urge savers to diversify across asset classes.",
+                          "Советники призывают вкладчиков диверсифицировать активы по классам."
+                      ],
+                      [
+                          "deflation",
+                          "дефляция",
+                          "Prolonged deflation can discourage businesses from investing.",
+                          "Затяжная дефляция может удерживать бизнес от инвестиций."
+                      ],
+                      [
+                          "macroeconomic",
+                          "макроэкономический",
+                          "The report weighed several macroeconomic headwinds.",
+                          "В отчёте оценили несколько макроэкономических рисков."
+                      ],
+                      [
+                          "purchasing power",
+                          "покупательная способность",
+                          "Rising rents directly squeeze urban purchasing power.",
+                          "Рост арендной платы напрямую сжимает городскую покупательную способность."
+                      ],
+                      [
+                          "supply chain",
+                          "цепочка поставок",
+                          "Port delays exposed weak links in the global supply chain.",
+                          "Задержки в портах обнажили слабые звенья глобальной цепочки поставок."
+                      ]
+                  ]
+    },
+    {
+        "id":  "ai_ethics_c1",
+        "title":  "ИИ и цифровая этика",
+        "level":  "C1",
+        "theme":  "blue",
+        "icon":  "bolt",
+        "description":  "Автономные системы, прозрачность, алгоритмы и ответственность.",
+        "words":  [
+                      [
+                          "algorithmic",
+                          "алгоритмический",
+                          "Auditors uncovered algorithmic errors in loan scoring.",
+                          "Аудиторы выявили алгоритмические ошибки в скоринге кредитов."
+                      ],
+                      [
+                          "hallucination",
+                          "галлюцинация (выдумка ИИ)",
+                          "Always verify citations to catch a subtle model hallucination.",
+                          "Всегда проверяй ссылки, чтобы поймать незаметную галлюцинацию модели."
+                      ],
+                      [
+                          "provenance",
+                          "происхождение данных",
+                          "Digital watermarks help establish image provenance.",
+                          "Цифровые водяные знаки помогают установить происхождение изображения."
+                      ],
+                      [
+                          "autonomous",
+                          "автономный",
+                          "Autonomous vehicles still struggle in sudden blizzard conditions.",
+                          "Автономные автомобили всё ещё испытывают трудности в внезапную метель."
+                      ],
+                      [
+                          "surveillance",
+                          "слежка, наблюдение",
+                          "Civil groups questioned blanket facial surveillance.",
+                          "Общественные организации поставили под сомнение сплошное наблюдение по лицам."
+                      ],
+                      [
+                          "explainability",
+                          "объяснимость (решений модели)",
+                          "Medical tools demand high explainability before approval.",
+                          "Медицинские инструменты требуют высокой объяснимости до одобрения."
+                      ],
+                      [
+                          "guardrail",
+                          "ограничитель безопасности",
+                          "Engineers added a strict guardrail against unsafe advice.",
+                          "Инженеры добавили строгий ограничитель против опасных советов."
+                      ],
+                      [
+                          "synthetic",
+                          "синтетический, сгенерированный",
+                          "Labeling synthetic audio prevents deceptive impersonation.",
+                          "Маркировка синтетического аудио предотвращает обманную имитацию."
+                      ],
+                      [
+                          "interoperability",
+                          "совместимость систем",
+                          "Open standards encourage seamless interoperability.",
+                          "Открытые стандарты способствуют бесшовной совместимости систем."
+                      ],
+                      [
+                          "governance",
+                          "управление и регулирование",
+                          "Effective AI governance requires both engineers and ethicists.",
+                          "Эффективное регулирование ИИ требует участия и инженеров, и этиков."
+                      ],
+                      [
+                          "anonymise",
+                          "обезличивать данные",
+                          "Hospitals anonymise patient records prior to research.",
+                          "Больницы обезличивают карты пациентов перед исследованием."
+                      ],
+                      [
+                          "deepfake",
+                          "дипфейк",
+                          "Newsrooms adopted verification tools to spot a deepfake.",
+                          "Редакции внедрили инструменты проверки для выявления дипфейков."
+                      ],
+                      [
+                          "inference",
+                          "вывод, работа обученной модели",
+                          "Running local inference keeps sensitive drafts private.",
+                          "Локальный запуск вывода модели сохраняет черновики приватными."
+                      ],
+                      [
+                          "fine-tune",
+                          "дообучать модель",
+                          "Researchers fine-tune open models for rare languages.",
+                          "Исследователи дообучают открытые модели для редких языков."
+                      ],
+                      [
+                          "benchmarking",
+                          "сравнительное тестирование",
+                          "Independent benchmarking reveals real-world reliability.",
+                          "Независимое сравнительное тестирование показывает реальную надёжность."
+                      ],
+                      [
+                          "human-in-the-loop",
+                          "контроль с участием человека",
+                          "High-stakes verdicts require a human-in-the-loop workflow.",
+                          "Решения с высокими ставками требуют процесса с участием человека."
+                      ]
+                  ]
+    },
+    {
+        "id":  "culture_c1",
+        "title":  "Культура и кинокритика",
+        "level":  "C1",
+        "theme":  "pink",
+        "icon":  "sparkle",
+        "description":  "Нарратив, стиль, авангард и тонкий анализ искусства.",
+        "words":  [
+                      [
+                          "narrative",
+                          "повествование, нарратив",
+                          "The documentary weaves three voices into one tight narrative.",
+                          "Документальный фильм сплетает три голоса в единое плотное повествование."
+                      ],
+                      [
+                          "avant-garde",
+                          "авангардный",
+                          "The festival celebrates bold, avant-garde stagecraft.",
+                          "Фестиваль чествует смелую авангардную сценографию."
+                      ],
+                      [
+                          "cinematography",
+                          "операторская работа",
+                          "Natural dusk lighting defined the film\u0027s cinematography.",
+                          "Естественный сумеречный свет определил операторскую работу фильма."
+                      ],
+                      [
+                          "catharsis",
+                          "катарсис, эмоциональное очищение",
+                          "The restrained finale delivers quiet emotional catharsis.",
+                          "Сдержанный финал дарит тихий эмоциональный катарсис."
+                      ],
+                      [
+                          "zeitgeist",
+                          "дух времени",
+                          "Few debut novels capture the cultural zeitgeist so sharply.",
+                          "Немногие дебютные романы так точно улавливают дух времени."
+                      ],
+                      [
+                          "auteur",
+                          "режиссёр с узнаваемым авторским стилем",
+                          "Every frame reflects the disciplined vision of an auteur.",
+                          "Каждый кадр отражает выверенное видение режиссёра-автора."
+                      ],
+                      [
+                          "iconoclastic",
+                          "ниспровергающий устои",
+                          "Her iconoclastic debut challenged classical theatre norms.",
+                          "Её новаторский дебют бросил вызов канонам классического театра."
+                      ],
+                      [
+                          "satire",
+                          "сатира",
+                          "Sharp political satire relies on timing rather than anger.",
+                          "Острая политическая сатира держится на точности, а не на злости."
+                      ],
+                      [
+                          "homage",
+                          "дань уважения, оммаж",
+                          "The opening sequence is a tender homage to silent cinema.",
+                          "Вступительная сцена — нежная дань уважения немому кино."
+                      ],
+                      [
+                          "pastiche",
+                          "стилизация, пастиш",
+                          "The score blends jazz and folk in a playful pastiche.",
+                          "Музыка сочетает джаз и фолк в игривой стилизации."
+                      ],
+                      [
+                          "ambivalence",
+                          "двойственность чувств",
+                          "The hero\u0027s moral ambivalence makes the drama compelling.",
+                          "Моральная двойственность героя делает драму захватывающей."
+                      ],
+                      [
+                          "nostalgia",
+                          "ностальгия",
+                          "The exhibition examines nostalgia without turning sentimental.",
+                          "Выставка исследует ностальгию, не впадая в сентиментальность."
+                      ],
+                      [
+                          "acclaimed",
+                          "признанный критиками",
+                          "The acclaimed composer returned for a chamber concert.",
+                          "Признанный критиками композитор вернулся с камерным концертом."
+                      ],
+                      [
+                          "retrospective",
+                          "ретроспектива",
+                          "The museum hosted a major retrospective of her prints.",
+                          "Музей провёл крупную ретроспективу её гравюр."
+                      ],
+                      [
+                          "resonance",
+                          "отклик, резонанс",
+                          "Old folk ballads still hold deep modern resonance.",
+                          "Старые народные баллады до сих пор вызывают глубокий современный отклик."
+                      ],
+                      [
+                          "trope",
+                          "устойчивый сюжетный приём, троп",
+                          "The screenplay cleverly subverts a familiar detective trope.",
+                          "Сценарий остроумно переворачивает знакомый детективный приём."
+                      ]
+                  ]
+    },
+    {
+        "id":  "leadership_c1",
+        "title":  "Лидерство и стратегия",
+        "level":  "C1",
+        "theme":  "mint",
+        "icon":  "target",
+        "description":  "Видение, кризис-менеджмент, делегирование и влияние.",
+        "words":  [
+                      [
+                          "foresight",
+                          "дальновидность",
+                          "Strategic foresight saved the company from supply shocks.",
+                          "Стратегическая дальновидность спасла компанию от сбоев поставок."
+                      ],
+                      [
+                          "stewardship",
+                          "ответственное руководство",
+                          "Long-term stewardship values trust over quarterly hype.",
+                          "Ответственное управление ценит доверие выше квартального шума."
+                      ],
+                      [
+                          "empower",
+                          "наделять полномочиями",
+                          "Clear guardrails empower engineers to ship independently.",
+                          "Чёткие рамки позволяют инженерам выпускать решения самостоятельно."
+                      ],
+                      [
+                          "galvanise",
+                          "воодушевить, сплотить",
+                          "Her candid speech helped galvanise the regional offices.",
+                          "Её искренняя речь помогла сплотить региональные офисы."
+                      ],
+                      [
+                          "decisive",
+                          "решительный",
+                          "A decisive response contained the outage within minutes.",
+                          "Решительная реакция локализовала сбой за считанные минуты."
+                      ],
+                      [
+                          "mentorship",
+                          "наставничество",
+                          "Structured mentorship accelerates junior talent growth.",
+                          "Системное наставничество ускоряет рост начинающих специалистов."
+                      ],
+                      [
+                          "pragmatic",
+                          "прагматичный",
+                          "We chose a pragmatic rollout over a risky redesign.",
+                          "Мы выбрали прагматичный запуск вместо рискованного редизайна."
+                      ],
+                      [
+                          "crisis management",
+                          "антикризисное управление",
+                          "Transparent updates sit at the heart of crisis management.",
+                          "Прозрачные обновления лежат в основе антикризисного управления."
+                      ],
+                      [
+                          "synergy",
+                          "синергия",
+                          "Pairing research with support created unexpected synergy.",
+                          "Объединение исследований и поддержки создало неожиданную синергию."
+                      ],
+                      [
+                          "visionary",
+                          "визионерский, прозорливый",
+                          "A visionary plan still needs disciplined daily execution.",
+                          "Даже визионерский план требует дисциплинированного ежедневного исполнения."
+                      ],
+                      [
+                          "spearhead",
+                          "возглавлять инициативу",
+                          "She was chosen to spearhead the European expansion.",
+                          "Её выбрали возглавить выход на европейский рынок."
+                      ],
+                      [
+                          "calibrate",
+                          "точно выверять, калибровать",
+                          "Managers must calibrate ambition against real capacity.",
+                          "Руководители должны соизмерять амбиции с реальными возможностями."
+                      ],
+                      [
+                          "buy-in",
+                          "поддержка и согласие команды",
+                          "Early workshops secured broad buy-in across departments.",
+                          "Ранние воркшопы обеспечили широкую поддержку во всех отделах."
+                      ],
+                      [
+                          "veto",
+                          "наложить вето, запретить",
+                          "The security lead can veto any unverified release.",
+                          "Руководитель безопасности может наложить вето на непроверенный релиз."
+                      ],
+                      [
+                          "benchmark goal",
+                          "контрольный целевой ориентир",
+                          "Each division set a realistic quarterly benchmark goal.",
+                          "Каждое подразделение задало реалистичный квартальный ориентир."
+                      ],
+                      [
+                          "turnaround",
+                          "вывод из кризиса, перелом",
+                          "The new CEO led a remarkable two-year turnaround.",
+                          "Новый гендиректор провёл впечатляющий двухлетний выход из кризиса."
+                      ]
+                  ]
+    },
+    {
+        "id":  "medicine_c1",
+        "title":  "Медицина и биотехнологии",
+        "level":  "C1",
+        "theme":  "violet",
+        "icon":  "heart",
+        "description":  "Диагностика, клинические испытания, иммунитет и профилактика.",
+        "words":  [
+                      [
+                          "preventive",
+                          "профилактический",
+                          "Preventive screening detects silent risks years earlier.",
+                          "Профилактический скрининг выявляет скрытые риски на годы раньше."
+                      ],
+                      [
+                          "remission",
+                          "ремиссия",
+                          "The patient remained in full remission after therapy.",
+                          "Пациент оставался в полной ремиссии после терапии."
+                      ],
+                      [
+                          "immunity",
+                          "иммунитет",
+                          "Consistent sleep strengthens natural immunity.",
+                          "Регулярный сон укрепляет естественный иммунитет."
+                      ],
+                      [
+                          "clinical trial",
+                          "клиническое испытание",
+                          "The new vaccine passed its third clinical trial.",
+                          "Новая вакцина прошла третье клиническое испытание."
+                      ],
+                      [
+                          "diagnosis",
+                          "диагноз",
+                          "An accurate diagnosis prevented unnecessary treatment.",
+                          "Точный диагноз позволил избежать ненужного лечения."
+                      ],
+                      [
+                          "placebo",
+                          "плацебо",
+                          "Half the group received an inactive placebo capsule.",
+                          "Половина группы получила неактивную капсулу плацебо."
+                      ],
+                      [
+                          "metabolism",
+                          "обмен веществ",
+                          "Regular movement supports a healthy metabolism.",
+                          "Регулярная активность поддерживает здоровый обмен веществ."
+                      ],
+                      [
+                          "inflammation",
+                          "воспаление",
+                          "The gel reduced joint inflammation within days.",
+                          "Гель уменьшил воспаление сустава за несколько дней."
+                      ],
+                      [
+                          "genomics",
+                          "геномика",
+                          "Advances in genomics are personalising cancer care.",
+                          "Достижения геномики делают лечение рака персональным."
+                      ],
+                      [
+                          "dosage",
+                          "дозировка",
+                          "Always double-check the recommended dosage on the label.",
+                          "Всегда перепроверяй рекомендованную дозировку на упаковке."
+                      ],
+                      [
+                          "rehabilitation",
+                          "реабилитация",
+                          "Guided rehabilitation restored full knee mobility.",
+                          "Реабилитация под присмотром восстановила полную подвижность колена."
+                      ],
+                      [
+                          "pathogen",
+                          "патоген, возбудитель",
+                          "Rapid tests identify the exact pathogen within an hour.",
+                          "Экспресс-тесты определяют точного возбудителя за час."
+                      ],
+                      [
+                          "efficacy",
+                          "клиническая эффективность",
+                          "The journal published fresh data on the drug\u0027s efficacy.",
+                          "Журнал опубликовал новые данные об эффективности препарата."
+                      ],
+                      [
+                          "prognosis",
+                          "прогноз течения болезни",
+                          "Early intervention greatly improves the long-term prognosis.",
+                          "Раннее вмешательство значительно улучшает долгосрочный прогноз."
+                      ],
+                      [
+                          "contagious",
+                          "заразный",
+                          "Stay home while a seasonal virus is still contagious.",
+                          "Оставайся дома, пока сезонный вирус ещё заразен."
+                      ],
+                      [
+                          "telemedicine",
+                          "телемедицина",
+                          "Rural clinics rely on telemedicine for specialist consults.",
+                          "Сельские клиники используют телемедицину для консультаций со специалистами."
+                      ]
+                  ]
+    },
+    {
+        "id":  "philosophy_c2",
+        "title":  "Философия и парадоксы",
+        "level":  "C2",
+        "theme":  "violet",
+        "icon":  "orbit",
+        "description":  "Эпистемология, логические дилеммы и природа познания.",
+        "words":  [
+                      [
+                          "epistemology",
+                          "эпистемология, теория познания",
+                          "Epistemology asks how we distinguish belief from knowledge.",
+                          "Эпистемология спрашивает, как мы отличаем убеждение от знания."
+                      ],
+                      [
+                          "axiom",
+                          "аксиома",
+                          "Every formal proof starts from an agreed axiom.",
+                          "Любое формальное доказательство начинается с принятой аксиомы."
+                      ],
+                      [
+                          "dichotomy",
+                          "дихотомия, противопоставление",
+                          "The essay challenges the false dichotomy between art and utility.",
+                          "Эссе оспаривает ложную дихотомию между искусством и пользой."
+                      ],
+                      [
+                          "sophistry",
+                          "софистика",
+                          "Polished sophistry cannot disguise a broken premise.",
+                          "Изощрённая софистика не скроет ложную посылку."
+                      ],
+                      [
+                          "dialectic",
+                          "диалектика",
+                          "Through careful dialectic, rival views yield deeper insight.",
+                          "Через вдумчивую диалектику противоположные взгляды дают более глубокое понимание."
+                      ],
+                      [
+                          "teleology",
+                          "телеология (учение о целесообразности)",
+                          "Modern biology avoids attributing conscious teleology to evolution.",
+                          "Современная биология избегает приписывать эволюции сознательную целенаправленность."
+                      ],
+                      [
+                          "determinism",
+                          "детерминизм",
+                          "Strict determinism leaves little room for unconditioned choice.",
+                          "Строгий детерминизм оставляет мало места для ничем не обусловленного выбора."
+                      ],
+                      [
+                          "utilitarian",
+                          "утилитарный",
+                          "A purely utilitarian calculus can overlook minority rights.",
+                          "Чисто утилитарный расчёт способен упустить права меньшинства."
+                      ],
+                      [
+                          "ontology",
+                          "онтология, учение о бытии",
+                          "The seminar compared Aristotle\u0027s ontology with modern physics.",
+                          "На семинаре сравнили онтологию Аристотеля с современной физикой."
+                      ],
+                      [
+                          "solipsism",
+                          "солипсизм",
+                          "Extreme scepticism risks sliding into sterile solipsism.",
+                          "Крайний скептицизм рискует скатиться в бесплодный солипсизм."
+                      ],
+                      [
+                          "paradox",
+                          "парадокс",
+                          "The paradox of choice shows too many options can stall action.",
+                          "Парадокс выбора показывает, что избыток вариантов тормозит решение."
+                      ],
+                      [
+                          "a priori",
+                          "априори, до опыта",
+                          "We cannot settle an empirical question purely a priori.",
+                          "Мы не можем решить эмпирический вопрос чисто априорно."
+                      ],
+                      [
+                          "zeitgeist shift",
+                          "сдвиг мировоззрения эпохи",
+                          "Printing triggered a profound intellectual zeitgeist shift.",
+                          "Книгопечатание вызвало глубокий интеллектуальный сдвиг эпохи."
+                      ],
+                      [
+                          "nihilism",
+                          "нигилизм",
+                          "Her essays argue for civic duty as an antidote to nihilism.",
+                          "Её эссе защищают гражданский долг как противоядие от нигилизма."
+                      ],
+                      [
+                          "existential",
+                          "экзистенциальный",
+                          "The novel turns a routine commute into an existential meditation.",
+                          "Роман превращает обычную дорогу на работу в экзистенциальное размышление."
+                      ],
+                      [
+                          "categorical",
+                          "категорический, безусловный",
+                          "He offered a categorical rejection of the compromise.",
+                          "Он высказал категорический отказ от компромисса."
+                      ]
+                  ]
+    },
+    {
+        "id":  "rhetoric_c2",
+        "title":  "Риторика и полемика",
+        "level":  "C2",
+        "theme":  "pink",
+        "icon":  "message",
+        "description":  "Тонкие речевые приёмы, ирония, эвфемизмы и убеждение.",
+        "words":  [
+                      [
+                          "euphemism",
+                          "эвфемизм",
+                          "Calling layoffs \u0027rightsizing\u0027 is a transparent euphemism.",
+                          "Называть сокращения «оптимизацией» — прозрачный эвфемизм."
+                      ],
+                      [
+                          "hyperbole",
+                          "гипербола, преувеличение",
+                          "Strip away the hyperbole and the report is quite modest.",
+                          "Отбрось гиперболы, и отчёт окажется вполне скромным."
+                      ],
+                      [
+                          "polemic",
+                          "полемика, острый выпад",
+                          "The book reads less like history than a fierce polemic.",
+                          "Книга читается скорее как острая полемика, чем как история."
+                      ],
+                      [
+                          "diatribe",
+                          "гневная тирада",
+                          "The meeting derailed into a ten-minute diatribe.",
+                          "Встреча скатилась в десятиминутную гневную тираду."
+                      ],
+                      [
+                          "antithesis",
+                          "антитеза, прямая противоположность",
+                          "Quiet craftsmanship is the very antithesis of fast fashion.",
+                          "Тихое мастерство — прямая противоположность быстрой моде."
+                      ],
+                      [
+                          "aphorism",
+                          "афоризм",
+                          "She closed the lecture with a crisp, memorable aphorism.",
+                          "Она завершила лекцию точным, запоминающимся афоризмом."
+                      ],
+                      [
+                          "sardonic",
+                          "язвительно-насмешливый",
+                          "He replied with a sardonic raised eyebrow.",
+                          "Он ответил язвительно приподнятой бровью."
+                      ],
+                      [
+                          "circumlocution",
+                          "многословие, обходное выражение",
+                          "Plain English beats bureaucratic circumlocution every time.",
+                          "Простой английский всегда побеждает бюрократическое многословие."
+                      ],
+                      [
+                          "invective",
+                          "резкая брань, нападки",
+                          "Reasoned critique persuades far better than loud invective.",
+                          "Взвешенная критика убеждает куда лучше громких нападок."
+                      ],
+                      [
+                          "laconic",
+                          "лаконичный, скупой на слова",
+                          "Her laconic reply said everything in four words.",
+                          "Её лаконичный ответ сказал всё в четырёх словах."
+                      ],
+                      [
+                          "grandiloquent",
+                          "высокопарный, напыщенный",
+                          "His grandiloquent toast made the small gathering chuckle.",
+                          "Его высокопарный тост заставил небольшую компанию улыбнуться."
+                      ],
+                      [
+                          "litotes",
+                          "литота (двойное отрицание для смягчения)",
+                          "Saying the result was \u0027not unimpressive\u0027 is classic litotes.",
+                          "Сказать, что результат «не лишён блеска», — классическая литота."
+                      ],
+                      [
+                          "rhetorical",
+                          "риторический",
+                          "She paused after a pointed rhetorical question.",
+                          "Она сделала паузу после меткого риторического вопроса."
+                      ],
+                      [
+                          "cogency",
+                          "убедительность, сила аргумента",
+                          "The cogency of her brief swayed the entire panel.",
+                          "Сила её записки склонила на свою сторону всю комиссию."
+                      ],
+                      [
+                          "rejoinder",
+                          "остроумное возражение, ответная реплика",
+                          "His swift rejoinder drew laughter from both sides.",
+                          "Его быстрое возражение вызвало смех с обеих сторон."
+                      ],
+                      [
+                          "panegyric",
+                          "панегирик, хвалебная речь",
+                          "The profile sounded more like a panegyric than reporting.",
+                          "Очерк звучал скорее как панегирик, чем как журналистика."
+                      ]
+                  ]
+    },
+    {
+        "id":  "geopolitics_c2",
+        "title":  "Международное право и власть",
+        "level":  "C2",
+        "theme":  "blue",
+        "icon":  "globe",
+        "description":  "Суверенитет, договоры, санкции и международные институты.",
+        "words":  [
+                      [
+                          "sovereignty",
+                          "суверенитет",
+                          "The treaty affirmed mutual respect for territorial sovereignty.",
+                          "Договор подтвердил взаимное уважение территориального суверенитета."
+                      ],
+                      [
+                          "hegemony",
+                          "гегемония, преобладание",
+                          "Economic shifts gradually eroded the region\u0027s trade hegemony.",
+                          "Экономические сдвиги постепенно ослабили торговую гегемонию региона."
+                      ],
+                      [
+                          "multilateral",
+                          "многосторонний",
+                          "Climate accords depend on patient multilateral diplomacy.",
+                          "Климатические соглашения зависят от терпеливой многосторонней дипломатии."
+                      ],
+                      [
+                          "sanction",
+                          "санкция, ограничительная мера",
+                          "Export controls formed the core of the financial sanction.",
+                          "Экспортный контроль лёг в основу финансовой санкции."
+                      ],
+                      [
+                          "ratify",
+                          "ратифицировать",
+                          "Parliament voted narrowly to ratify the maritime convention.",
+                          "Парламент с небольшим перевесом проголосовал за ратификацию морской конвенции."
+                      ],
+                      [
+                          "extraterritorial",
+                          "экстерриториальный",
+                          "Lawyers debated the treaty\u0027s extraterritorial reach.",
+                          "Юристы спорили об экстерриториальном действии договора."
+                      ],
+                      [
+                          "non-aligned",
+                          "неприсоединившийся",
+                          "Several non-aligned nations offered to host peace talks.",
+                          "Несколько неприсоединившихся стран предложили провести мирные переговоры."
+                      ],
+                      [
+                          "realpolitik",
+                          "реальная политика (прагматизм власти)",
+                          "Idealism soon collided with cool realpolitik at the summit.",
+                          "Идеализм вскоре столкнулся с холодным прагматизмом на саммите."
+                      ],
+                      [
+                          "geostrategic",
+                          "геостратегический",
+                          "That narrow strait retains immense geostrategic importance.",
+                          "Этот узкий пролив сохраняет огромное геостратегическое значение."
+                      ],
+                      [
+                          "unilateral",
+                          "односторонний",
+                          "Allies warned against taking unilateral tariff action.",
+                          "Союзники предостерегли от одностороннего введения пошлин."
+                      ],
+                      [
+                          "signatory",
+                          "подписавшая сторона",
+                          "Each signatory committed to annual emissions reporting.",
+                          "Каждая подписавшая сторона обязалась ежегодно отчитываться по выбросам."
+                      ],
+                      [
+                          "embargo",
+                          "эмбарго, запрет на торговлю",
+                          "A decade-long trade embargo reshaped local industry.",
+                          "Десятилетнее торговое эмбарго перестроило местную промышленность."
+                      ],
+                      [
+                          "bipartisan",
+                          "двухпартийный",
+                          "Rare bipartisan backing sped the infrastructure bill through.",
+                          "Редкая двухпартийная поддержка ускорила принятие закона об инфраструктуре."
+                      ],
+                      [
+                          "referendum",
+                          "референдум",
+                          "Turnout reached seventy percent in Sunday\u0027s referendum.",
+                          "Явка на воскресном референдуме достигла семидесяти процентов."
+                      ],
+                      [
+                          "communique",
+                          "официальное коммюнике",
+                          "A terse joint communique closed the two-day summit.",
+                          "Краткое совместное коммюнике завершило двухдневный саммит."
+                      ],
+                      [
+                          "statecraft",
+                          "искусство государственного управления",
+                          "Patient statecraft values quiet durability over headlines.",
+                          "Терпеливое искусство дипломатии ценит тихую прочность выше заголовков."
+                      ]
+                  ]
+    },
+    {
+        "id":  "aesthetics_c2",
+        "title":  "Эстетика и тонкий вкус",
+        "level":  "C2",
+        "theme":  "peach",
+        "icon":  "sparkle",
+        "description":  "Возвышенное, эфемерное, нюансы формы и художественный вкус.",
+        "words":  [
+                      [
+                          "ephemeral",
+                          "эфемерный, мимолетный",
+                          "Cherry blossoms embody an ephemeral kind of beauty.",
+                          "Цветущая сакура воплощает эфемерную красоту."
+                      ],
+                      [
+                          "sublime",
+                          "возвышенный, величественный",
+                          "Standing beneath the glacier felt both humbling and sublime.",
+                          "Стоять у подножия ледника было одновременно смиряюще и величественно."
+                      ],
+                      [
+                          "kitsch",
+                          "китч, безвкусица",
+                          "The souvenir alley walked a fine line between charm and kitsch.",
+                          "Сувенирная улочка балансировала на грани шарма и китча."
+                      ],
+                      [
+                          "patina",
+                          "патина, благородный налёт времени",
+                          "Decades of use gave the brass railing a warm patina.",
+                          "Десятилетия использования придали латунным перилам тёплую патину."
+                      ],
+                      [
+                          "chiaroscuro",
+                          "светотень, контраст света и тени",
+                          "Candlelight cast dramatic chiaroscuro across the portrait.",
+                          "Свет свечей отбрасывал драматичную светотень на портрет."
+                      ],
+                      [
+                          "austere",
+                          "строгий, аскетичный",
+                          "The chapel\u0027s austere stonework directs focus toward silence.",
+                          "Строгая каменная кладка часовни направляет внимание к тишине."
+                      ],
+                      [
+                          "opulent",
+                          "роскошный, пышный",
+                          "Velvet curtains framed the opulent opera box.",
+                          "Бархатные портьеры обрамляли роскошную оперную ложу."
+                      ],
+                      [
+                          "understated",
+                          "сдержанный, без показной роскоши",
+                          "Her understated jewellery matched the quiet tailoring.",
+                          "Её сдержанные украшения гармонировали со строгим кроем."
+                      ],
+                      [
+                          "ornate",
+                          "богато украшенный, витиеватый",
+                          "An ornate iron gate opened onto the botanical garden.",
+                          "Витиеватые кованые ворота вели в ботанический сад."
+                      ],
+                      [
+                          "liminal",
+                          "пограничный, переходный",
+                          "Empty airports at dawn have an eerie, liminal stillness.",
+                          "Пустые аэропорты на рассвете хранят странную пограничную тишину."
+                      ],
+                      [
+                          "tactile",
+                          "тактильный, осязаемый",
+                          "Thick cotton paper gives print books a tactile pleasure.",
+                          "Плотная хлопковая бумага дарит бумажным книгам тактильное удовольствие."
+                      ],
+                      [
+                          "melancholic",
+                          "меланхоличный",
+                          "A lone cello lent the prelude a melancholic warmth.",
+                          "Одинокая виолончель придала прелюдии меланхоличную теплоту."
+                      ],
+                      [
+                          "symmetry",
+                          "симметрия",
+                          "Deliberate breaks in symmetry keep the facade lively.",
+                          "Намеренные нарушения симметрии делают фасад живым."
+                      ],
+                      [
+                          "refinement",
+                          "утончённость, изысканность",
+                          "True refinement shows in details nobody shouts about.",
+                          "Истинная утончённость проявляется в деталях, о которых не кричат."
+                      ],
+                      [
+                          "luminescent",
+                          "светящийся, лучезарный",
+                          "Sea mist turned the harbour lamps luminescent.",
+                          "Морской туман сделал фонари в гавани мягко светящимися."
+                      ],
+                      [
+                          "ineffable",
+                          "невыразимый словами",
+                          "The quiet after fresh snowfall holds an ineffable peace.",
+                          "Тишина после свежего снегопада хранит невыразимый покой."
+                      ]
+                  ]
+    },
+    {
+        "id":  "behavioural_c2",
+        "title":  "Поведенческая наука",
+        "level":  "C2",
+        "theme":  "mint",
+        "icon":  "target",
+        "description":  "Эвристики, стимулы, когнитивные ловушки и принятие решений.",
+        "words":  [
+                      [
+                          "heuristic",
+                          "эвристика, мысленное правило",
+                          "A quick heuristic saves effort, yet invites systematic bias.",
+                          "Быстрая эвристика экономит силы, но порождает системные ошибки."
+                      ],
+                      [
+                          "nudge",
+                          "мягкое подталкивание к выбору",
+                          "Setting savings as the default is a classic policy nudge.",
+                          "Автоматические накопления по умолчанию — классическое мягкое подталкивание."
+                      ],
+                      [
+                          "sunk cost",
+                          "невозвратные издержки",
+                          "Ignoring a sunk cost helps you abandon failing projects.",
+                          "Умение игнорировать невозвратные затраты помогает закрывать провальные проекты."
+                      ],
+                      [
+                          "anchoring",
+                          "эффект якорения",
+                          "An inflated first price exploits psychological anchoring.",
+                          "Завышенная начальная цена использует психологический эффект якорения."
+                      ],
+                      [
+                          "loss aversion",
+                          "неприятие потерь",
+                          "Loss aversion explains why we fear losing twice as much as winning.",
+                          "Неприятие потерь объясняет, почему проигрыш ранит вдвое сильнее радости выигрыша."
+                      ],
+                      [
+                          "framing effect",
+                          "эффект фрейминга (подачи)",
+                          "Calling beef \u0027ninety percent lean\u0027 leverages the framing effect.",
+                          "Надпись «90% без жира» использует эффект подачи."
+                      ],
+                      [
+                          "altruism",
+                          "альтруизм",
+                          "Anonymous donations illustrate pure everyday altruism.",
+                          "Анонимные пожертвования иллюстрируют чистый повседневный альтруизм."
+                      ],
+                      [
+                          "reciprocity",
+                          "принцип взаимности",
+                          "Small unsolicited favours trigger social reciprocity.",
+                          "Небольшие бескорыстные услуги запускают принцип взаимности."
+                      ],
+                      [
+                          "herd mentality",
+                          "стадный инстинкт",
+                          "Herd mentality amplifies both bubbles and sudden panics.",
+                          "Стадный инстинкт усиливает как пузыри, так и внезапную панику."
+                      ],
+                      [
+                          "confirmation bias",
+                          "предвзятость подтверждения",
+                          "Seeking dissenting views counters confirmation bias.",
+                          "Поиск противоположных мнений противодействует предвзятости подтверждения."
+                      ],
+                      [
+                          "status quo",
+                          "статус-кво, текущее положение",
+                          "Comfort makes people defend an inefficient status quo.",
+                          "Привычка заставляет людей защищать неэффективный статус-кво."
+                      ],
+                      [
+                          "salience",
+                          "заметность, выпуклость факта",
+                          "Vivid headlines raise the salience of rare events.",
+                          "Яркие заголовки завышают заметность редких событий."
+                      ],
+                      [
+                          "myopic",
+                          "близорукий (в решениях)",
+                          "Myopic incentives reward speed while ignoring durability.",
+                          "Близорукие стимулы поощряют скорость в ущерб надёжности."
+                      ],
+                      [
+                          "bounded rationality",
+                          "ограниченная рациональность",
+                          "Bounded rationality reflects real limits on time and attention.",
+                          "Ограниченная рациональность отражает реальные пределы времени и внимания."
+                      ],
+                      [
+                          "hyperbolic discounting",
+                          "предпочтение мгновенной выгоды будущей",
+                          "Hyperbolic discounting makes tomorrow\u0027s goals easy to delay.",
+                          "Предпочтение мгновенной выгоды заставляет легко откладывать завтрашние цели."
+                      ],
+                      [
+                          "cognitive load",
+                          "когнитивная нагрузка",
+                          "Clean layouts cut cognitive load during complex tasks.",
+                          "Чистые интерфейсы снижают когнитивную нагрузку при сложных задачах."
+                      ]
+                  ]
+    },
+    {
+        "id":  "proverbs_c2",
+        "title":  "Редкие метафоры и идиомы",
+        "level":  "C2",
+        "theme":  "yellow",
+        "icon":  "book",
+        "description":  "Образные книжные выражения для выразительной живой речи.",
+        "words":  [
+                      [
+                          "litmus test",
+                          "лакмусовая бумажка",
+                          "How a leader handles bad news is the true litmus test.",
+                          "То, как лидер реагирует на плохие новости, — настоящая лакмусовая бумажка."
+                      ],
+                      [
+                          "pyrrhic victory",
+                          "пиррова победа",
+                          "Winning the dispute at the cost of the partnership was a pyrrhic victory.",
+                          "Выиграть спор ценой партнёрства оказалось пирровой победой."
+                      ],
+                      [
+                          "achilles heel",
+                          "ахиллесова пята",
+                          "Slow customer support remained the brand\u0027s achilles heel.",
+                          "Медленная поддержка оставалась ахиллесовой пятой бренда."
+                      ],
+                      [
+                          "gordian knot",
+                          "гордиев узел",
+                          "A single standard cut through the regulatory gordian knot.",
+                          "Единый стандарт разрубил регуляторный гордиев узел."
+                      ],
+                      [
+                          "swan song",
+                          "лебединая песня",
+                          "The intimate acoustic album served as his artistic swan song.",
+                          "Камерный акустический альбом стал его творческой лебединой песней."
+                      ],
+                      [
+                          "canary in a coal mine",
+                          "тревожный ранний сигнал",
+                          "Falling rural ridership was a canary in a coal mine for transit.",
+                          "Падение пассажиропотока в пригородах стало ранним тревожным сигналом."
+                      ],
+                      [
+                          "ivory tower",
+                          "башня из слоновой кости",
+                          "Fieldwork kept the theorists out of an ivory tower.",
+                          "Полевые исследования не давали теоретикам замкнуться в башне из слоновой кости."
+                      ],
+                      [
+                          "damocles sword",
+                          "дамоклов меч",
+                          "Pending litigation hung like a damocles sword over the merger.",
+                          "Незавершённый иск висел дамокловым мечом над слиянием."
+                      ],
+                      [
+                          "trojan horse",
+                          "троянский конь",
+                          "Critics viewed the harmless clause as a legal trojan horse.",
+                          "Критики сочли безобидный пункт юридическим троянским конём."
+                      ],
+                      [
+                          "silver bullet",
+                          "волшебная палочка, универсальное решение",
+                          "No single app is a silver bullet for language fluency.",
+                          "Ни одно приложение не является волшебной палочкой для свободного владения языком."
+                      ],
+                      [
+                          "bellwether",
+                          "индикатор тенденции",
+                          "Local housing starts often act as an economic bellwether.",
+                          "Темпы строительства жилья часто служат экономическим индикатором."
+                      ],
+                      [
+                          "carte blanche",
+                          "карт-бланш, полная свобода действий",
+                          "The studio gave the director carte blanche on casting.",
+                          "Студия дала режиссёру карт-бланш на подбор актёров."
+                      ],
+                      [
+                          "fait accompli",
+                          "свершившийся факт",
+                          "Presenting the budget as a fait accompli angered the board.",
+                          "Подача бюджета как свершившегося факта разозлила совет."
+                      ],
+                      [
+                          "magnum opus",
+                          "главный труд жизни",
+                          "Critics hailed the trilogy as the novelist\u0027s magnum opus.",
+                          "Критики назвали трилогию главным трудом жизни писателя."
+                      ],
+                      [
+                          "panacea",
+                          "панацея",
+                          "Automation is a useful tool, not a universal panacea.",
+                          "Автоматизация — полезный инструмент, а не универсальная панацея."
+                      ],
+                      [
+                          "zeitgeist capture",
+                          "точное отражение духа эпохи",
+                          "The exhibition earned praise for its effortless zeitgeist capture.",
+                          "Выставка получила похвалу за точное отражение духа эпохи."
+                      ]
+                  ]
+    }
+];
