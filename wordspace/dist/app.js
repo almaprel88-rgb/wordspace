@@ -26,6 +26,8 @@ const icons = {
   check: '<path d="m5 12 4 4L19 6"/>',
   trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0V4zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/>',
   star: '<path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.8 6.2 20.8l1.1-6.4-4.7-4.6 6.5-.9L12 3z"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  palette: '<circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H17c2.8 0 5-2.2 5-5 0-5.3-4.5-9.6-10-9.6z"/>',
 };
 
 const icon = (name, className = '') => `<span class="${className}" data-icon="${name}">${iconDrawing(name)}</span>`;
@@ -39,6 +41,17 @@ function esc(value) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[ch]);
 }
+
+const siteThemes = [
+  { id: 'violet', name: 'Космос', desc: 'Классический фиолетовый и мята', bg: 'linear-gradient(135deg, #2d1f4e, #16182c)', dots: ['#d1baff', '#b6f7c6', '#86a0f7'], meta: '#0d0e19' },
+  { id: 'ocean', name: 'Океан', desc: 'Глубокий синий и бирюза', bg: 'linear-gradient(135deg, #10325c, #0a1829)', dots: ['#7ed0ff', '#6ef3db', '#47b5e8'], meta: '#08101c' },
+  { id: 'emerald', name: 'Изумруд', desc: 'Ночной лес и свежая мята', bg: 'linear-gradient(135deg, #123e2f, #0a1b15)', dots: ['#7ff2b8', '#a8f7e4', '#44c99b'], meta: '#081410' },
+  { id: 'sunset', name: 'Закат', desc: 'Тёплый коралл и персик', bg: 'linear-gradient(135deg, #52242a, #1d1116)', dots: ['#ffad87', '#ffd98a', '#f07d7d'], meta: '#170e12' },
+  { id: 'rose', name: 'Рубин', desc: 'Бархатный розовый и малина', bg: 'linear-gradient(135deg, #501f44, #1c0f1b)', dots: ['#ffa3d1', '#ffd1e8', '#e072b8'], meta: '#160c15' },
+  { id: 'amber', name: 'Золото', desc: 'Тёплый янтарь и шампань', bg: 'linear-gradient(135deg, #4b3818, #1a150d)', dots: ['#f7d47c', '#ffba7a', '#e39e4b'], meta: '#14110b' },
+  { id: 'slate', name: 'Графит', desc: 'Строгий стальной минимализм', bg: 'linear-gradient(135deg, #32394a, #14171f)', dots: ['#d4def5', '#a8e6cf', '#98a9c4'], meta: '#0f1116' },
+];
+const themeIds = new Set(siteThemes.map(t => t.id));
 
 const levelsMeta = [
   { id: 'A1', title: 'Начальный', theme: 'mint' },
@@ -114,16 +127,32 @@ let dictLimit = 40;
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '' };
 
 function loadProgress() {
-  const empty = { words: {}, days: {}, favorites: [], xp: 0, correct: 0, answers: 0, level: 'A1', autoSpeak: false };
+  const empty = { words: {}, days: {}, favorites: [], xp: 0, correct: 0, answers: 0, level: 'A1', autoSpeak: false, theme: 'violet', dailyGoal: 12, speechRate: .88 };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (saved && typeof saved === 'object') {
-      return { ...empty, ...saved, favorites: Array.isArray(saved.favorites) ? saved.favorites : [] };
+      return {
+        ...empty,
+        ...saved,
+        favorites: Array.isArray(saved.favorites) ? saved.favorites : [],
+        theme: themeIds.has(saved.theme) ? saved.theme : 'violet',
+        dailyGoal: Number(saved.dailyGoal) > 0 ? Number(saved.dailyGoal) : 12,
+        speechRate: Number(saved.speechRate) > 0 ? Number(saved.speechRate) : .88,
+      };
     }
     return empty;
   } catch {
     return empty;
   }
+}
+
+function applyTheme(themeId) {
+  const id = themeIds.has(themeId) ? themeId : 'violet';
+  if (id === 'violet') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = id;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const info = siteThemes.find(t => t.id === id);
+  if (meta && info) meta.setAttribute('content', info.meta);
 }
 
 function persist() {
@@ -262,7 +291,7 @@ function speak(text) {
   const voices = window.speechSynthesis.getVoices();
   speech = new SpeechSynthesisUtterance(text);
   speech.lang = 'en-US';
-  speech.rate = .88;
+  speech.rate = progress.speechRate || .88;
   const voice = voices.find(v => v.lang === 'en-US' && v.localService)
     || voices.find(v => v.lang.startsWith('en'));
   if (voice) speech.voice = voice;
@@ -280,12 +309,13 @@ function levelSwitcherHtml(activeLevel, actionName) {
 }
 
 function dailyPanel() {
+  const goal = progress.dailyGoal || dailyGoal;
   const count = progress.days[dayKey()] || 0;
-  const done = count >= dailyGoal;
+  const done = count >= goal;
   return `<section class="panel goal theme-${done ? 'mint' : 'peach'}">
-    <div class="goal-top">${icon(done ? 'check' : 'flame', 'tile-icon')}<div><h2>${done ? 'Цель дня выполнена!' : 'Цель на сегодня'}</h2><p>${done ? 'Отличный темп, так держать!' : `${dailyGoal} действий в день`}</p></div></div>
-    ${meter(count, dailyGoal, 'Дневная цель')}
-    <div class="goal-detail"><span>${count} / ${dailyGoal} действий</span><strong>${Math.min(Math.round(count * 100 / dailyGoal), 100)}%</strong></div>
+    <div class="goal-top">${icon(done ? 'check' : 'flame', 'tile-icon')}<div><h2>${done ? 'Цель дня выполнена!' : 'Цель на сегодня'}</h2><p>${done ? 'Отличный темп, так держать!' : `${goal} действий в день`}</p></div></div>
+    ${meter(count, goal, 'Дневная цель')}
+    <div class="goal-detail"><span>${count} / ${goal} действий</span><strong>${Math.min(Math.round(count * 100 / goal), 100)}%</strong></div>
     <a class="button primary small" href="#quiz/sprint">${icon('flame')}Спринт дня · 5 слов</a>
   </section>`;
 }
@@ -1170,7 +1200,71 @@ function showProgress() {
       <h2>Прогресс по уровням A1–C2</h2>
       <p>Нажми на любой уровень, чтобы открыть его темы.</p>
       <div class="level-cards">${breakdown}</div>
-    </section>`;
+    </section>
+    <div class="actions" style="margin-top:16px">
+      <a class="button secondary" href="#settings">${icon('settings')}Настройки и цвета сайта</a>
+    </div>`;
+}
+
+function showSettings() {
+  const curTheme = progress.theme || 'violet';
+  const curGoal = progress.dailyGoal || dailyGoal;
+  const curRate = progress.speechRate || .88;
+  const goals = [5, 10, 12, 20, 30];
+  const rates = [
+    { val: .75, label: 'Медленно (0.75×)' },
+    { val: .88, label: 'Обычно (0.88×)' },
+    { val: 1.05, label: 'Быстро (1.05×)' },
+  ];
+
+  content.innerHTML = `
+    ${pageHead('Настройки сайта', 'Выбери любимую цветовую палитру, дневную цель и параметры озвучки. Всё сохраняется автоматически.')}
+    <div class="settings-stack">
+      <section class="panel settings-card">
+        <h2>Цветовая тема сайта</h2>
+        <p>Палитра применяется мгновенно ко всем страницам, карточкам и тренажёрам.</p>
+        <div class="theme-cards">
+          ${siteThemes.map(t => {
+            const active = t.id === curTheme;
+            return `<button type="button" class="theme-card${active ? ' active' : ''}" data-action="set-theme" data-theme="${t.id}" aria-pressed="${active}">
+              <div class="theme-preview" style="background:${t.bg}">
+                <div class="theme-dots">${t.dots.map(c => `<i style="background:${c}"></i>`).join('')}</div>
+                ${active ? '<span class="theme-check">✓</span>' : ''}
+              </div>
+              <div><strong>${t.name}</strong><span>${t.desc}</span></div>
+            </button>`;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="panel settings-card">
+        <h2>Обучение и озвучка</h2>
+        <div class="setting-rows">
+          <div class="setting-row">
+            <div><h3>Дневная цель</h3><p>Сколько действий нужно выполнить за день для заполнения шкалы.</p></div>
+            <div class="choice-pills">
+              ${goals.map(g => `<button type="button" class="level-pill${g === curGoal ? ' active' : ''}" data-action="set-goal" data-goal="${g}">${g}</button>`).join('')}
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><h3>Авто-озвучка карточек</h3><p>Автоматически произносить английское слово при открытии новой карточки.</p></div>
+            <button type="button" class="button ${progress.autoSpeak ? 'primary' : 'secondary'} small" data-action="toggle-auto-speak">
+              ${icon('volume')}${progress.autoSpeak ? 'Включено' : 'Выключено'}
+            </button>
+          </div>
+          <div class="setting-row">
+            <div><h3>Скорость озвучки</h3><p>Настрой темп английской речи в карточках и аудировании.</p></div>
+            <div class="choice-pills">
+              ${rates.map(r => `<button type="button" class="level-pill${Math.abs(r.val - curRate) < .02 ? ' active' : ''}" data-action="set-rate" data-rate="${r.val}">${r.label}</button>`).join('')}
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><h3>Сброс локального прогресса</h3><p>Очистит изученные слова, серию дней и избранное в этом браузере (тема сохранится).</p></div>
+            <button type="button" class="button danger small" data-action="reset-progress">Сбросить прогресс</button>
+          </div>
+        </div>
+      </section>
+    </div>`;
 }
 
 function renderRoute({ focus = true } = {}) {
@@ -1184,7 +1278,8 @@ function renderRoute({ focus = true } = {}) {
   const selectedTab = ['dictionary', 'card'].includes(page) ? 'dictionary'
     : ['practice', 'quiz'].includes(page) ? 'practice'
     : page === 'grammar' ? 'grammar'
-    : page === 'progress' ? '' : 'overview';
+    : page === 'settings' ? 'settings'
+    : page === 'progress' ? 'progress' : 'overview';
   for (const link of nav) {
     if (link.dataset.nav === selectedTab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -1194,6 +1289,7 @@ function renderRoute({ focus = true } = {}) {
   if (page === 'dictionary') dictionary(key);
   else if (page === 'practice') practice();
   else if (page === 'grammar') grammar();
+  else if (page === 'settings') showSettings();
   else if (page === 'progress') showProgress();
   else if (page === 'lesson' && topic) startLesson(topic);
   else if (page === 'card' && word) startLesson(topicById.get(word.topicId), word);
@@ -1251,6 +1347,43 @@ content.addEventListener('click', event => {
       progress.autoSpeak = !progress.autoSpeak;
       persist();
       if (session?.kind === 'lesson') renderLesson();
+      else if (activeRoute === 'settings') showSettings();
+      break;
+    case 'set-theme': {
+      const nextTheme = button.dataset.theme;
+      if (themeIds.has(nextTheme)) {
+        progress.theme = nextTheme;
+        applyTheme(nextTheme);
+        persist();
+        const info = siteThemes.find(t => t.id === nextTheme);
+        announce(`Тема изменена: ${info ? info.name : nextTheme}`);
+        if (activeRoute === 'settings') showSettings();
+      }
+      break;
+    }
+    case 'set-goal':
+      progress.dailyGoal = Number(button.dataset.goal) || 12;
+      persist();
+      announce(`Дневная цель: ${progress.dailyGoal} действий`);
+      if (activeRoute === 'settings') showSettings();
+      break;
+    case 'set-rate':
+      progress.speechRate = Number(button.dataset.rate) || .88;
+      persist();
+      speak('Welcome to Wordspace');
+      if (activeRoute === 'settings') showSettings();
+      break;
+    case 'reset-progress':
+      if (window.confirm('Точно сбросить весь локальный прогресс на сайте?')) {
+        const keepTheme = progress.theme;
+        const keepGoal = progress.dailyGoal;
+        const keepRate = progress.speechRate;
+        const keepAuto = progress.autoSpeak;
+        progress = { words: {}, days: {}, favorites: [], xp: 0, correct: 0, answers: 0, level: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate };
+        persist();
+        announce('Локальный прогресс очищен.');
+        showSettings();
+      }
       break;
     case 'play-question':
       speak(session.questions[session.index].word.en);
@@ -1446,6 +1579,7 @@ document.querySelector('.skip-link').addEventListener('click', event => {
 window.addEventListener('storage', event => {
   if (event.key !== storageKey) return;
   progress = loadProgress();
+  applyTheme(progress.theme);
   updateHeader();
   if (!session) {
     activeRoute = '';
@@ -1455,5 +1589,6 @@ window.addEventListener('storage', event => {
 
 for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = iconDrawing(element.dataset.icon);
 if (audioAvailable) window.speechSynthesis.getVoices();
+applyTheme(progress.theme);
 updateHeader();
 renderRoute({ focus: false });
