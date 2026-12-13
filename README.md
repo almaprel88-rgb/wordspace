@@ -9,8 +9,9 @@
 - **Новые возможности 2.8**: обновлённый космический стеклянный дизайн, **избранные слова ★**, **серия дней подряд и цель дня**, 7-дневный календарь активности, прогресс по всем уровням A1–C2, **авто-озвучка карточек**, озвучка примеров в грамматике и 9 наград.
 - **Локальные диалоги с ИИ** и дружеский рейтинг.
 
-- [Скачать Wordspace для Windows](https://wordspace-english-practice.almondbat4096.chatgpt.site/windows)
-- [Открыть веб-версию Wordspace](https://wordspace-english-practice.almondbat4096.chatgpt.site/)
+- [Скачать Wordspace для Windows (v2.8)](https://wordspace-english-practice.almondbat4096.chatgpt.site/windows)
+- [Открыть обновлённую веб-версию Wordspace (GitHub Pages)](https://almaprel88-rgb.github.io/wordspace/)
+- [Дружеский рейтинг](https://wordspace-english-practice.almondbat4096.chatgpt.site/ranking)
 
 ## Сборка приложения
 
