@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0d0e19">
   <meta name="description" content="Wordspace — 96 тем, 1 536 слов от A1 до C2, карточки с озвучкой, интерактивные тренажёры, грамматика и приложение для Windows.">
   <title>Wordspace — английский каждый день</title>
+  <script>try{var p=JSON.parse(localStorage.getItem('wordspace.progress.v1')||'null');if(p&&p.theme&&p.theme!=='violet')document.documentElement.dataset.theme=p.theme;}catch(e){}</script>
   <link rel="stylesheet" href="styles.css">
   <script defer src="words.js"></script>
   <script defer src="app.js"></script>
@@ -27,7 +28,8 @@
       <div class="header-stats">
         <a class="header-ranking" href="https://wordspace-english-practice.almondbat4096.chatgpt.site/ranking"><span data-icon="trophy"></span><span>Рейтинг</span></a>
         <a class="streak" href="#progress" id="streak" aria-label="Мой прогресс"><span data-icon="flame"></span><strong>0</strong><span class="streak-unit">дней</span></a>
-        <a class="avatar" href="#progress" aria-label="Мой прогресс" data-icon="user"></a>
+        <a class="avatar" href="#settings" data-nav="settings" aria-label="Настройки и цвета сайта" title="Настройки и цвета сайта" data-icon="settings"></a>
+        <a class="avatar" href="#progress" data-nav="progress" aria-label="Мой прогресс" title="Мой прогресс" data-icon="user"></a>
       </div>
     </div>
   </header>
