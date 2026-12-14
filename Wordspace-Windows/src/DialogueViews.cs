@@ -63,9 +63,12 @@ namespace Wordspace
             for (int step = 0; step < turns.Count; step++)
             {
                 var turn = turns[step];
-                feed.Children.Add(ChatBubble("Собеседник", conversation.Questions[step], "violet", false));
+                feed.Children.Add(ChatBubble("Собеседник", conversation.Questions[step], "violet", false,
+                    conversation.QuestionTranslations[step]));
                 feed.Children.Add(ChatBubble("Ты", turn.Answer, "mint", true));
-                feed.Children.Add(ChatBubble("Собеседник", turn.Evaluation.Reply, "violet", false));
+                var capturedTurn = turn;
+                feed.Children.Add(ChatBubble("Собеседник", turn.Evaluation.Reply, "violet", false,
+                    turn.ReplyTranslation, () => capturedTurn.ReplyTranslation, t => capturedTurn.ReplyTranslation = t));
                 var grade = Caption(turn.Evaluation.Feedback + "  ·  " + turn.Evaluation.Score + "/3  ·  +" + PointsText(turn.Points), 0);
                 var feedback = Card(grade, 10);
                 feedback.Margin = new Thickness(0, 2, 0, 9);
@@ -81,7 +84,8 @@ namespace Wordspace
                 return;
             }
 
-            feed.Children.Add(ChatBubble("Собеседник", conversation.Questions[turns.Count], "violet", false));
+            feed.Children.Add(ChatBubble("Собеседник", conversation.Questions[turns.Count], "violet", false,
+                conversation.QuestionTranslations[turns.Count]));
             var helper = Caption(conversation.Goals[turns.Count], 0);
             helper.Margin = new Thickness(4, 0, 4, 10);
             if (error.Length > 0) body.Children.Add(ChatBubble("Попробуй ещё раз", error, "peach", false));
@@ -143,11 +147,105 @@ namespace Wordspace
             form.Loaded += (sender, args) => form.BringIntoView();
         }
 
-        private static Border ChatBubble(string speaker, string message, string theme, bool learner)
+        private Border ChatBubble(string speaker, string message, string theme, bool learner,
+            string staticTranslation = null, Func<string> getCachedTranslation = null, Action<string> setCachedTranslation = null)
         {
             var line = Text(message, 17);
             line.Margin = new Thickness(0, 4, 0, 0);
-            var bubble = Card(Stack(Text(speaker, 12, Accent(theme), true), line), 15);
+            var content = Stack(Text(speaker, 12, Accent(theme), true), line);
+
+            if (!learner && (staticTranslation != null || setCachedTranslation != null))
+            {
+                var translationText = Text(staticTranslation ?? "", 14, Theme("Mint"));
+                var translationBox = new Border
+                {
+                    BorderBrush = Theme("Mint"),
+                    BorderThickness = new Thickness(2, 0, 0, 0),
+                    Padding = new Thickness(10, 3, 0, 3),
+                    Margin = new Thickness(0, 8, 0, 0),
+                    Visibility = Visibility.Collapsed,
+                    Child = translationText
+                };
+                content.Children.Add(translationBox);
+
+                bool shown = false;
+                bool loading = false;
+                var translateBtn = Button("Перевод", () => { }, "Pill", "globe");
+                translateBtn.HorizontalAlignment = HorizontalAlignment.Left;
+                translateBtn.Margin = new Thickness(0, 9, 0, 0);
+                translateBtn.Padding = new Thickness(10, 4, 10, 4);
+                translateBtn.MinHeight = 30;
+                translateBtn.ToolTip = "Показать перевод фразы на русский";
+
+                Action<string> setBtnLabel = label =>
+                {
+                    var mark = Glyph("globe", shown ? Theme("Mint") : Theme("Muted"), 14);
+                    mark.Margin = new Thickness(0, 0, 6, 0);
+                    var txt = Text(label, 12, shown ? Theme("Mint") : Theme("Muted"), true);
+                    txt.VerticalAlignment = VerticalAlignment.Center;
+                    translateBtn.Content = Row(mark, txt);
+                    AutomationProperties.SetName(translateBtn, label);
+                };
+                setBtnLabel("Перевод");
+
+                translateBtn.Click += async (s, e) =>
+                {
+                    if (loading) return;
+                    if (shown)
+                    {
+                        shown = false;
+                        translationBox.Visibility = Visibility.Collapsed;
+                        setBtnLabel("Перевод");
+                        return;
+                    }
+                    string ready = staticTranslation ?? (getCachedTranslation != null ? getCachedTranslation() : null);
+                    if (!string.IsNullOrEmpty(ready))
+                    {
+                        translationText.Text = ready;
+                        translationBox.Visibility = Visibility.Visible;
+                        shown = true;
+                        setBtnLabel("Скрыть перевод");
+                        return;
+                    }
+                    loading = true;
+                    setBtnLabel("Переводим…");
+                    try
+                    {
+                        using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(25)))
+                        {
+                            string translated = await dialogueEngine.TranslateToRussian(message, cts.Token);
+                            if (setCachedTranslation != null) setCachedTranslation(translated);
+                            translationText.Text = translated;
+                            translationBox.Visibility = Visibility.Visible;
+                            shown = true;
+                            setBtnLabel("Скрыть перевод");
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        translationText.Text = "Не удалось перевести фразу сейчас. Попробуй ещё раз.";
+                        translationBox.Visibility = Visibility.Visible;
+                        shown = true;
+                        setBtnLabel("Скрыть перевод");
+                    }
+                    finally { loading = false; }
+                };
+
+                var listenBtn = Button("Озвучить", () => voice.SpeakText(message), "Pill", "volume");
+                listenBtn.Margin = new Thickness(6, 9, 0, 0);
+                listenBtn.Padding = new Thickness(10, 4, 10, 4);
+                listenBtn.MinHeight = 30;
+                listenBtn.ToolTip = "Прослушать фразу";
+                var listenMark = Glyph("volume", Theme("Muted"), 14);
+                listenMark.Margin = new Thickness(0, 0, 6, 0);
+                var listenTxt = Text("Озвучить", 12, Theme("Muted"), true);
+                listenTxt.VerticalAlignment = VerticalAlignment.Center;
+                listenBtn.Content = Row(listenMark, listenTxt);
+
+                content.Children.Add(Row(translateBtn, listenBtn));
+            }
+
+            var bubble = Card(content, 15);
             bubble.CornerRadius = learner ? new CornerRadius(24, 24, 8, 24) : new CornerRadius(24, 24, 24, 8);
             bubble.Background = Tint(theme);
             bubble.MaxWidth = 580;

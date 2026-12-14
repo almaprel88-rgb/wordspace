@@ -282,15 +282,37 @@ namespace Wordspace
                 finished.Margin = new Thickness(0, 7, 0, 0);
                 var lessonTopic = lesson.Topic;
                 Action backToLesson = () => OpenLesson(lessonTopic, null, ShowOverview);
-                var check = Button("Смешанная контрольная", () => OpenQuiz(Mode.Mixed, lessonTopic, null, backToLesson, "К уроку"), "Primary", "bolt");
+                bool levelReadyForExam = !lesson.IsSingleCard &&
+                    progress.IsLevelLessonsComplete(catalog, lessonTopic.Level) &&
+                    !progress.IsLevelExamPassed(lessonTopic.Level);
+                var nextLevel = CourseLevel.Next(lessonTopic.Level);
+                var check = Button("Смешанная контрольная", () => OpenQuiz(Mode.Mixed, lessonTopic, null, backToLesson, "К уроку"),
+                    levelReadyForExam ? "Action" : "Primary", "bolt");
                 var pairs = Button("Найди пары", () => OpenQuiz(Mode.Matching, lessonTopic, null, backToLesson, "К уроку"), "Action", "grid");
                 var scramble = Button("Собери слово", () => OpenQuiz(Mode.Scramble, lessonTopic, null, backToLesson, "К уроку"), "Action", "sparkle");
                 var blitz = Button("Блиц", () => OpenQuiz(Mode.TrueFalse, lessonTopic, null, backToLesson, "К уроку"), "Action", "bolt");
-                var actions = WrapActions(check, pairs, scramble, blitz, Button("Назад", lesson.Back));
                 string earned = lesson.PointsEarned > 0 ? " · +" + PointsText(lesson.PointsEarned) : "";
-                body.Children.Add(Card(Stack(Badge("check", "mint"), finished,
-                    Caption("Карточки пройдены: " + lesson.Queue.Length + earned + ". Выбери интерактивную тренировку по этой теме:"), actions), 24));
-                if (focusMain) Focus(check);
+                Button mainFocus = check;
+                WrapPanel actions;
+                string summary;
+                if (levelReadyForExam)
+                {
+                    string lvlId = lessonTopic.Level;
+                    var examBtn = Button("Итоговая контрольная · " + lvlId, () => ShowLevelExamIntro(lvlId, ShowOverview), "Primary", "trophy");
+                    mainFocus = examBtn;
+                    actions = WrapActions(examBtn, check, pairs, scramble, blitz, Button("Назад", lesson.Back));
+                    summary = "Карточки пройдены: " + lesson.Queue.Length + earned +
+                        ". Поздравляем — все темы уровня " + lvlId + " завершены! Пройди итоговую контрольную с кратким повторением" +
+                        (nextLevel != null ? ", чтобы открыть переход на " + nextLevel.Id + ":" : ":");
+                }
+                else
+                {
+                    actions = WrapActions(check, pairs, scramble, blitz, Button("Назад", lesson.Back));
+                    summary = "Карточки пройдены: " + lesson.Queue.Length + earned + ". Выбери интерактивную тренировку по этой теме:";
+                }
+                body.Children.Add(Card(Stack(Badge(levelReadyForExam ? "trophy" : "check", levelReadyForExam ? "yellow" : "mint"), finished,
+                    Caption(summary), actions), 24));
+                if (focusMain) Focus(mainFocus);
                 return;
             }
 
@@ -444,7 +466,7 @@ namespace Wordspace
             bool hasContext = scopedWords.Any(word => progress.HasSeen(word) && Quiz.GapFor(word) != null);
             bool hasSentences = scopedWords.Any(word => progress.HasSeen(word) && Quiz.SentenceParts(word.Example).Length >= 3);
 
-            var mixed = Format.All.Last();
+            var mixed = Format.All.Single(item => item.Mode == Mode.Mixed);
             var top = Columns(GridLength.Auto, new GridLength(11), Star(), GridLength.Auto);
             Put(top, Badge(mixed.Icon, mixed.Theme), 0, 0);
             Put(top, Stack(Text(mixed.Title, 19, null, true), Caption(mixed.Description, 1)), 0, 2);
@@ -456,8 +478,53 @@ namespace Wordspace
             mixedCard.Background = Theme("SurfaceElevated");
             body.Children.Add(mixedCard);
 
+            if (selectedTopic == null)
+            {
+                string lvlId = StudyLevel.Id;
+                var nextLvl = CourseLevel.Next(lvlId);
+                int doneTopics = levelTopics.Count(t => t.Words.All(progress.HasSeen));
+                bool allDone = levelTopics.Length > 0 && doneTopics == levelTopics.Length;
+                bool passed = progress.IsLevelExamPassed(lvlId);
+                var examRow = Columns(GridLength.Auto, new GridLength(11), Star(), new GridLength(10), GridLength.Auto);
+                Put(examRow, Badge("trophy", passed ? "mint" : "yellow"), 0, 0);
+                string examTitle = passed
+                    ? "Итоговая контрольная · " + lvlId + " сдана ✓"
+                    : "Итоговая контрольная уровня · " + lvlId;
+                string examDesc = !allDone
+                    ? "Откроется после прохождения всех " + levelTopics.Length + " тем уровня (сейчас пройдено " + doneTopics + " из " + levelTopics.Length + ")."
+                    : passed && nextLvl != null
+                    ? "Экзамен успешно сдан! Теперь можно перейти на уровень " + nextLvl.Id + " или пройти повторение ещё раз."
+                    : nextLvl != null
+                    ? "Краткое повторение всего материала уровня (" + levelTopics.Length + " заданий). Сдай от " + Quiz.ExamPassPercent + "%, чтобы открыть переход на " + nextLvl.Id + "."
+                    : "Краткое повторение всего материала уровня C2 (" + levelTopics.Length + " заданий). Порог зачёта — " + Quiz.ExamPassPercent + "%.";
+                Put(examRow, Stack(Text(examTitle, 18, passed ? Theme("Mint") : Accent("yellow"), true), Caption(examDesc, 2)), 0, 2);
+                if (allDone)
+                {
+                    if (passed && nextLvl != null)
+                    {
+                        var goNext = Button("Перейти на " + nextLvl.Id, () => AdvanceToNextLevel(lvlId), "Primary", "play");
+                        var redo = Button("Повторить", () => ShowLevelExamIntro(lvlId, ShowPractice), "Action", "repeat");
+                        goNext.Margin = new Thickness(0, 0, 6, 0);
+                        var btns = Row(goNext, redo);
+                        btns.VerticalAlignment = VerticalAlignment.Center;
+                        Put(examRow, btns, 0, 4);
+                    }
+                    else
+                    {
+                        var openExam = Button(passed ? "Пройти ещё раз" : "Повторить и сдать",
+                            () => ShowLevelExamIntro(lvlId, ShowPractice), passed ? "Action" : "Primary", "trophy");
+                        openExam.VerticalAlignment = VerticalAlignment.Center;
+                        Put(examRow, openExam, 0, 4);
+                    }
+                }
+                var examCard = Card(examRow, 15);
+                examCard.Margin = new Thickness(0, 10, 0, 0);
+                if (allDone) examCard.BorderBrush = passed ? Color("#5CA886") : Accent("yellow");
+                body.Children.Add(examCard);
+            }
+
             var formats = new UniformGrid { Columns = compact ? 2 : 3, Margin = new Thickness(-5, 8, -5, 0) };
-            foreach (var format in Format.All.Where(item => item.Mode != Mode.Mixed))
+            foreach (var format in Format.All.Where(item => item.Mode != Mode.Mixed && item.Mode != Mode.LevelExam))
             {
                 var label = Text(format.Title, 17, null, true);
                 label.Margin = new Thickness(0, 7, 0, 0);
@@ -501,19 +568,151 @@ namespace Wordspace
             body.Children.Add(formats);
         }
 
+        private void ShowLevelExamIntro(string levelId, Action back)
+        {
+            voice.Stop();
+            var level = CourseLevel.Find(levelId) ?? StudyLevel;
+            var nextLevel = CourseLevel.Next(level.Id);
+            var levelTopics = catalog.Topics.Where(t => t.Level == level.Id).ToArray();
+            var grammarList = GrammarEntry.All.Where(g => g.Level == level.Id).ToArray();
+            bool passedBefore = progress.IsLevelExamPassed(level.Id);
+            int passRequired = (int)Math.Ceiling(levelTopics.Length * (Quiz.ExamPassPercent / 100.0));
+            int bonus = level.LessonPoints * 3;
+            Action goBack = back ?? ShowOverview;
+
+            Page("exam-intro", 940);
+            var backBtn = Button("Назад", goBack, "Nav", "back");
+            backBtn.HorizontalAlignment = HorizontalAlignment.Left;
+            backBtn.Margin = new Thickness(-10, -5, 0, 6);
+            body.Children.Add(backBtn);
+
+            var chip = new Border
+            {
+                Background = Tint("yellow"),
+                BorderBrush = Accent("yellow"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(10, 3, 10, 3),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Child = Text("ИТОГОВАЯ КОНТРОЛЬНАЯ  ·  " + level.Id + " " + level.Title.ToUpperInvariant(), 12, Accent("yellow"), true)
+            };
+            var heading = Text("Краткое повторение перед контрольной", 30, null, true);
+            heading.Margin = new Thickness(0, 10, 0, 0);
+            string goalText = nextLevel != null
+                ? "В работе " + levelTopics.Length + " заданий — по одному из каждой темы уровня " + level.Id +
+                  " в разных форматах. Набери минимум " + passRequired + " из " + levelTopics.Length +
+                  " (" + Quiz.ExamPassPercent + "%), чтобы открыть кнопку перехода на уровень " + nextLevel.Id + "."
+                : "В финальной работе " + levelTopics.Length + " заданий — по одному из каждой темы уровня C2. " +
+                  "Порог зачёта: " + passRequired + " из " + levelTopics.Length + " (" + Quiz.ExamPassPercent + "%).";
+            string bonusNote = passedBefore
+                ? "Экзамен уровня " + level.Id + " уже сдан ✓ — можешь повторить материал и закрепить результат."
+                : "Бонус за первую успешную сдачу: +" + PointsText(bonus) + ".";
+            var startTop = Button("Начать итоговую контрольную", () => StartLevelExam(level.Id, goBack), "Primary", "play");
+            var topActions = passedBefore && nextLevel != null
+                ? Actions(startTop, Button("Перейти на уровень " + nextLevel.Id, () => AdvanceToNextLevel(level.Id), "Action", "trophy"))
+                : Actions(startTop);
+            var introCard = Card(Stack(chip, heading, Caption(goalText, 6), Text(bonusNote, 14, passedBefore ? Theme("Mint") : Accent("yellow"), true), topActions), 22);
+            introCard.Background = Theme("SurfaceElevated");
+            introCard.BorderBrush = Accent("yellow");
+            body.Children.Add(introCard);
+
+            if (grammarList.Length > 0)
+            {
+                var gStack = Stack(Text("1. Ключевая грамматика уровня " + level.Id, 20, null, true),
+                    Caption("Быстро освежи главные правила перед контрольной.", 2));
+                foreach (var entry in grammarList)
+                {
+                    var captured = entry;
+                    var exRow = Columns(Star(), new GridLength(8), GridLength.Auto);
+                    Put(exRow, Stack(Text(entry.Example, 15, Theme("Mint"), true), Caption(entry.Translation, 2)), 0, 0);
+                    var speakBtn = Button("Озвучить", () => voice.SpeakText(captured.Example), "Action", "volume");
+                    speakBtn.MinHeight = 32;
+                    speakBtn.Padding = new Thickness(9, 4, 9, 4);
+                    speakBtn.VerticalAlignment = VerticalAlignment.Center;
+                    Put(exRow, speakBtn, 0, 2);
+                    var itemBox = new Border
+                    {
+                        Background = Color("#1B192B"),
+                        BorderBrush = Theme("Border"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(14),
+                        Padding = new Thickness(13, 10, 13, 10),
+                        Margin = new Thickness(0, 10, 0, 0),
+                        Child = Stack(Text(entry.Title, 16, Accent(level.Theme), true), Caption(entry.Rule, 3),
+                            new Border
+                            {
+                                BorderBrush = Accent(level.Theme), BorderThickness = new Thickness(2, 0, 0, 0),
+                                Padding = new Thickness(10, 2, 0, 2), Margin = new Thickness(0, 8, 0, 0), Child = exRow
+                            })
+                    };
+                    gStack.Children.Add(itemBox);
+                }
+                var gCard = Card(gStack, 18);
+                gCard.Margin = new Thickness(0, 14, 0, 0);
+                body.Children.Add(gCard);
+            }
+
+            var wStack = Stack(Text("2. Опорные слова по всем " + levelTopics.Length + " темам " + level.Id, 20, null, true),
+                Caption("По одному важному слову из каждой темы — пробегись глазами и прослушай сложные.", 2));
+            var wordsGrid = new UniformGrid { Columns = compact ? 1 : 2, Margin = new Thickness(-4, 10, -4, 0) };
+            foreach (var topic in levelTopics)
+            {
+                var sample = topic.Words.FirstOrDefault(w => progress.IsDifficult(w) || progress.Status(w) == WordStatus.Due)
+                    ?? topic.Words.FirstOrDefault(w => !progress.IsMastered(w))
+                    ?? topic.Words[0];
+                var row = Columns(Star(), new GridLength(6), GridLength.Auto);
+                Put(row, Stack(
+                    Text(topic.Title, 12, Accent(topic.Theme), true),
+                    Text(sample.English, 16, null, true),
+                    Caption(sample.Russian, 1)), 0, 0);
+                var snd = Sound(sample);
+                snd.VerticalAlignment = VerticalAlignment.Center;
+                Put(row, snd, 0, 2);
+                var box = new Border
+                {
+                    Background = Color("#1B192B"),
+                    BorderBrush = Theme("Border"),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(13),
+                    Padding = new Thickness(12, 9, 10, 9),
+                    Margin = new Thickness(4),
+                    Child = row
+                };
+                wordsGrid.Children.Add(box);
+            }
+            wStack.Children.Add(wordsGrid);
+            var startBottom = Button("Я повторил — начать контрольную", () => StartLevelExam(level.Id, goBack), "Primary", "play");
+            wStack.Children.Add(Actions(startBottom, Button("Назад", goBack)));
+            var wCard = Card(wStack, 18);
+            wCard.Margin = new Thickness(0, 14, 0, 0);
+            body.Children.Add(wCard);
+            Focus(startTop);
+        }
+
+        private void StartLevelExam(string levelId, Action back)
+        {
+            OpenQuiz(Mode.LevelExam, null, null, back ?? ShowOverview, "К обзору", levelId);
+        }
+
         private Word[] PracticeWords()
         {
             return catalog.Words.Where(word => word.Topic.Level == StudyLevel.Id).ToArray();
         }
 
-        private void OpenQuiz(Mode mode, Topic topic = null, Word[] retry = null, Action back = null, string backLabel = null)
+        private void OpenQuiz(Mode mode, Topic topic = null, Word[] retry = null, Action back = null, string backLabel = null, string examLevelId = null)
         {
             voice.Stop();
             ResetQuestionUiState();
             quizBack = back ?? ShowPractice;
             quizBackLabel = backLabel ?? "К тренировкам";
-            var pool = (mode == Mode.Favorites && topic == null) ? catalog.Words : PracticeWords();
-            quiz = new Quiz(mode, topic, pool, progress, random, retry);
+            Word[] pool;
+            if (mode == Mode.LevelExam && !string.IsNullOrEmpty(examLevelId))
+                pool = catalog.Words.Where(word => word.Topic.Level == examLevelId).ToArray();
+            else if (mode == Mode.Favorites && topic == null)
+                pool = catalog.Words;
+            else
+                pool = PracticeWords();
+            quiz = new Quiz(mode, topic, pool, progress, random, retry, examLevelId);
             RenderQuiz(true);
         }
 
@@ -531,7 +730,9 @@ namespace Wordspace
                 body.Children.Add(Card(Stack(Text("Нет слов для тренировки", 23, null, true), Caption(description), Actions(Button(backLabel, back, "Primary")))));
                 return;
             }
-            string headingTitle = quiz.Topic != null ? format.Title + " · " + quiz.Topic.Title : format.Title;
+            string headingTitle = quiz.IsLevelExam
+                ? "Итоговая контрольная · " + quiz.ExamLevelId
+                : quiz.Topic != null ? format.Title + " · " + quiz.Topic.Title : format.Title;
             SessionHeading(headingTitle, backLabel, back, quiz.Index, quiz.Questions.Length, quiz.Streak);
             if (quiz.Current == null)
             {
@@ -558,7 +759,8 @@ namespace Wordspace
                 context ? question.Gap : english ? question.Word.Russian : question.Word.English;
             var questionText = Text(prompt, context ? 24 : 34, null, true);
             questionText.Margin = new Thickness(0, 5, 0, 11);
-            var stack = Stack(Text(instruction, 13, Theme("Violet"), true), questionText);
+            string topInstruction = quiz.IsLevelExam ? instruction + "  ·  " + question.Word.Topic.Title.ToUpperInvariant() : instruction;
+            var stack = Stack(Text(topInstruction, 13, Theme("Violet"), true), questionText);
             if (context)
             {
                 var translation = Caption(question.Word.ExampleTranslation, 0);
@@ -739,7 +941,8 @@ namespace Wordspace
         private void RenderScrambleQuestion(Question question, bool focusMain)
         {
             bool multiWord = question.Word.English.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length >= 3;
-            var stack = Stack(Text(multiWord ? "СОБЕРИ ВЫРАЖЕНИЕ ИЗ ЧАСТЕЙ" : "СОБЕРИ СЛОВО ИЗ БУКВ", 13, Accent("pink"), true));
+            string topicSuffix = quiz.IsLevelExam ? "  ·  " + question.Word.Topic.Title.ToUpperInvariant() : "";
+            var stack = Stack(Text((multiWord ? "СОБЕРИ ВЫРАЖЕНИЕ ИЗ ЧАСТЕЙ" : "СОБЕРИ СЛОВО ИЗ БУКВ") + topicSuffix, 13, Accent("pink"), true));
             var promptRow = Columns(Star(), GridLength.Auto);
             var prompt = Text(question.Word.Russian, 32, null, true);
             prompt.Margin = new Thickness(0, 6, 0, 10);
@@ -830,8 +1033,9 @@ namespace Wordspace
 
         private void RenderSentenceBuilderQuestion(Question question, bool focusMain)
         {
+            string topicSuffix = quiz.IsLevelExam ? "  ·  " + question.Word.Topic.Title.ToUpperInvariant() : "";
             var stack = Stack(
-                Text("КОНСТРУКТОР ФРАЗ  ·  СОБЕРИ ПРЕДЛОЖЕНИЕ", 13, Accent("blue"), true),
+                Text("КОНСТРУКТОР ФРАЗ  ·  СОБЕРИ ПРЕДЛОЖЕНИЕ" + topicSuffix, 13, Accent("blue"), true),
                 Text(question.Word.ExampleTranslation, 23, null, true));
             var hintLine = Caption("Ключевое слово: " + question.Word.Russian, 5);
             hintLine.Margin = new Thickness(0, 5, 0, 12);
@@ -952,7 +1156,8 @@ namespace Wordspace
         {
             var stack = Stack();
             var topRow = Columns(Star(), GridLength.Auto);
-            Put(topRow, Text("БЛИЦ НА ВРЕМЯ  ·  ВЕРНЫЙ ЛИ ПЕРЕВОД?", 13, Accent("yellow"), true), 0, 0);
+            string topicSuffix = quiz.IsLevelExam ? "  ·  " + question.Word.Topic.Title.ToUpperInvariant() : "";
+            Put(topRow, Text("БЛИЦ НА ВРЕМЯ  ·  ВЕРНЫЙ ЛИ ПЕРЕВОД?" + topicSuffix, 13, Accent("yellow"), true), 0, 0);
             var timeLabel = Text(quiz.Correct.HasValue ? (quiz.TimedOut ? "Время вышло" : "Ответ принят") : "8.0 с", 14, Accent("yellow"), true);
             Put(topRow, timeLabel, 0, 1);
             stack.Children.Add(topRow);
@@ -1175,6 +1380,11 @@ namespace Wordspace
 
         private void ShowQuizResult(bool focusMain)
         {
+            if (quiz.IsLevelExam)
+            {
+                ShowLevelExamResult(focusMain);
+                return;
+            }
             var heading = Text("Тренировка завершена", 24, null, true);
             heading.Margin = new Thickness(0, 7, 0, 0);
             string streakInfo = quiz.BestStreak >= 2 ? " · Лучшая серия: " + quiz.BestStreak : "";
@@ -1199,6 +1409,86 @@ namespace Wordspace
             results.Children.Add(Actions(next, Button("К тренировкам", ShowPractice)));
             body.Children.Add(Card(results, 22));
             if (focusMain) Focus(next);
+        }
+
+        private void ShowLevelExamResult(bool focusMain)
+        {
+            string levelId = quiz.ExamLevelId;
+            var nextLevel = CourseLevel.Next(levelId);
+            int bonus = quiz.FinalizeExamIfPassed(progress);
+            UpdateHeader();
+            string streakInfo = quiz.BestStreak >= 2 ? " · Лучшая серия: " + quiz.BestStreak : "";
+            int totalPoints = quiz.Points + bonus;
+            string bonusInfo = bonus > 0 ? " (включая +" + PointsText(bonus) + " за сдачу экзамена)" : "";
+
+            if (quiz.ExamPassed)
+            {
+                var heading = Text("Итоговая контрольная " + levelId + " сдана!", 26, Theme("Mint"), true);
+                heading.Margin = new Thickness(0, 8, 0, 0);
+                var results = Stack(Badge("trophy", "mint", 48), heading,
+                    Caption("Результат: " + quiz.Score + " из " + quiz.Questions.Length + " (" + quiz.ScorePercent + "%) · +" + PointsText(totalPoints) + bonusInfo + streakInfo));
+                string congrats = nextLevel != null
+                    ? "Отличная работа! Весь материал уровня " + levelId + " успешно повторен. Теперь открыт переход на уровень " + nextLevel.Id + " («" + nextLevel.Title + "»)."
+                    : "Потрясающе! Ты прошёл все темы и сдал финальную контрольную максимального уровня C2!";
+                var congratsText = Text(congrats, 15, Theme("Ink"));
+                congratsText.Margin = new Thickness(0, 10, 0, 0);
+                results.Children.Add(congratsText);
+
+                if (quiz.Mistakes.Count > 0)
+                {
+                    var mistakes = Text("Слова, на которые стоит обратить внимание", 15, Theme("Violet"), true);
+                    mistakes.Margin = new Thickness(0, 12, 0, 0);
+                    results.Children.Add(mistakes);
+                    foreach (var word in quiz.Mistakes) results.Children.Add(Caption(word.English + " — " + word.Russian, 3));
+                }
+
+                Button primary;
+                if (nextLevel != null)
+                    primary = Button("Перейти на уровень " + nextLevel.Id, () => AdvanceToNextLevel(levelId), "Primary", "play");
+                else
+                    primary = Button("Смотреть награды", ShowProgress, "Primary", "trophy");
+
+                var actionList = new List<UIElement> { primary };
+                if (quiz.Mistakes.Count > 0)
+                {
+                    var wrongWords = quiz.Mistakes.ToArray();
+                    actionList.Add(Button("Повторить ошибки", () => OpenQuiz(Mode.Review, null, wrongWords, ShowOverview, "К обзору"), "Action", "repeat"));
+                }
+                actionList.Add(Button("К обзору", ShowOverview));
+                results.Children.Add(WrapActions(actionList.ToArray()));
+                var card = Card(results, 24);
+                card.Background = Color("#1F382F");
+                card.BorderBrush = Color("#5CA886");
+                body.Children.Add(card);
+                if (focusMain) Focus(primary);
+                return;
+            }
+
+            var failHeading = Text("Итоговая контрольная пока не сдана", 25, Accent("peach"), true);
+            failHeading.Margin = new Thickness(0, 8, 0, 0);
+            string failNote = "Результат: " + quiz.Score + " из " + quiz.Questions.Length + " (" + quiz.ScorePercent + "%). " +
+                "Для зачёта и открытия перехода" + (nextLevel != null ? " на уровень " + nextLevel.Id : "") +
+                " нужно минимум " + quiz.ExamPassRequired + " из " + quiz.Questions.Length + " (" + Quiz.ExamPassPercent + "%).";
+            var failStack = Stack(Badge("repeat", "peach", 48), failHeading, Caption(failNote));
+            if (quiz.Mistakes.Count > 0)
+            {
+                var mistakes = Text("Ошибки в контрольной", 16, Theme("Violet"), true);
+                mistakes.Margin = new Thickness(0, 12, 0, 0);
+                failStack.Children.Add(mistakes);
+                foreach (var word in quiz.Mistakes) failStack.Children.Add(Caption(word.English + " — " + word.Russian, 3));
+            }
+            var retryExam = Button("Пересдать контрольную", () => ShowLevelExamIntro(levelId, ShowOverview), "Primary", "repeat");
+            var failActions = new List<UIElement> { retryExam };
+            if (quiz.Mistakes.Count > 0)
+            {
+                var wrongWords = quiz.Mistakes.ToArray();
+                failActions.Add(Button("Повторить ошибки", () => OpenQuiz(Mode.Review, null, wrongWords, () => ShowLevelExamIntro(levelId, ShowOverview), "К контрольной"), "Action", "bolt"));
+            }
+            failActions.Add(Button("К обзору", ShowOverview));
+            failStack.Children.Add(WrapActions(failActions.ToArray()));
+            var failCard = Card(failStack, 24);
+            body.Children.Add(failCard);
+            if (focusMain) Focus(retryExam);
         }
 
         private void HandleQuizKeys(object sender, KeyEventArgs args)

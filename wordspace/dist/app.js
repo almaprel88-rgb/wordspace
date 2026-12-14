@@ -28,6 +28,7 @@ const icons = {
   star: '<path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.8 6.2 20.8l1.1-6.4-4.7-4.6 6.5-.9L12 3z"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   palette: '<circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H17c2.8 0 5-2.2 5-5 0-5.3-4.5-9.6-10-9.6z"/>',
+  crown: '<path d="M3 18 5 7l4.5 5L12 5l2.5 7L19 7l2 11H3zm1 3h16"/>',
 };
 
 const icon = (name, className = '') => `<span class="${className}" data-icon="${name}">${iconDrawing(name)}</span>`;
@@ -124,10 +125,16 @@ let toastTimer;
 let blitzInterval = null;
 let speech;
 let dictLimit = 40;
-const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '' };
+let rankingCache = null;
+let rankingSyncTimer = null;
+let rankingSyncBusy = false;
+let pendingRouteAfterNick = '';
+const rankingApiBase = window.location.hostname === 'wordspace-english-practice.almondbat4096.chatgpt.site'
+  ? '' : 'https://wordspace-english-practice.almondbat4096.chatgpt.site';
+const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
 
 function loadProgress() {
-  const empty = { words: {}, days: {}, favorites: [], xp: 0, correct: 0, answers: 0, level: 'A1', autoSpeak: false, theme: 'violet', dailyGoal: 12, speechRate: .88 };
+  const empty = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', autoSpeak: false, theme: 'violet', dailyGoal: 12, speechRate: .88, rankingId: '', rankingToken: '', rankingName: '' };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (saved && typeof saved === 'object') {
@@ -135,14 +142,173 @@ function loadProgress() {
         ...empty,
         ...saved,
         favorites: Array.isArray(saved.favorites) ? saved.favorites : [],
+        passedExams: Array.isArray(saved.passedExams) ? saved.passedExams : [],
         theme: themeIds.has(saved.theme) ? saved.theme : 'violet',
         dailyGoal: Number(saved.dailyGoal) > 0 ? Number(saved.dailyGoal) : 12,
         speechRate: Number(saved.speechRate) > 0 ? Number(saved.speechRate) : .88,
+        rankingId: typeof saved.rankingId === 'string' ? saved.rankingId : '',
+        rankingToken: typeof saved.rankingToken === 'string' ? saved.rankingToken : '',
+        rankingName: typeof saved.rankingName === 'string' ? saved.rankingName : '',
       };
     }
     return empty;
   } catch {
     return empty;
+  }
+}
+
+function randomHex(bytes) {
+  const arr = new Uint8Array(bytes);
+  if (window.crypto?.getRandomValues) window.crypto.getRandomValues(arr);
+  else for (let i = 0; i < bytes; i++) arr[i] = Math.floor(Math.random() * 256);
+  return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function ensureRankingIdentity() {
+  if (!/^[0-9a-f]{32}$/.test(progress.rankingId) || !/^[0-9a-f]{64}$/.test(progress.rankingToken)) {
+    progress.rankingId = randomHex(16);
+    progress.rankingToken = randomHex(32);
+    persist();
+  }
+}
+
+function cleanNickname(raw) {
+  return String(raw || '').normalize('NFC').trim().replace(/\s+/gu, ' ');
+}
+
+function isValidNickname(name) {
+  return /^[\p{L}\p{N}][\p{L}\p{N} _-]{1,23}$/u.test(name);
+}
+
+function nickInitials(name) {
+  const cleaned = cleanNickname(name);
+  if (!cleaned) return '?';
+  const parts = cleaned.split(/[\s_-]+/).filter(Boolean);
+  if (parts.length >= 2) return (Array.from(parts[0])[0] + Array.from(parts[1])[0]).toUpperCase();
+  return Array.from(cleaned).slice(0, 2).join('').toUpperCase();
+}
+
+function pluralPoints(n) {
+  const lastTwo = n % 100;
+  const last = n % 10;
+  const word = lastTwo >= 11 && lastTwo <= 14 ? 'очков' : last === 1 ? 'очко' : last >= 2 && last <= 4 ? 'очка' : 'очков';
+  return `${n} ${word}`;
+}
+
+async function fetchLeaderboard() {
+  const res = await fetch(`${rankingApiBase}/api/leaderboard`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('ranking_unavailable');
+  const data = await res.json();
+  if (!Array.isArray(data?.players)) throw new Error('ranking_unavailable');
+  return data.players;
+}
+
+async function checkNicknameAvailable(alias) {
+  ensureRankingIdentity();
+  const q = `name=${encodeURIComponent(alias)}&player_id=${encodeURIComponent(progress.rankingId)}`;
+  try {
+    const res = await fetch(`${rankingApiBase}/api/leaderboard/check?${q}`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (typeof data?.available === 'boolean') return Boolean(data.valid && data.available);
+    }
+  } catch {
+    // Fallback below
+  }
+  const players = await fetchLeaderboard();
+  const low = alias.toLocaleLowerCase();
+  const ownLow = (progress.rankingName || '').toLocaleLowerCase();
+  return players.every(p => {
+    const pLow = String(p.name || '').toLocaleLowerCase();
+    return pLow !== low || (ownLow && pLow === ownLow);
+  });
+}
+
+async function publishRankingScore(alias, checkUnique = true) {
+  ensureRankingIdentity();
+  if (checkUnique) {
+    const free = await checkNicknameAvailable(alias);
+    if (!free) {
+      const err = new Error('name_taken');
+      err.code = 'name_taken';
+      throw err;
+    }
+  }
+  const lvl = levelMap.has(progress.level) ? progress.level : 'A1';
+  const res = await fetch(`${rankingApiBase}/api/leaderboard/${progress.rankingId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${progress.rankingToken}`,
+    },
+    body: JSON.stringify({ name: alias, level: lvl, points: Math.max(0, Math.floor(progress.xp || 0)) }),
+  });
+  if (res.status === 409) {
+    const err = new Error('name_taken');
+    err.code = 'name_taken';
+    throw err;
+  }
+  if (!res.ok) throw new Error('ranking_unavailable');
+}
+
+function scheduleRankingSync(delay = 2200) {
+  if (!progress.rankingName) return;
+  window.clearTimeout(rankingSyncTimer);
+  rankingSyncTimer = window.setTimeout(async () => {
+    if (rankingSyncBusy || !progress.rankingName) return;
+    rankingSyncBusy = true;
+    try {
+      await publishRankingScore(progress.rankingName, false);
+    } catch {
+      // Ignore offline sync errors quietly
+    } finally {
+      rankingSyncBusy = false;
+    }
+  }, delay);
+}
+
+const EXAM_PASS_PERCENT = 75;
+
+function nextLevelMeta(levelId) {
+  const idx = levelsMeta.findIndex(l => l.id === levelId);
+  return idx >= 0 && idx + 1 < levelsMeta.length ? levelsMeta[idx + 1] : null;
+}
+
+function isLevelLessonsComplete(levelId) {
+  const lvlTopics = topics.filter(t => t.level === levelId);
+  return lvlTopics.length > 0 && lvlTopics.every(t => t.words.every(w => Boolean(progress.words[w.id])));
+}
+
+function isLevelExamPassed(levelId) {
+  return Array.isArray(progress.passedExams) && progress.passedExams.includes(levelId);
+}
+
+function recordLevelExamPassed(levelId) {
+  if (!levelMap.has(levelId)) return 0;
+  if (!Array.isArray(progress.passedExams)) progress.passedExams = [];
+  if (progress.passedExams.includes(levelId)) return 0;
+  progress.passedExams.push(levelId);
+  const bonus = 60;
+  progress.xp += bonus;
+  persist();
+  scheduleRankingSync(800);
+  return bonus;
+}
+
+function advanceFromLevel(levelId) {
+  const next = nextLevelMeta(levelId);
+  if (!next) return;
+  progress.level = next.id;
+  filters.topicSearch = '';
+  filters.practiceTopic = '';
+  persist();
+  scheduleRankingSync(600);
+  announce(`Поздравляем! Ты перешёл на уровень ${next.id} — ${next.title}.`);
+  if (window.location.hash === '#overview' || !window.location.hash) {
+    activeRoute = '';
+    renderRoute({ focus: true });
+  } else {
+    window.location.hash = '#overview';
   }
 }
 
@@ -250,6 +416,7 @@ function recordActivity(xp) {
   progress.days[today] = (progress.days[today] || 0) + 1;
   progress.xp += xp;
   persist();
+  if (xp > 0) scheduleRankingSync();
 }
 
 function meter(value, max, label) {
@@ -330,12 +497,59 @@ function topicTile(topic) {
   </a>`;
 }
 
+function levelProgressionBannerHtml(curLevel, lvlTopics) {
+  const nextLvl = nextLevelMeta(curLevel);
+  const doneTopics = lvlTopics.filter(t => t.words.every(w => Boolean(progress.words[w.id]))).length;
+  const allDone = lvlTopics.length > 0 && doneTopics === lvlTopics.length;
+  const passed = isLevelExamPassed(curLevel);
+
+  if (allDone && passed) {
+    const title = nextLvl
+      ? `Уровень ${curLevel} завершён · Итоговая контрольная сдана ✓`
+      : 'Уровень C2 завершён · Финальная контрольная сдана ✓';
+    const desc = nextLvl
+      ? `Весь материал ${curLevel} успешно повторен. Теперь можно перейти на уровень ${nextLvl.id} («${nextLvl.title}»).`
+      : 'Поздравляем! Ты прошёл все темы и сдал финальную контрольную максимального уровня C2.';
+    return `<section class="panel level-banner passed theme-mint">
+      <div class="level-banner-body">${icon('trophy', 'tile-icon')}<div><h3>${title}</h3><p>${desc}</p></div></div>
+      <div class="level-banner-actions">
+        ${nextLvl ? `<button type="button" class="button primary small" data-action="advance-level" data-level="${curLevel}">${icon('play')}Перейти на ${nextLvl.id}</button>` : ''}
+        <a class="button secondary small" href="#exam/${curLevel}">${icon('repeat')}Повторить</a>
+      </div>
+    </section>`;
+  }
+
+  if (allDone) {
+    const title = `Все темы ${curLevel} пройдены! Сдай итоговую контрольную`;
+    const desc = nextLvl
+      ? `Кратко повтори материал всего уровня (${lvlTopics.length} заданий) и набери от ${EXAM_PASS_PERCENT}%, чтобы открыть переход на ${nextLvl.id}.`
+      : `Кратко повтори материал уровня C2 (${lvlTopics.length} заданий) и набери от ${EXAM_PASS_PERCENT}% для завершения курса.`;
+    return `<section class="panel level-banner ready theme-yellow">
+      <div class="level-banner-body">${icon('trophy', 'tile-icon')}<div><h3>${title}</h3><p>${desc}</p></div></div>
+      <div class="level-banner-actions">
+        <a class="button primary small" href="#exam/${curLevel}">${icon('trophy')}Итоговая контрольная</a>
+      </div>
+    </section>`;
+  }
+
+  const title = nextLvl
+    ? `Переход на ${nextLvl.id} · Итоговая контрольная ${curLevel}`
+    : 'Финал уровня C2 · Итоговая контрольная';
+  const desc = `Пройдено тем: ${doneTopics} из ${lvlTopics.length}. Пройди все темы уровня, затем сдай итоговую контрольную с кратким повторением${nextLvl ? ` — после этого появится кнопка перехода на ${nextLvl.id}.` : '.'}`;
+  const lvlTheme = levelMap.get(curLevel)?.theme || 'violet';
+  return `<section class="panel level-banner locked theme-${lvlTheme}">
+    <div class="level-banner-body">${icon('target', 'tile-icon')}<div style="flex:1"><h3>${title}</h3><p>${desc}</p>${meter(doneTopics, lvlTopics.length, 'Прогресс до итоговой контрольной')}</div></div>
+  </section>`;
+}
+
 function overview() {
   const curLevel = levelMap.has(progress.level) ? progress.level : 'A1';
   const lvlMeta = levelMap.get(curLevel);
   const lvlTopics = topics.filter(t => t.level === curLevel);
   const lvlWords = lvlTopics.flatMap(t => t.words);
   const firstIncomplete = lvlTopics.find(t => t.words.some(w => !progress.words[w.id]));
+  const nextLvl = nextLevelMeta(curLevel);
+  const examPassed = isLevelExamPassed(curLevel);
   const today = new Date();
   const dayIndex = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
   const word = lvlWords[dayIndex % lvlWords.length] || words[0];
@@ -344,6 +558,10 @@ function overview() {
   const startLabel = lvlWords.some(w => progress.words[w.id]) ? 'Продолжить урок' : 'Начать урок';
   const lead = firstIncomplete
     ? `<a class="button primary" href="#lesson/${firstIncomplete.id}">${icon('play')}${startLabel}</a>`
+    : !examPassed
+    ? `<a class="button primary" href="#exam/${curLevel}">${icon('trophy')}Итоговая контрольная · ${curLevel}</a>`
+    : nextLvl
+    ? `<button type="button" class="button primary" data-action="advance-level" data-level="${curLevel}">${icon('play')}Перейти на уровень ${nextLvl.id}</button>`
     : `<a class="button primary" href="#practice">${icon('bolt')}Тренировать слова</a>`;
 
   content.innerHTML = `
@@ -370,6 +588,7 @@ function overview() {
           <a class="text-link" href="#dictionary">${icon('book')}Все слова · ${words.length}</a>
         </div>
         ${levelSwitcherHtml(curLevel, 'set-level')}
+        ${levelProgressionBannerHtml(curLevel, lvlTopics)}
         <div class="topic-search"><input id="topic-search" type="search" placeholder="Поиск по темам и словам уровня ${curLevel}…" value="${esc(filters.topicSearch)}" autocomplete="off"></div>
         <div id="topics-grid" class="topics"></div>
       </section>
@@ -620,6 +839,7 @@ function practice() {
       <div>${icon('bolt', 'tile-icon')}<div><h2>Смешанная контрольная</h2><p>До 12 интерактивных заданий: сборка слов, конструктор фраз, блиц, перевод и письмо.</p></div></div>
       <a class="button primary" href="${count ? `#quiz/mixed${topicSuffix}` : `#lesson/${firstTopic.id}`}">${icon('play')}${count ? 'Начать контрольную' : 'Выучить первые слова'}</a>
     </section>
+    ${!selectedTopic ? levelProgressionBannerHtml(curLevel, lvlTopics) : ''}
     <div class="practice-grid">${exerciseFormats.map(format => {
       const audioBlocked = format.id === 'listen' && !audioAvailable;
       let hint = '';
@@ -667,11 +887,17 @@ function renderLesson() {
   const back = singleWord ? '#dictionary' : '#overview';
   const backLabel = singleWord ? 'К словарю' : 'К обзору';
   if (index >= queue.length) {
+    const levelReadyForExam = !singleWord && isLevelLessonsComplete(topic.level) && !isLevelExamPassed(topic.level);
+    const nextLvl = nextLevelMeta(topic.level);
+    const summaryText = levelReadyForExam
+      ? `Карточки пройдены: ${queue.length}. Поздравляем — все темы уровня ${topic.level} завершены! Пройди итоговую контрольную с кратким повторением${nextLvl ? `, чтобы открыть переход на ${nextLvl.id}` : ''}:`
+      : `Карточки пройдены: ${queue.length}. Выбери интерактивную тренировку, чтобы закрепить тему:`;
     content.innerHTML = sessionFrame(back, backLabel, topic.title, index, queue.length, `
-      <section class="panel results theme-mint">${icon('check', 'tile-icon')}<h2>${singleWord ? 'Карточка пройдена' : 'Урок завершён'}</h2>
-        <p>Карточки пройдены: ${queue.length}. Выбери интерактивную тренировку, чтобы закрепить тему:</p>
+      <section class="panel results theme-${levelReadyForExam ? 'yellow' : 'mint'}">${icon(levelReadyForExam ? 'trophy' : 'check', 'tile-icon')}<h2>${singleWord ? 'Карточка пройдена' : 'Урок завершён'}</h2>
+        <p>${summaryText}</p>
         <div class="session-actions">
-          <a class="button primary" href="#quiz/mixed/${topic.id}">${icon('bolt')}Контрольная</a>
+          ${levelReadyForExam ? `<a class="button primary" href="#exam/${topic.level}">${icon('trophy')}Итоговая контрольная · ${topic.level}</a>` : ''}
+          <a class="button ${levelReadyForExam ? 'secondary' : 'primary'}" href="#quiz/mixed/${topic.id}">${icon('bolt')}Контрольная</a>
           <a class="button secondary" href="#quiz/matching/${topic.id}">${icon('grid')}Найди пары</a>
           <a class="button secondary" href="#quiz/blitz/${topic.id}">${icon('flame')}Блиц</a>
           <a class="button secondary" href="${back}">${backLabel}</a>
@@ -764,7 +990,7 @@ function makeQuestions(queue, mode, scopePool) {
   const mixedFormats = shuffle(baseFormats);
 
   return queue.map((word, index) => {
-    const isMixed = ['mixed', 'review', 'sprint', 'favorites'].includes(mode);
+    const isMixed = ['mixed', 'review', 'sprint', 'favorites', 'level-exam'].includes(mode);
     let format = isMixed ? mixedFormats[index % mixedFormats.length] : mode;
     const gap = gapFor(word);
     if (format === 'context' && !gap) format = 'to-en';
@@ -792,6 +1018,110 @@ function makeQuestions(queue, mode, scopePool) {
     }
     return q;
   });
+}
+
+function showLevelExamIntro(levelId) {
+  stopBlitz();
+  const lvl = levelMap.get(levelId) || levelsMeta[0];
+  const nextLvl = nextLevelMeta(lvl.id);
+  const lvlTopics = topics.filter(t => t.level === lvl.id);
+  const lvlGrammar = grammarRules.filter(g => g.level === lvl.id);
+  const allDone = isLevelLessonsComplete(lvl.id);
+  const passedBefore = isLevelExamPassed(lvl.id);
+  const required = Math.ceil(lvlTopics.length * (EXAM_PASS_PERCENT / 100));
+
+  if (!allDone) {
+    const doneCount = lvlTopics.filter(t => t.words.every(w => Boolean(progress.words[w.id]))).length;
+    content.innerHTML = `<div class="session">
+      <a class="text-link" href="#overview">К обзору</a>
+      <section class="panel results theme-${lvl.theme}">
+        ${icon('target', 'tile-icon')}
+        <h2>Итоговая контрольная · ${lvl.id} пока закрыта</h2>
+        <p>Сначала пройди все темы уровня ${lvl.id}: сейчас пройдено ${doneCount} из ${lvlTopics.length}. После этого откроется краткое повторение, итоговая контрольная и переход${nextLvl ? ` на ${nextLvl.id}` : ''}.</p>
+        <div class="session-actions"><a class="button primary" href="#overview">${icon('play')}К темам уровня ${lvl.id}</a></div>
+      </section>
+    </div>`;
+    return;
+  }
+
+  const grammarHtml = lvlGrammar.map(g => `
+    <article class="exam-grammar-item">
+      <h3>${esc(g.title)}</h3>
+      <p>${esc(g.rule)}</p>
+      <div class="example">
+        <div><p lang="en">${esc(g.example)}</p><p>${esc(g.translation)}</p></div>
+        ${audioButton(g.example, 'Озвучить пример')}
+      </div>
+    </article>`).join('');
+
+  const wordsHtml = lvlTopics.map(t => {
+    const sample = t.words.find(w => progress.words[w.id]?.difficult || wordStatus(w) === 'due')
+      || t.words.find(w => wordStatus(w) !== 'mastered')
+      || t.words[0];
+    return `<div class="exam-word-item theme-${t.theme}">
+      <div>
+        <div class="exam-word-topic">${esc(t.title)}</div>
+        <strong lang="en">${esc(sample.en)}</strong>
+        <span>${esc(sample.ru)}</span>
+      </div>
+      ${audioButton(sample.en, `Прослушать ${sample.en}`)}
+    </div>`;
+  }).join('');
+
+  const goalCopy = nextLvl
+    ? `В контрольной ${lvlTopics.length} заданий — по одному из каждой темы уровня ${lvl.id} в разных форматах. Набери минимум ${required} из ${lvlTopics.length} (${EXAM_PASS_PERCENT}%), чтобы открыть кнопку «Перейти на уровень ${nextLvl.id}».`
+    : `В финальной работе ${lvlTopics.length} заданий — по одному из каждой темы уровня C2. Порог зачёта: ${required} из ${lvlTopics.length} (${EXAM_PASS_PERCENT}%).`;
+
+  content.innerHTML = `<div class="session exam-intro">
+    <a class="text-link" href="#overview">К обзору</a>
+    <section class="panel exam-hero theme-yellow">
+      <div class="eyebrow">Итоговая контрольная · ${lvl.id} ${lvl.title}</div>
+      <h1>Краткое повторение перед контрольной</h1>
+      <p>${goalCopy}</p>
+      <p class="exam-bonus">${passedBefore ? `Экзамен уровня ${lvl.id} уже сдан ✓ — можешь освежить знания и пройти его снова.` : 'Бонус за первую успешную сдачу: +60 XP.'}</p>
+      <div class="session-actions">
+        <button type="button" class="button primary" data-action="start-level-exam" data-level="${lvl.id}">${icon('play')}Начать итоговую контрольную</button>
+        ${passedBefore && nextLvl ? `<button type="button" class="button secondary" data-action="advance-level" data-level="${lvl.id}">${icon('trophy')}Перейти на уровень ${nextLvl.id}</button>` : ''}
+      </div>
+    </section>
+    ${lvlGrammar.length ? `<section class="panel exam-section">
+      <h2>1. Ключевая грамматика уровня ${lvl.id}</h2>
+      <p class="exam-section-sub">Быстро освежи главные правила перед контрольной.</p>
+      <div class="exam-grammar-list">${grammarHtml}</div>
+    </section>` : ''}
+    <section class="panel exam-section">
+      <h2>2. Опорные слова по всем ${lvlTopics.length} темам ${lvl.id}</h2>
+      <p class="exam-section-sub">По одному важному слову из каждой темы — пробегись глазами и прослушай сложные.</p>
+      <div class="exam-words-grid">${wordsHtml}</div>
+      <div class="session-actions">
+        <button type="button" class="button primary" data-action="start-level-exam" data-level="${lvl.id}">${icon('play')}Я повторил — начать контрольную</button>
+        <a class="button secondary" href="#overview">К обзору</a>
+      </div>
+    </section>
+  </div>`;
+}
+
+function startLevelExam(levelId) {
+  stopBlitz();
+  const lvlTopics = shuffle(topics.filter(t => t.level === levelId));
+  const levelWords = lvlTopics.flatMap(t => t.words);
+  const queue = lvlTopics.map(t => {
+    const priority = t.words.filter(w => progress.words[w.id]?.difficult || wordStatus(w) === 'due');
+    const unmastered = priority.length ? priority : t.words.filter(w => wordStatus(w) !== 'mastered');
+    const pool = unmastered.length ? unmastered : t.words;
+    return pool[Math.floor(Math.random() * pool.length)];
+  });
+  const questions = makeQuestions(queue, 'level-exam', levelWords);
+  session = {
+    kind: 'quiz', mode: 'level-exam', topic: null, examLevelId: levelId,
+    examBonusRecorded: false, examBonusXp: 0,
+    questions, index: 0, score: 0, xpEarned: 0,
+    streak: 0, bestStreak: 0, mistakes: [], answer: null,
+    pickedTokens: [], hintCount: 0,
+    matchLeft: null, matchRight: null, matchDone: [], matchErrors: [], matchBadPair: null,
+  };
+  renderQuiz();
+  window.scrollTo(0, 0);
 }
 
 function startQuiz(mode, topic, repeatWords) {
@@ -869,13 +1199,62 @@ function resetQuestionUi() {
 
 function renderQuiz() {
   stopBlitz();
-  const { mode, topic, questions, index, score, xpEarned, streak, bestStreak, mistakes, answer } = session;
+  const { mode, topic, examLevelId, questions, index, score, xpEarned, streak, bestStreak, mistakes, answer } = session;
+  const isExam = mode === 'level-exam' && Boolean(examLevelId);
   const fmtInfo = exerciseFormats.find(f => f.id === mode);
-  const title = (mode === 'mixed' ? 'Смешанная контрольная' : fmtInfo.title) + (topic ? ` · ${topic.title}` : '');
-  const back = topic ? `#lesson/${topic.id}` : '#practice';
-  const backLabel = topic ? 'К уроку' : 'К тренировкам';
+  const title = isExam
+    ? `Итоговая контрольная · ${examLevelId}`
+    : (mode === 'mixed' ? 'Смешанная контрольная' : fmtInfo.title) + (topic ? ` · ${topic.title}` : '');
+  const back = isExam ? '#overview' : topic ? `#lesson/${topic.id}` : '#practice';
+  const backLabel = isExam ? 'К обзору' : topic ? 'К уроку' : 'К тренировкам';
 
   if (index >= questions.length) {
+    if (isExam) {
+      const required = Math.ceil(questions.length * (EXAM_PASS_PERCENT / 100));
+      const passed = questions.length > 0 && score >= required;
+      const percent = questions.length ? Math.round(score * 100 / questions.length) : 0;
+      const nextLvl = nextLevelMeta(examLevelId);
+      if (passed && !session.examBonusRecorded) {
+        session.examBonusRecorded = true;
+        session.examBonusXp = recordLevelExamPassed(examLevelId);
+      }
+      const totalXp = xpEarned + (session.examBonusXp || 0);
+      if (passed) {
+        const bonusNote = session.examBonusXp ? ` (включая +${session.examBonusXp} XP за экзамен)` : '';
+        const congrats = nextLvl
+          ? `Отличная работа! Весь материал уровня ${examLevelId} успешно повторен. Теперь открыт переход на уровень ${nextLvl.id} («${nextLvl.title}»).`
+          : 'Потрясающе! Ты прошёл все темы и сдал финальную контрольную максимального уровня C2!';
+        const primaryBtn = nextLvl
+          ? `<button class="button primary" type="button" data-action="advance-level" data-level="${examLevelId}">${icon('play')}Перейти на уровень ${nextLvl.id}</button>`
+          : `<a class="button primary" href="#progress">${icon('trophy')}Смотреть прогресс</a>`;
+        content.innerHTML = sessionFrame(back, backLabel, title, index, questions.length, `
+          <section class="panel results exam-passed theme-mint">${icon('trophy', 'tile-icon')}
+            <h2>Итоговая контрольная ${examLevelId} сдана!</h2>
+            <p>Результат: ${score} из ${questions.length} (${percent}%) · +${totalXp} XP${bonusNote}${bestStreak >= 2 ? ` · Лучшая серия: x${bestStreak}` : ''}</p>
+            <p style="color:var(--ink)">${congrats}</p>
+            ${mistakes.length ? `<ul>${mistakes.map(w => `<li><strong lang="en">${esc(w.en)}</strong> — ${esc(w.ru)}</li>`).join('')}</ul>` : ''}
+            <div class="session-actions">
+              ${primaryBtn}
+              ${mistakes.length ? '<button class="button secondary" type="button" data-action="repeat-exam-mistakes">Повторить ошибки</button>' : ''}
+              <a class="button secondary" href="#overview">К обзору</a>
+            </div>
+          </section>`);
+        return;
+      }
+      content.innerHTML = sessionFrame(back, backLabel, title, index, questions.length, `
+        <section class="panel results theme-peach">${icon('repeat', 'tile-icon')}
+          <h2>Итоговая контрольная пока не сдана</h2>
+          <p>Результат: ${score} из ${questions.length} (${percent}%). Для зачёта и открытия перехода${nextLvl ? ` на уровень ${nextLvl.id}` : ''} нужно минимум ${required} из ${questions.length} (${EXAM_PASS_PERCENT}%).</p>
+          ${mistakes.length ? `<ul>${mistakes.map(w => `<li><strong lang="en">${esc(w.en)}</strong> — ${esc(w.ru)}</li>`).join('')}</ul>` : ''}
+          <div class="session-actions">
+            <button class="button primary" type="button" data-action="retake-level-exam" data-level="${examLevelId}">${icon('repeat')}Пересдать контрольную</button>
+            ${mistakes.length ? '<button class="button secondary" type="button" data-action="repeat-exam-mistakes">Повторить ошибки</button>' : ''}
+            <a class="button secondary" href="#overview">К обзору</a>
+          </div>
+        </section>`);
+      return;
+    }
+
     const finishedReview = mode === 'review' && !words.some(w => wordStatus(w) === 'due');
     let next = '<button class="button primary" type="button" data-action="new-quiz">Ещё тренировка</button>';
     if (mistakes.length) next = '<button class="button primary" type="button" data-action="repeat-mistakes">Повторить ошибки</button>';
@@ -900,8 +1279,9 @@ function renderQuiz() {
   const isAudio = format === 'listen';
   const isContext = format === 'context';
   const prompt = isAudio ? 'Что ты услышал?' : isContext ? q.gap : toEnglish ? word.ru : word.en;
-  const instruction = isAudio ? 'Аудирование' : format === 'type' ? 'Напиши по-английски'
-    : isContext ? 'Выбери слово для пропуска' : toEnglish ? 'Выбери английское слово' : 'Выбери перевод';
+  const topicTag = isExam && word.topicId ? ` · ${topicById.get(word.topicId).title}` : '';
+  const instruction = (isAudio ? 'Аудирование' : format === 'type' ? 'Напиши по-английски'
+    : isContext ? 'Выбери слово для пропуска' : toEnglish ? 'Выбери английское слово' : 'Выбери перевод') + topicTag;
 
   const optionsHtml = options.map((option, pos) => {
     const st = !answer ? '' : option === word ? ' correct' : option.id === answer.picked ? ' wrong' : '';
@@ -983,8 +1363,9 @@ function renderMatching(q, back, backLabel, title) {
 function renderBuilder(q, back, backLabel, title) {
   const { pickedTokens, answer, index, questions, streak } = session;
   const isSentence = q.format === 'sentence';
-  const eyebrow = isSentence ? 'Конструктор фраз · Собери предложение'
-    : q.multiWord ? 'Собери выражение из частей' : 'Собери слово из букв';
+  const topicTag = session.examLevelId && q.word.topicId ? ` · ${topicById.get(q.word.topicId).title}` : '';
+  const eyebrow = (isSentence ? 'Конструктор фраз · Собери предложение'
+    : q.multiWord ? 'Собери выражение из частей' : 'Собери слово из букв') + topicTag;
   const prompt = isSentence ? q.word.exampleRu : q.word.ru;
   const trayHtml = pickedTokens.length
     ? pickedTokens.map((tokIdx, pos) => `<button type="button" class="tile-chip picked" data-action="unpick-token" data-pos="${pos}"${answer ? ' disabled' : ''}>${esc(q.tokens[tokIdx])}</button>`).join('')
@@ -1010,10 +1391,11 @@ function renderBuilder(q, back, backLabel, title) {
 
 function renderBlitz(q, back, backLabel, title) {
   const { answer, index, questions, streak } = session;
+  const topicTag = session.examLevelId && q.word.topicId ? ` · ${topicById.get(q.word.topicId).title}` : '';
   content.innerHTML = sessionFrame(back, backLabel, title, index, questions.length, `
     <section class="panel question">
       <div class="blitz-head">
-        <div class="eyebrow">Блиц на время · Верный ли перевод?</div>
+        <div class="eyebrow">Блиц на время · Верный ли перевод?${topicTag}</div>
         <div class="blitz-time" id="blitz-time">${answer ? (answer.timedOut ? 'Время вышло' : 'Принято') : '8.0 с'}</div>
       </div>
       <div class="blitz-bar"><span id="blitz-bar-fill"></span></div>
@@ -1185,10 +1567,11 @@ function showProgress() {
     const lvlWords = words.filter(w => w.level === lvl.id);
     const seen = lvlWords.filter(w => progress.words[w.id]).length;
     const done = lvlWords.filter(w => wordStatus(w) === 'mastered').length;
+    const examBadge = isLevelExamPassed(lvl.id) ? ' · ✓ Экзамен сдан' : '';
     return `<button type="button" class="level-card theme-${lvl.theme}" data-action="jump-level" data-level="${lvl.id}">
       <div class="level-card-head"><strong>${lvl.id} · ${lvl.title}</strong><span>${seen}/${lvlWords.length}</span></div>
       ${meter(seen, lvlWords.length, lvl.id)}
-      <small>Закреплено слов: ${done}</small>
+      <small>Закреплено слов: ${done}${examBadge}</small>
     </button>`;
   }).join('');
 
@@ -1204,6 +1587,220 @@ function showProgress() {
     <div class="actions" style="margin-top:16px">
       <a class="button secondary" href="#settings">${icon('settings')}Настройки и цвета сайта</a>
     </div>`;
+}
+
+function showNicknameSetup(isRename = false) {
+  const curLevel = levelMap.has(progress.level) ? progress.level : 'A1';
+  const lvlMeta = levelMap.get(curLevel);
+  const current = progress.rankingName || '';
+  content.innerHTML = `<div class="nickname-shell">
+    ${isRename ? '<a class="text-link" href="#ranking">← Назад к рейтингу</a>' : ''}
+    <section class="panel nickname-card">
+      <div class="hero-label eyebrow">${icon(isRename ? 'user' : 'trophy')} ${isRename ? 'Профиль игрока' : 'Добро пожаловать в Wordspace'}</div>
+      <h1>${isRename ? 'Сменить ник в рейтинге' : 'Выбери свой ник в игре'}</h1>
+      <p class="nickname-desc">${isRename
+        ? 'Придумай новый уникальный ник — он закрепится за тобой и будет недоступен другим игрокам. Все очки сохранятся.'
+        : 'Твой ник закрепится только за тобой и будет недоступен другим игрокам. С ним ты сразу появишься в общем рейтинге Wordspace.'}</p>
+      <div class="nick-preview theme-${lvlMeta.theme}">
+        <div class="rank-avatar" id="nick-preview-avatar">${esc(nickInitials(current || 'WS'))}</div>
+        <div class="nick-preview-info">
+          <strong id="nick-preview-name">${esc(current || 'Твой ник')}</strong>
+          <span>${curLevel} · ${lvlMeta.title} · ${pluralPoints(progress.xp || 0)}</span>
+        </div>
+        <span class="nick-badge">В рейтинге</span>
+      </div>
+      <form class="nick-form" id="nick-form" data-rename="${isRename ? '1' : '0'}">
+        <label>Твой уникальный ник
+          <input id="nick-input" name="nickname" maxlength="24" autocomplete="nickname" placeholder="Например, OrbitMaster" value="${esc(current)}" required>
+        </label>
+        <p class="nick-status" id="nick-status" role="status">От 2 до 24 символов: буквы, цифры, пробел, дефис или _.</p>
+        <div class="session-actions">
+          <button type="submit" class="button primary" id="nick-submit">${icon('play')}${isRename ? 'Сохранить ник' : 'Закрепить ник и войти'}</button>
+          <button type="button" class="button secondary" id="nick-offline" data-action="nick-offline" hidden>Продолжить без сети</button>
+          ${isRename ? '<a class="button secondary" href="#ranking">Отмена</a>' : ''}
+        </div>
+      </form>
+    </section>
+  </div>`;
+  const input = content.querySelector('#nick-input');
+  input?.focus();
+}
+
+function renderRankingContent() {
+  const selfEl = content.querySelector('#ranking-self');
+  const boardEl = content.querySelector('#ranking-board');
+  const totalEl = content.querySelector('#ranking-total');
+  const pillsEl = content.querySelector('#ranking-level-pills');
+  if (!boardEl) return;
+
+  if (pillsEl) {
+    pillsEl.innerHTML = `<button type="button" class="level-pill${!filters.rankingLevel ? ' active' : ''}" data-action="ranking-level" data-level="">Все уровни</button>` +
+      levelsMeta.map(l => `<button type="button" class="level-pill${filters.rankingLevel === l.id ? ' active' : ''}" data-action="ranking-level" data-level="${l.id}">${l.id}</button>`).join('');
+  }
+
+  if (!rankingCache) return;
+  const players = rankingCache;
+  const myName = progress.rankingName || '';
+  const myLow = myName.toLocaleLowerCase();
+  if (totalEl) totalEl.textContent = `Все игроки Wordspace · Участников: ${players.length} · Автообновление включено`;
+
+  const myIndex = players.findIndex(p => String(p.name || '').toLocaleLowerCase() === myLow);
+  const myLvlId = levelMap.has(progress.level) ? progress.level : 'A1';
+  const myLvl = levelMap.get(myLvlId);
+  const myPoints = myIndex >= 0 ? Math.max(players[myIndex].points, progress.xp || 0) : (progress.xp || 0);
+
+  let selfSub = 'Твой результат синхронизируется с общим рейтингом.';
+  let chaseHtml = '';
+  if (myIndex === 0) {
+    selfSub = 'Ты на 1-м месте — лидер Wordspace!';
+  } else if (myIndex > 0) {
+    const above = players[myIndex - 1];
+    const diff = Math.max(1, above.points - myPoints + 1);
+    selfSub = `До #${myIndex} (${above.name}) осталось ${pluralPoints(diff)}`;
+    chaseHtml = meter(myPoints, Math.max(1, above.points), 'До следующего места');
+  }
+  if (selfEl) {
+    selfEl.innerHTML = `<section class="panel ranking-self theme-${myIndex === 0 ? 'yellow' : myLvl.theme}">
+      <div class="rank-avatar lg">${esc(nickInitials(myName || 'WS'))}</div>
+      <div class="ranking-self-mid">
+        <div class="ranking-name-row"><strong>${esc(myName)}</strong><span class="me-pill">Это ты</span></div>
+        <p>${esc(selfSub)}</p>
+        ${chaseHtml}
+      </div>
+      <span class="lvl-pill theme-${myLvl.theme}">${myLvl.id}</span>
+      <div class="ranking-self-place">
+        <strong>${myIndex >= 0 ? `#${myIndex + 1}` : '—'}</strong>
+        <span>${pluralPoints(myPoints)}</span>
+      </div>
+    </section>`;
+  }
+
+  if (!players.length) {
+    boardEl.innerHTML = '<div class="panel empty"><h3>Рейтинг пока пуст</h3><p>Как только игроки выберут ник, они сразу появятся здесь.</p></div>';
+    return;
+  }
+
+  const maxPoints = Math.max(1, players[0].points);
+  const q = normalize(filters.rankingSearch);
+  const filtered = Boolean(q || filters.rankingLevel);
+
+  const rowHtml = (p, place, animIdx) => {
+    const isMe = String(p.name || '').toLocaleLowerCase() === myLow;
+    const meta = levelMap.get(p.level) || levelsMeta[0];
+    const pct = Math.max(4, Math.round(100 * p.points / maxPoints));
+    const delay = animIdx < 24 ? ` style="animation-delay:${animIdx * 28}ms"` : '';
+    const rankCls = place <= 3 ? ` top-${place}` : '';
+    return `<article class="panel ranking-row${isMe ? ' is-me' : ''} theme-${meta.theme}"${delay}>
+      <span class="ranking-pos${rankCls}">#${place}</span>
+      <div class="rank-avatar">${esc(nickInitials(p.name))}</div>
+      <div class="ranking-who">
+        <div class="ranking-name-row"><strong>${esc(p.name)}</strong>${isMe ? '<span class="me-pill">Ты</span>' : ''}</div>
+        <div class="ranking-bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <span class="lvl-pill theme-${meta.theme}">${esc(meta.id)}</span>
+      <div class="ranking-pts">${pluralPoints(p.points)}</div>
+    </article>`;
+  };
+
+  if (!filtered) {
+    const podiumOrder = players.length === 1 ? [0] : players.length === 2 ? [1, 0] : [1, 0, 2];
+    const podiumHtml = `<section class="ranking-podium">${podiumOrder.map((idx, posIdx) => {
+      const p = players[idx];
+      const place = idx + 1;
+      const isMe = String(p.name || '').toLocaleLowerCase() === myLow;
+      const meta = levelMap.get(p.level) || levelsMeta[0];
+      const delay = place === 1 ? 60 : place === 2 ? 130 : 200;
+      return `<article class="panel podium-card place-${place}${isMe ? ' is-me' : ''}" style="animation-delay:${delay}ms">
+        <span class="podium-badge">${place === 1 ? icon('crown') : ''}${place} место</span>
+        <div class="podium-avatar">${esc(nickInitials(p.name))}</div>
+        <h3>${esc(p.name)}</h3>
+        ${isMe ? '<span class="me-pill">Это ты ★</span>' : ''}
+        <span class="lvl-pill theme-${meta.theme}">${esc(meta.id)}</span>
+        <strong class="podium-pts">${pluralPoints(p.points)}</strong>
+      </article>`;
+    }).join('')}</section>`;
+
+    const rest = players.slice(3);
+    const listHtml = rest.length
+      ? `<div class="ranking-list-head"><h2>Все игроки</h2><span>С 4 по ${players.length} место</span></div>
+         <div class="ranking-list">${rest.map((p, i) => rowHtml(p, i + 4, i)).join('')}</div>`
+      : '';
+    boardEl.innerHTML = podiumHtml + listHtml;
+    return;
+  }
+
+  const matched = [];
+  players.forEach((p, idx) => {
+    const lvlOk = !filters.rankingLevel || p.level === filters.rankingLevel;
+    const nameOk = !q || normalize(p.name).includes(q);
+    if (lvlOk && nameOk) matched.push({ place: idx + 1, player: p });
+  });
+  boardEl.innerHTML = `<div class="ranking-list-head">
+      <h2>Найдено игроков: ${matched.length} из ${players.length}</h2>
+      <button type="button" class="text-link" data-action="clear-ranking-filter">Сбросить фильтр</button>
+    </div>` + (matched.length
+      ? `<div class="ranking-list">${matched.map((item, i) => rowHtml(item.player, item.place, i)).join('')}</div>`
+      : '<div class="panel empty"><p>Игроки по такому запросу не найдены.</p></div>');
+}
+
+async function loadRankingData() {
+  const btn = content.querySelector('#ranking-refresh');
+  const boardEl = content.querySelector('#ranking-board');
+  const totalEl = content.querySelector('#ranking-total');
+  if (btn) btn.disabled = true;
+  if (!rankingCache && boardEl) {
+    boardEl.innerHTML = '<div class="panel empty"><h3>Загружаем рейтинг…</h3><p>Синхронизируем твой результат и получаем список всех игроков.</p></div>';
+  }
+  try {
+    if (progress.rankingName) {
+      try { await publishRankingScore(progress.rankingName, false); } catch { /* ignore */ }
+    }
+    const players = await fetchLeaderboard();
+    if (activeRoute !== 'ranking') return;
+    rankingCache = players;
+    renderRankingContent();
+  } catch {
+    if (activeRoute !== 'ranking') return;
+    if (totalEl) totalEl.textContent = 'Не удалось подключиться к серверу рейтинга.';
+    if (!rankingCache && boardEl) {
+      boardEl.innerHTML = `<div class="panel empty"><h3>Рейтинг сейчас недоступен</h3><p>Проверь интернет-соединение и попробуй обновить таблицу.</p>
+        <div class="session-actions"><button type="button" class="button primary" data-action="refresh-ranking">${icon('repeat')}Попробовать снова</button></div></div>`;
+    } else {
+      announce('Не удалось обновить рейтинг — показаны последние загруженные данные.');
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function showRanking() {
+  if (!progress.rankingName) {
+    pendingRouteAfterNick = '#ranking';
+    showNicknameSetup(false);
+    return;
+  }
+  content.innerHTML = `
+    <section class="panel ranking-hero">
+      <div class="ranking-hero-left">
+        ${icon('trophy', 'tile-icon')}
+        <div>
+          <h1>Общий рейтинг игроков</h1>
+          <p id="ranking-total">Загружаем всех игроков Wordspace…</p>
+        </div>
+      </div>
+      <div class="ranking-hero-actions">
+        <button type="button" class="button secondary small" id="ranking-refresh" data-action="refresh-ranking">${icon('repeat')}Обновить</button>
+        <button type="button" class="button secondary small" data-action="rename-nick">${icon('user')}Сменить ник</button>
+      </div>
+    </section>
+    <div id="ranking-self"></div>
+    <div class="ranking-filters">
+      <label class="ranking-search-field">Поиск по нику<input id="ranking-search" type="search" placeholder="Введи ник игрока…" value="${esc(filters.rankingSearch)}" autocomplete="off"></label>
+      <div class="level-bar" id="ranking-level-pills"></div>
+    </div>
+    <div id="ranking-board"></div>`;
+  if (rankingCache) renderRankingContent();
+  loadRankingData();
 }
 
 function showSettings() {
@@ -1276,21 +1873,33 @@ function renderRoute({ focus = true } = {}) {
   session = null;
   const [page, key, topicKey] = next.split('/');
   const selectedTab = ['dictionary', 'card'].includes(page) ? 'dictionary'
-    : ['practice', 'quiz'].includes(page) ? 'practice'
+    : ['practice', 'quiz', 'exam'].includes(page) ? 'practice'
     : page === 'grammar' ? 'grammar'
+    : page === 'ranking' ? 'ranking'
     : page === 'settings' ? 'settings'
     : page === 'progress' ? 'progress' : 'overview';
   for (const link of nav) {
     if (link.dataset.nav === selectedTab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  if (!progress.rankingName) {
+    pendingRouteAfterNick = `#${next}`;
+    showNicknameSetup(false);
+    if (focus) {
+      window.scrollTo(0, 0);
+      content.focus({ preventScroll: true });
+    }
+    return;
+  }
   const topic = topicById.get(key);
   const word = wordById.get(key);
   if (page === 'dictionary') dictionary(key);
   else if (page === 'practice') practice();
   else if (page === 'grammar') grammar();
+  else if (page === 'ranking') showRanking();
   else if (page === 'settings') showSettings();
   else if (page === 'progress') showProgress();
+  else if (page === 'exam') showLevelExamIntro(levelMap.has(key) ? key : (levelMap.has(progress.level) ? progress.level : 'A1'));
   else if (page === 'lesson' && topic) startLesson(topic);
   else if (page === 'card' && word) startLesson(topicById.get(word.topicId), word);
   else if (page === 'quiz' && (key === 'mixed' || exerciseFormats.some(format => format.id === key))) startQuiz(key, topicById.get(topicKey));
@@ -1379,7 +1988,10 @@ content.addEventListener('click', event => {
         const keepGoal = progress.dailyGoal;
         const keepRate = progress.speechRate;
         const keepAuto = progress.autoSpeak;
-        progress = { words: {}, days: {}, favorites: [], xp: 0, correct: 0, answers: 0, level: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate };
+        const keepRankId = progress.rankingId;
+        const keepRankToken = progress.rankingToken;
+        const keepRankName = progress.rankingName;
+        progress = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate, rankingId: keepRankId, rankingToken: keepRankToken, rankingName: keepRankName };
         persist();
         announce('Локальный прогресс очищен.');
         showSettings();
@@ -1452,6 +2064,54 @@ content.addEventListener('click', event => {
       renderQuiz();
       content.querySelector('.results .primary, .answer-field input, [data-action="play-question"], .option')?.focus({ preventScroll: true });
       break;
+    case 'refresh-ranking':
+      loadRankingData();
+      break;
+    case 'rename-nick':
+      showNicknameSetup(true);
+      break;
+    case 'ranking-level':
+      filters.rankingLevel = button.dataset.level;
+      renderRankingContent();
+      break;
+    case 'clear-ranking-filter':
+      filters.rankingSearch = '';
+      filters.rankingLevel = '';
+      {
+        const inp = content.querySelector('#ranking-search');
+        if (inp) inp.value = '';
+      }
+      renderRankingContent();
+      break;
+    case 'nick-offline': {
+      const inp = content.querySelector('#nick-input');
+      const alias = cleanNickname(inp?.value);
+      if (!isValidNickname(alias)) return;
+      ensureRankingIdentity();
+      progress.rankingName = alias;
+      persist();
+      announce(`Ник «${alias}» сохранён локально и отправится в рейтинг при подключении.`);
+      const dest = pendingRouteAfterNick || '#overview';
+      pendingRouteAfterNick = '';
+      activeRoute = '';
+      if (window.location.hash !== dest) window.location.hash = dest;
+      else renderRoute({ focus: true });
+      break;
+    }
+    case 'start-level-exam':
+      startLevelExam(button.dataset.level);
+      break;
+    case 'retake-level-exam':
+      showLevelExamIntro(button.dataset.level);
+      window.scrollTo(0, 0);
+      break;
+    case 'advance-level':
+      advanceFromLevel(button.dataset.level);
+      break;
+    case 'repeat-exam-mistakes':
+      startQuiz('review', null, session.mistakes);
+      content.focus({ preventScroll: true });
+      break;
     case 'repeat-mistakes':
       startQuiz(session.mode, session.topic, session.mistakes);
       content.focus({ preventScroll: true });
@@ -1474,6 +2134,24 @@ content.addEventListener('input', event => {
   } else if (event.target.id === 'grammar-search') {
     filters.grammarSearch = event.target.value;
     renderGrammarResults();
+  } else if (event.target.id === 'ranking-search') {
+    filters.rankingSearch = event.target.value;
+    renderRankingContent();
+  } else if (event.target.id === 'nick-input') {
+    const val = cleanNickname(event.target.value);
+    const nameEl = content.querySelector('#nick-preview-name');
+    const avaEl = content.querySelector('#nick-preview-avatar');
+    const stEl = content.querySelector('#nick-status');
+    const offBtn = content.querySelector('#nick-offline');
+    if (nameEl) nameEl.textContent = val || 'Твой ник';
+    if (avaEl) avaEl.textContent = nickInitials(val || 'WS');
+    if (offBtn) offBtn.hidden = true;
+    if (stEl) {
+      stEl.className = 'nick-status';
+      if (!val) stEl.textContent = 'От 2 до 24 символов: буквы, цифры, пробел, дефис или _.';
+      else if (!isValidNickname(val)) { stEl.classList.add('warn'); stEl.textContent = 'Нужно от 2 до 24 символов (буквы, цифры, пробел, дефис или _), начинаться с буквы или цифры.'; }
+      else { stEl.classList.add('ok'); stEl.textContent = 'Формат подходит — нажми кнопку, чтобы проверить уникальность и закрепить ник.'; }
+    }
   }
 });
 
@@ -1491,7 +2169,51 @@ content.addEventListener('change', event => {
   renderDictionaryResults();
 });
 
-content.addEventListener('submit', event => {
+content.addEventListener('submit', async event => {
+  if (event.target.id === 'nick-form') {
+    event.preventDefault();
+    const form = event.target;
+    const isRename = form.dataset.rename === '1';
+    const input = form.querySelector('#nick-input');
+    const submitBtn = form.querySelector('#nick-submit');
+    const statusEl = form.querySelector('#nick-status');
+    const offlineBtn = form.querySelector('#nick-offline');
+    const alias = cleanNickname(input?.value);
+    if (!isValidNickname(alias)) {
+      if (statusEl) { statusEl.className = 'nick-status warn'; statusEl.textContent = 'В нике нужно от 2 до 24 букв, цифр, пробелов, дефисов или _.'; }
+      input?.focus();
+      return;
+    }
+    if (submitBtn) submitBtn.disabled = true;
+    if (input) input.disabled = true;
+    if (offlineBtn) offlineBtn.hidden = true;
+    if (statusEl) { statusEl.className = 'nick-status'; statusEl.textContent = `Проверяем, свободен ли ник «${alias}», и регистрируем в рейтинге…`; }
+    try {
+      const sameAsOwn = Boolean(progress.rankingName && progress.rankingName.toLocaleLowerCase() === alias.toLocaleLowerCase());
+      await publishRankingScore(alias, !sameAsOwn);
+      progress.rankingName = alias;
+      rankingCache = null;
+      persist();
+      announce(isRename ? `Ник обновлён: «${alias}» закреплён за тобой!` : `Добро пожаловать, ${alias}! Ты добавлен в общий рейтинг.`);
+      const dest = isRename ? '#ranking' : (pendingRouteAfterNick || '#overview');
+      pendingRouteAfterNick = '';
+      activeRoute = '';
+      if (window.location.hash !== dest) window.location.hash = dest;
+      else renderRoute({ focus: true });
+    } catch (err) {
+      if (err?.code === 'name_taken') {
+        if (statusEl) { statusEl.className = 'nick-status error'; statusEl.textContent = `Ник «${alias}» уже занят другим игроком! Придумай другой уникальный ник.`; }
+        if (submitBtn) submitBtn.disabled = false;
+        if (input) { input.disabled = false; input.focus(); input.select(); }
+      } else {
+        if (statusEl) { statusEl.className = 'nick-status warn'; statusEl.textContent = 'Сервер рейтинга сейчас недоступен — не удалось проверить уникальность ника.'; }
+        if (submitBtn) submitBtn.disabled = false;
+        if (input) input.disabled = false;
+        if (!isRename && offlineBtn) offlineBtn.hidden = false;
+      }
+    }
+    return;
+  }
   if (!event.target.classList.contains('answer-field')) return;
   event.preventDefault();
   const input = event.target.elements.answer;
@@ -1591,4 +2313,5 @@ for (const element of document.querySelectorAll('[data-icon]')) element.innerHTM
 if (audioAvailable) window.speechSynthesis.getVoices();
 applyTheme(progress.theme);
 updateHeader();
+if (progress.rankingName) scheduleRankingSync(500);
 renderRoute({ focus: false });

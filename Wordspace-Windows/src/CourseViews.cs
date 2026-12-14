@@ -553,7 +553,9 @@ namespace Wordspace
                 }, "Tile");
                 tile.Padding = new Thickness(12);
                 tile.Margin = new Thickness(4);
-                tile.Content = Stack(head, meter, Caption("Закреплено: " + mastered, 5));
+                bool examDone = progress.IsLevelExamPassed(lvl.Id);
+                string footer = "Закреплено: " + mastered + (examDone ? " · ✓ Экзамен сдан" : "");
+                tile.Content = Stack(head, meter, Caption(footer, 5));
                 grid.Children.Add(tile);
             }
             var card = Card(Stack(Text("Прогресс по уровням A1–C2", 19, null, true),

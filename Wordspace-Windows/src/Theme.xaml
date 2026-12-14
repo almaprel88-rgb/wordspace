@@ -199,7 +199,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
           <Border x:Name="BoxBorder" CornerRadius="12" Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
             <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"
                           HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
           </Border>
@@ -219,20 +219,22 @@
 
   <Style x:Key="ChatInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
     <Setter Property="Background" Value="{DynamicResource Field}"/>
-    <Setter Property="Padding" Value="15,10"/>
+    <Setter Property="Padding" Value="16,11"/>
     <Setter Property="MinHeight" Value="46"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
     <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
           <Border x:Name="Outline" CornerRadius="22" Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
             <Grid>
               <TextBlock x:Name="Hint" Text="Твой ответ на английском…" VerticalAlignment="Center"
+                         HorizontalAlignment="Left" Margin="19,0,16,0"
                          Foreground="{DynamicResource Muted}" Visibility="Collapsed" IsHitTestVisible="False"/>
-              <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
-                            VerticalContentAlignment="Center" HorizontalScrollBarVisibility="Disabled"/>
+              <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"
+                            HorizontalScrollBarVisibility="Disabled"/>
             </Grid>
           </Border>
           <ControlTemplate.Triggers>

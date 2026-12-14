@@ -120,6 +120,14 @@ namespace Wordspace
         {
             return All.FirstOrDefault(level => level.Id == id);
         }
+
+        public static CourseLevel Next(string id)
+        {
+            var current = Find(id);
+            if (current == null) return null;
+            int idx = Array.IndexOf(All, current);
+            return idx >= 0 && idx + 1 < All.Length ? All[idx + 1] : null;
+        }
     }
 
     internal sealed class Reward
@@ -172,6 +180,7 @@ namespace Wordspace
         public string RankingToken { get; set; }
         public string RankingName { get; set; }
         public List<string> CompletedTopics { get; set; }
+        public List<string> PassedLevelExams { get; set; }
         public List<string> Favorites { get; set; }
         public bool AutoPronounce { get; set; }
         public string SelectedLevel { get; set; }
@@ -186,6 +195,7 @@ namespace Wordspace
             Words = new Dictionary<string, WordProgress>(StringComparer.Ordinal);
             Days = new Dictionary<string, int>(StringComparer.Ordinal);
             CompletedTopics = new List<string>();
+            PassedLevelExams = new List<string>();
             Favorites = new List<string>();
             ThemeId = "violet";
             DailyGoalCount = 12;
@@ -203,6 +213,7 @@ namespace Wordspace
         public readonly ProgressData Data;
         public const int DailyGoal = 12;
         public bool Saved { get; private set; }
+        public event Action ScoreOrLevelChanged;
         public DateTime Today { get { return clock().Date; } }
         public CourseLevel Level { get { return Data.Placement == null ? null : CourseLevel.Find(Data.Placement.Level); } }
 
@@ -212,6 +223,7 @@ namespace Wordspace
             this.clock = clock;
             Data = Read();
             if (Data.CompletedTopics == null) Data.CompletedTopics = new List<string>();
+            if (Data.PassedLevelExams == null) Data.PassedLevelExams = new List<string>();
             if (Data.Favorites == null) Data.Favorites = new List<string>();
             if (Data.Version < 2)
             {
@@ -326,6 +338,7 @@ namespace Wordspace
             Data.Placement = result;
             if (result != null) Data.SelectedLevel = result.Level;
             Save();
+            NotifyScoreOrLevelChanged();
         }
 
         public bool HasSeen(Word word)
@@ -375,7 +388,49 @@ namespace Wordspace
             Data.CompletedTopics.Add(topic.Id);
             Data.Points += points;
             Save();
+            NotifyScoreOrLevelChanged();
             return points;
+        }
+
+        public bool IsLevelLessonsComplete(Catalog catalog, string levelId)
+        {
+            if (catalog == null || string.IsNullOrEmpty(levelId)) return false;
+            var levelTopics = catalog.Topics.Where(topic => topic.Level == levelId).ToArray();
+            return levelTopics.Length > 0 && levelTopics.All(topic => topic.Words.All(HasSeen));
+        }
+
+        public bool IsLevelExamPassed(string levelId)
+        {
+            return !string.IsNullOrEmpty(levelId) && Data.PassedLevelExams != null && Data.PassedLevelExams.Contains(levelId);
+        }
+
+        public int RecordLevelExamPassed(string levelId)
+        {
+            var level = CourseLevel.Find(levelId);
+            if (level == null) return 0;
+            if (Data.PassedLevelExams == null) Data.PassedLevelExams = new List<string>();
+            if (Data.PassedLevelExams.Contains(levelId)) return 0;
+            Data.PassedLevelExams.Add(levelId);
+            int bonus = level.LessonPoints * 3;
+            Data.Points += bonus;
+            Save();
+            NotifyScoreOrLevelChanged();
+            return bonus;
+        }
+
+        public CourseLevel AdvanceFromLevel(string levelId)
+        {
+            var next = CourseLevel.Next(levelId);
+            if (next == null) return null;
+            Data.SelectedLevel = next.Id;
+            if (Data.Placement != null)
+            {
+                var placed = CourseLevel.Find(Data.Placement.Level);
+                if (placed == null || placed.Rank < next.Rank) Data.Placement.Level = next.Id;
+            }
+            Save();
+            NotifyScoreOrLevelChanged();
+            return next;
         }
 
         public int Answer(Word word, bool correct, int streakBonus = 0)
@@ -428,6 +483,13 @@ namespace Wordspace
             Data.Days[Key(today)] = ActivityOn(today) + 1;
             Data.Points += points;
             Save();
+            if (points > 0) NotifyScoreOrLevelChanged();
+        }
+
+        private void NotifyScoreOrLevelChanged()
+        {
+            var handler = ScoreOrLevelChanged;
+            if (handler != null) handler();
         }
 
         private void Save()
@@ -472,7 +534,7 @@ namespace Wordspace
         ToRussian, ToEnglish, Writing, Listening, Context, Dictation, GapWriting,
         Matching, Scramble, SentenceBuilder, TrueFalse,
         Sprint, Favorites,
-        Mixed, Review
+        Mixed, Review, LevelExam
     }
 
     internal sealed class Format
@@ -507,7 +569,8 @@ namespace Wordspace
             new Format(Mode.Review, "Работа над ошибками", "Повтори сложные слова и те, для которых пришло время.", "repeat", "pink"),
             new Format(Mode.Sprint, "Спринт дня · 5 слов", "Быстрая разминка на 5 заданий: блиц, сборка слова, аудирование и перевод.", "flame", "peach"),
             new Format(Mode.Favorites, "Избранные слова", "Тренируй только те слова, которые ты отметил звёздочкой ★.", "star", "yellow"),
-            new Format(Mode.Mixed, "Смешанная контрольная", "До 16 интерактивных заданий: сборка слов, конструктор фраз, блиц, перевод и письмо.", "bolt", "violet")
+            new Format(Mode.Mixed, "Смешанная контрольная", "До 16 интерактивных заданий: сборка слов, конструктор фраз, блиц, перевод и письмо.", "bolt", "violet"),
+            new Format(Mode.LevelExam, "Итоговая контрольная уровня", "Краткое повторение всех тем уровня: по одному заданию из каждой темы.", "trophy", "yellow")
         };
     }
 
@@ -553,6 +616,8 @@ namespace Wordspace
     {
         public readonly Mode Mode;
         public readonly Topic Topic;
+        public readonly string ExamLevelId;
+        public const int ExamPassPercent = 75;
         public readonly Question[] Questions;
         public readonly List<Word> Mistakes = new List<Word>();
         public readonly List<Word> MatchedWords = new List<Word>();
@@ -561,6 +626,8 @@ namespace Wordspace
         public int Score { get; private set; }
         public int Points { get; private set; }
         public int LastPoints { get; private set; }
+        public int ExamBonusPoints { get; private set; }
+        public bool ExamRecorded { get; private set; }
         public int Streak { get; private set; }
         public int BestStreak { get; private set; }
         public bool TimedOut { get; private set; }
@@ -569,18 +636,45 @@ namespace Wordspace
         public bool? Correct { get; private set; }
         public AnswerMatch Match { get; private set; }
         public Question Current { get { return Index < Questions.Length ? Questions[Index] : null; } }
+        public bool IsLevelExam { get { return !string.IsNullOrEmpty(ExamLevelId); } }
+        public int ScorePercent { get { return Questions.Length == 0 ? 0 : (int)Math.Round(100.0 * Score / Questions.Length); } }
+        public int ExamPassRequired { get { return (int)Math.Ceiling(Questions.Length * (ExamPassPercent / 100.0)); } }
+        public bool ExamPassed { get { return IsLevelExam && Questions.Length > 0 && Score >= ExamPassRequired; } }
+
+        public int FinalizeExamIfPassed(LearningProgress progress)
+        {
+            if (!ExamPassed || ExamRecorded) return ExamBonusPoints;
+            ExamRecorded = true;
+            ExamBonusPoints = progress.RecordLevelExamPassed(ExamLevelId);
+            return ExamBonusPoints;
+        }
 
         public Quiz(Mode mode, Topic topic, IEnumerable<Word> words, LearningProgress progress,
-            Random random, IEnumerable<Word> retry)
+            Random random, IEnumerable<Word> retry, string examLevelId = null)
         {
             Mode = mode;
             Topic = topic;
+            ExamLevelId = (mode == Mode.LevelExam && retry == null) ? examLevelId : null;
             var allScope = (words ?? new Word[0]).ToArray();
             var candidates = topic == null ? allScope : topic.Words;
             IEnumerable<Word> eligible;
             if (retry != null)
             {
                 eligible = retry;
+            }
+            else if (mode == Mode.LevelExam)
+            {
+                var byTopic = Shuffle(allScope.GroupBy(word => word.Topic), random);
+                var sampled = new List<Word>();
+                foreach (var group in byTopic)
+                {
+                    var groupWords = group.ToArray();
+                    var priority = groupWords.Where(word => progress.IsDifficult(word) || progress.Status(word) == WordStatus.Due).ToArray();
+                    if (priority.Length == 0) priority = groupWords.Where(word => !progress.IsMastered(word)).ToArray();
+                    var pickFrom = priority.Length > 0 ? priority : groupWords;
+                    sampled.Add(pickFrom[random.Next(pickFrom.Length)]);
+                }
+                eligible = sampled;
             }
             else if (mode == Mode.Favorites)
             {
@@ -598,7 +692,7 @@ namespace Wordspace
             }
             if (mode == Mode.Context || mode == Mode.GapWriting) eligible = eligible.Where(word => GapFor(word) != null);
             if (mode == Mode.SentenceBuilder) eligible = eligible.Where(word => SentenceParts(word.Example).Length >= 3);
-            IEnumerable<Word> queue = Shuffle(eligible, random);
+            IEnumerable<Word> queue = mode == Mode.LevelExam && retry == null ? eligible : Shuffle(eligible, random);
             if (mode == Mode.Review) queue = queue.OrderByDescending(progress.IsDifficult);
             if (mode == Mode.Sprint)
                 queue = queue
@@ -630,11 +724,12 @@ namespace Wordspace
                 Mode.Context, Mode.Dictation, Mode.GapWriting,
                 Mode.Scramble, Mode.SentenceBuilder, Mode.TrueFalse
             }, random);
-            int maxCount = mode == Mode.Sprint ? 5 : 16;
-            Questions = queue.Take(maxCount).Select((word, index) =>
+            var queueArray = queue.ToArray();
+            int maxCount = mode == Mode.Sprint ? 5 : mode == Mode.LevelExam ? Math.Max(16, queueArray.Length) : 16;
+            Questions = queueArray.Take(maxCount).Select((word, index) =>
             {
                 string gap = GapFor(word);
-                bool mixed = mode == Mode.Mixed || mode == Mode.Review || mode == Mode.Sprint || mode == Mode.Favorites;
+                bool mixed = mode == Mode.Mixed || mode == Mode.Review || mode == Mode.Sprint || mode == Mode.Favorites || mode == Mode.LevelExam;
                 var format = mixed ? mixedFormats[index % mixedFormats.Length] : mode;
                 if (gap == null && (format == Mode.Context || format == Mode.GapWriting)) format = Mode.ToEnglish;
                 var sentenceAnswer = SentenceParts(word.Example);

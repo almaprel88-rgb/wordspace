@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -10,6 +11,10 @@ using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace Wordspace
 {
@@ -23,6 +28,18 @@ namespace Wordspace
     public sealed class RankingTable
     {
         public RankingPlayer[] players { get; set; }
+        public int total { get; set; }
+    }
+
+    public sealed class NicknameCheckResponse
+    {
+        public bool valid { get; set; }
+        public bool available { get; set; }
+    }
+
+    internal sealed class NicknameTakenException : Exception
+    {
+        public NicknameTakenException() : base("Nickname is already taken.") { }
     }
 
     internal sealed class RankingClient : IDisposable
@@ -46,13 +63,49 @@ namespace Wordspace
             return table.players;
         }
 
-        public async Task Publish(ProgressData data, string name, CourseLevel level)
+        public async Task<bool> IsNameAvailable(string name, string playerId, string ownCurrentName)
         {
+            string query = "api/leaderboard/check?name=" + Uri.EscapeDataString(name) +
+                "&player_id=" + Uri.EscapeDataString(playerId ?? "");
+            try
+            {
+                using (var reply = await http.GetAsync(query))
+                {
+                    if (reply.IsSuccessStatusCode)
+                    {
+                        var body = await reply.Content.ReadAsStringAsync();
+                        var parsed = json.Deserialize<NicknameCheckResponse>(body);
+                        if (parsed != null) return parsed.valid && parsed.available;
+                    }
+                }
+            }
+            catch (HttpRequestException) { throw; }
+            catch (TaskCanceledException) { throw; }
+            catch (Exception) { }
+
+            var players = await Read();
+            return players.All(player =>
+                !string.Equals(player.name, name, StringComparison.OrdinalIgnoreCase) ||
+                (!string.IsNullOrEmpty(ownCurrentName) && string.Equals(player.name, ownCurrentName, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        public async Task Publish(ProgressData data, string name, CourseLevel level, bool checkUniqueness = true)
+        {
+            if (checkUniqueness)
+            {
+                bool free = await IsNameAvailable(name, data.RankingId, data.RankingName);
+                if (!free) throw new NicknameTakenException();
+            }
+            string levelId = level != null ? level.Id : "A1";
             using (var request = Create(HttpMethod.Put, data))
             {
-                request.Content = new StringContent(json.Serialize(new { name, level = level.Id, points = data.Points }),
+                request.Content = new StringContent(json.Serialize(new { name, level = levelId, points = data.Points }),
                     Encoding.UTF8, "application/json");
-                using (var reply = await http.SendAsync(request)) reply.EnsureSuccessStatusCode();
+                using (var reply = await http.SendAsync(request))
+                {
+                    if (reply.StatusCode == HttpStatusCode.Conflict) throw new NicknameTakenException();
+                    reply.EnsureSuccessStatusCode();
+                }
             }
         }
 
@@ -81,107 +134,787 @@ namespace Wordspace
     internal sealed partial class MainWindow
     {
         private readonly RankingClient rankingClient = new RankingClient();
+        private DispatcherTimer rankingSyncTimer;
+        private bool rankingSyncBusy;
+        private string rankingSearch = "";
+        private string rankingLevelFilter = "";
+        private RankingPlayer[] cachedRankingPlayers;
 
-        private async void ShowRanking()
+        private CourseLevel RankingLevel()
         {
-            var view = Page("ranking", 780);
-            PageTitle("Дружеский рейтинг", "Сравни очки с другими игроками Wordspace. В таблице видны ник, уровень и очки.");
-            var name = new TextBox { Text = progress.Data.RankingName ?? "", MaxLength = 24 };
-            AutomationProperties.SetName(name, "Публичный ник в рейтинге");
-            var status = Caption("", 6);
-            AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
-            var rows = Stack();
-            var publish = Button("Опубликовать результат", () => { }, "Primary", "trophy");
-            var refresh = Button("Обновить", () => { }, "Action", "repeat");
-            var hide = Button("Скрыть мой результат", () => { }, "Nav");
-            hide.Visibility = progress.Data.RankingName == null ? Visibility.Collapsed : Visibility.Visible;
-            var controls = Actions(publish, refresh, hide);
-            controls.Margin = new Thickness(0, 9, 0, 0);
-            var editor = Card(Stack(Field("Твой ник", name), Caption("Твой результат: " + PointsText(progress.Data.Points)),
-                controls, status), 15);
-            body.Children.Add(editor);
-            rows.Margin = new Thickness(0, 11, 0, 0);
-            body.Children.Add(rows);
+            return progress.Level ?? StudyLevel ?? CourseLevel.All[0];
+        }
 
-            Func<Task> load = async () =>
+        private static string CleanNickname(string raw)
+        {
+            return Regex.Replace((raw ?? "").Trim(), @"\s+", " ");
+        }
+
+        private static bool IsValidNickname(string alias)
+        {
+            return Regex.IsMatch(alias, @"^[\p{L}\p{N}][\p{L}\p{N} _\-]{1,23}$");
+        }
+
+        private static string Initials(string name)
+        {
+            string cleaned = CleanNickname(name);
+            if (cleaned.Length == 0) return "?";
+            var parts = cleaned.Split(new[] { ' ', '-', '_' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2)
+                return (parts[0].Substring(0, 1) + parts[1].Substring(0, 1)).ToUpperInvariant();
+            return cleaned.Substring(0, Math.Min(2, cleaned.Length)).ToUpperInvariant();
+        }
+
+        private void StopRankingSyncTimer()
+        {
+            if (rankingSyncTimer != null)
             {
-                var players = await rankingClient.Read();
-                if (body != view) return;
-                rows.Children.Clear();
-                if (players.Length == 0)
+                rankingSyncTimer.Stop();
+                rankingSyncTimer = null;
+            }
+        }
+
+        private void ScheduleRankingSync()
+        {
+            ScheduleRankingSync(2200);
+        }
+
+        private void ScheduleRankingSync(int delayMs)
+        {
+            if (string.IsNullOrEmpty(progress.Data.RankingName)) return;
+            StopRankingSyncTimer();
+            rankingSyncTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delayMs) };
+            rankingSyncTimer.Tick += async (sender, args) =>
+            {
+                StopRankingSyncTimer();
+                await SyncRankingSilently();
+            };
+            rankingSyncTimer.Start();
+        }
+
+        private async Task SyncRankingSilently()
+        {
+            if (rankingSyncBusy || string.IsNullOrEmpty(progress.Data.RankingName)) return;
+            if (!progress.PrepareRankingIdentity()) return;
+            rankingSyncBusy = true;
+            try
+            {
+                await rankingClient.Publish(progress.Data, progress.Data.RankingName, RankingLevel(), false);
+            }
+            catch (Exception) { }
+            finally { rankingSyncBusy = false; }
+        }
+
+        private static void AnimateEntrance(FrameworkElement element, int delayMs, double offsetY = 12, int durationMs = 300)
+        {
+            if (!SystemParameters.ClientAreaAnimation || element == null) return;
+            var shift = new TranslateTransform(0, offsetY);
+            element.RenderTransform = shift;
+            element.Opacity = 0;
+            element.Loaded += (sender, args) =>
+            {
+                var delay = TimeSpan.FromMilliseconds(Math.Max(0, delayMs));
+                var fade = new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(durationMs)))
                 {
-                    rows.Children.Add(Card(Caption("Здесь появятся первые результаты игроков.", 0), 15));
-                    return;
+                    BeginTime = delay,
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                    FillBehavior = FillBehavior.HoldEnd
+                };
+                var slide = new DoubleAnimation(offsetY, 0, new Duration(TimeSpan.FromMilliseconds(durationMs + 40)))
+                {
+                    BeginTime = delay,
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                    FillBehavior = FillBehavior.HoldEnd
+                };
+                element.BeginAnimation(OpacityProperty, fade);
+                shift.BeginAnimation(TranslateTransform.YProperty, slide);
+            };
+        }
+
+        private Border AvatarCircle(string name, string theme, double size, Brush customBorder = null, Brush customBg = null, Brush customInk = null)
+        {
+            var label = Text(Initials(name), size * 0.36, customInk ?? Accent(theme), true);
+            label.HorizontalAlignment = HorizontalAlignment.Center;
+            label.VerticalAlignment = VerticalAlignment.Center;
+            return new Border
+            {
+                Width = size,
+                Height = size,
+                CornerRadius = new CornerRadius(size / 2.0),
+                Background = customBg ?? Tint(theme),
+                BorderBrush = customBorder ?? Accent(theme),
+                BorderThickness = new Thickness(1.6),
+                Child = label
+            };
+        }
+
+        private Border LevelChip(string levelId)
+        {
+            var meta = CourseLevel.Find(levelId) ?? CourseLevel.All[0];
+            return new Border
+            {
+                Background = Tint(meta.Theme),
+                BorderBrush = Accent(meta.Theme),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(9),
+                Padding = new Thickness(9, 3, 9, 3),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = Text(meta.Id, 12, Accent(meta.Theme), true)
+            };
+        }
+
+        private void ShowNicknameSetup(Action afterSuccess, bool isRename)
+        {
+            var view = Page("nickname", 720);
+
+            if (isRename)
+            {
+                var backBtn = Button("Назад к рейтингу", () => ShowRanking(), "Nav", "back");
+                backBtn.HorizontalAlignment = HorizontalAlignment.Left;
+                backBtn.Margin = new Thickness(-10, -4, 0, 8);
+                body.Children.Add(backBtn);
+            }
+
+            var topChipIcon = Glyph(isRename ? "user" : "trophy", Accent("yellow"), 14);
+            topChipIcon.Margin = new Thickness(0, 0, 6, 0);
+            var topChip = new Border
+            {
+                Background = Tint("yellow"),
+                BorderBrush = Accent("yellow"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(11, 4, 11, 4),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Child = Row(topChipIcon, Text(isRename ? "ПРОФИЛЬ ИГРОКА" : "ДОБРО ПОЖАЛОВАТЬ В WORDSPACE", 11, Accent("yellow"), true))
+            };
+
+            var heading = Text(isRename ? "Сменить ник в рейтинге" : "Выбери свой ник в игре", 33, null, true);
+            heading.Margin = new Thickness(0, 12, 0, 0);
+            var desc = Caption(isRename
+                ? "Придумай новый уникальный ник — он закрепится за тобой и станет недоступен другим игрокам. Все очки сохранятся."
+                : "Твой ник закрепится только за тобой и будет недоступен другим игрокам. С ним ты сразу появишься в общем рейтинге Wordspace.", 6);
+
+            // Live player card preview
+            var previewLevel = RankingLevel();
+            var previewAvatarHost = new Border { VerticalAlignment = VerticalAlignment.Center };
+            var previewName = Text(string.IsNullOrEmpty(progress.Data.RankingName) ? "Твой ник" : progress.Data.RankingName, 18, Theme("Ink"), true);
+            var previewSub = Caption(previewLevel.Id + " · " + previewLevel.Title + " · " + PointsText(progress.Data.Points), 2);
+            var previewPill = new Border
+            {
+                Background = Tint("mint"),
+                BorderBrush = Color("#5CA886"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(10, 4, 10, 4),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = Text("В рейтинге", 12, Theme("Mint"), true)
+            };
+            var previewGrid = Columns(GridLength.Auto, new GridLength(12), Star(), new GridLength(10), GridLength.Auto);
+            Put(previewGrid, previewAvatarHost, 0, 0);
+            Put(previewGrid, Stack(previewName, previewSub), 0, 2);
+            Put(previewGrid, previewPill, 0, 4);
+            var previewCard = new Border
+            {
+                Background = Color("#201D36"),
+                BorderBrush = Theme("Border"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(16),
+                Padding = new Thickness(14, 11, 14, 11),
+                Margin = new Thickness(0, 18, 0, 16),
+                Child = previewGrid
+            };
+
+            var input = new TextBox
+            {
+                Text = progress.Data.RankingName ?? "",
+                MaxLength = 24,
+                FontSize = 17,
+                Padding = new Thickness(13, 10, 13, 10)
+            };
+            AutomationProperties.SetName(input, "Игровой ник");
+
+            var status = Text("От 2 до 24 символов: буквы, цифры, пробел, дефис или _.", 13, Theme("Muted"));
+            status.Margin = new Thickness(0, 8, 0, 0);
+            AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+
+            var submit = Button(isRename ? "Сохранить ник" : "Закрепить ник и войти", () => { }, "Primary", "play");
+            submit.IsDefault = true;
+            var offlineBtn = Button("Продолжить без сети", () => { }, "Action");
+            offlineBtn.Visibility = Visibility.Collapsed;
+            var cancelBtn = isRename ? Button("Отмена", () => ShowRanking(), "Action") : null;
+
+            Action updatePreview = () =>
+            {
+                string val = CleanNickname(input.Text);
+                previewName.Text = val.Length > 0 ? val : "Твой ник";
+                previewName.Foreground = val.Length > 0 ? Theme("Ink") : Theme("Muted");
+                previewAvatarHost.Child = AvatarCircle(val.Length > 0 ? val : "WS", previewLevel.Theme, 46);
+            };
+            updatePreview();
+            input.TextChanged += (s, e) =>
+            {
+                updatePreview();
+                offlineBtn.Visibility = Visibility.Collapsed;
+                string val = CleanNickname(input.Text);
+                if (val.Length == 0)
+                {
+                    status.Text = "От 2 до 24 символов: буквы, цифры, пробел, дефис или _.";
+                    status.Foreground = Theme("Muted");
                 }
-                for (int index = 0; index < players.Length; index++)
+                else if (!IsValidNickname(val))
                 {
-                    var player = players[index];
-                    var row = Columns(new GridLength(35), Star(), new GridLength(45), new GridLength(84));
-                    Put(row, Text((index + 1).ToString(), 16, index < 3 ? Accent("yellow") : Theme("Muted"), true), 0, 0);
-                    Put(row, Text(player.name, 16, null, true), 0, 1);
-                    Put(row, Text(player.level, 14, Theme("Muted")), 0, 2);
-                    var amount = Text(player.points.ToString(), 16, Theme("Mint"), true);
-                    amount.HorizontalAlignment = HorizontalAlignment.Right;
-                    Put(row, amount, 0, 3);
-                    var line = Card(row, 10);
-                    line.Margin = new Thickness(0, 0, 0, 5);
-                    rows.Children.Add(line);
+                    status.Text = "Нужно от 2 до 24 символов (буквы, цифры, пробел, дефис или _), начинаться с буквы или цифры.";
+                    status.Foreground = Accent("peach");
+                }
+                else
+                {
+                    status.Text = "Ник подходит по формату — нажми кнопку, чтобы проверить уникальность и закрепить его.";
+                    status.Foreground = Theme("Mint");
                 }
             };
 
-            Func<Func<Task>, string, Task> run = async (operation, success) =>
+            Action finishEntry = () =>
             {
-                publish.IsEnabled = refresh.IsEnabled = hide.IsEnabled = false;
-                status.Text = "Связываюсь с рейтингом…";
+                UpdateHeader();
+                if (afterSuccess != null) OpenCoursePage(afterSuccess);
+                else OpenCoursePage(ShowOverview);
+            };
+
+            offlineBtn.Click += (s, e) =>
+            {
+                string alias = CleanNickname(input.Text);
+                if (!IsValidNickname(alias)) return;
+                progress.PrepareRankingIdentity();
+                progress.SetRankingName(alias);
+                ShowNotice("Ник «" + alias + "» сохранён локально и автоматически отправится в рейтинг при подключении.");
+                finishEntry();
+            };
+
+            submit.Click += async (s, e) =>
+            {
+                string alias = CleanNickname(input.Text);
+                if (!IsValidNickname(alias))
+                {
+                    status.Text = "В нике нужно от 2 до 24 букв, цифр, пробелов, дефисов или подчёркиваний.";
+                    status.Foreground = Accent("peach");
+                    input.Focus();
+                    return;
+                }
+                if (!progress.PrepareRankingIdentity())
+                {
+                    status.Text = "Windows не смогла сохранить данные профиля. Попробуй ещё раз.";
+                    status.Foreground = Accent("peach");
+                    return;
+                }
+                submit.IsEnabled = false;
+                input.IsEnabled = false;
+                offlineBtn.Visibility = Visibility.Collapsed;
+                status.Text = "Проверяем, свободен ли ник «" + alias + "», и регистрируем в рейтинге…";
+                status.Foreground = Theme("Violet");
                 try
                 {
-                    await operation();
-                    status.Text = success;
+                    bool sameAsOwn = !string.IsNullOrEmpty(progress.Data.RankingName) &&
+                        string.Equals(progress.Data.RankingName, alias, StringComparison.OrdinalIgnoreCase);
+                    await rankingClient.Publish(progress.Data, alias, RankingLevel(), !sameAsOwn);
+                    if (body != view) return;
+                    progress.SetRankingName(alias);
+                    cachedRankingPlayers = null;
+                    ShowNotice(isRename
+                        ? "Ник обновлён: «" + alias + "» закреплён за тобой в рейтинге!"
+                        : "Добро пожаловать, " + alias + "! Ник закреплён за тобой в общем рейтинге.");
+                    finishEntry();
+                }
+                catch (NicknameTakenException)
+                {
+                    if (body != view) return;
+                    status.Text = "Ник «" + alias + "» уже занят другим игроком! Придумай другой уникальный ник.";
+                    status.Foreground = Color("#FF94B4");
+                    submit.IsEnabled = true;
+                    input.IsEnabled = true;
+                    input.Focus();
+                    input.SelectAll();
                 }
                 catch (Exception error)
                 {
                     if (!(error is HttpRequestException || error is TaskCanceledException ||
                         error is InvalidOperationException || error is ArgumentException)) throw;
-                    status.Text = "Рейтинг сейчас недоступен. Проверь подключение и попробуй ещё раз.";
+                    if (body != view) return;
+                    status.Text = "Сервер рейтинга сейчас недоступен — не удалось проверить уникальность ника. Проверь интернет и попробуй снова.";
+                    status.Foreground = Accent("peach");
+                    submit.IsEnabled = true;
+                    input.IsEnabled = true;
+                    if (!isRename) offlineBtn.Visibility = Visibility.Visible;
                 }
-                finally { publish.IsEnabled = refresh.IsEnabled = hide.IsEnabled = true; }
             };
 
-            publish.Click += async (sender, args) =>
+            var actionButtons = new List<UIElement> { submit, offlineBtn };
+            if (cancelBtn != null) actionButtons.Add(cancelBtn);
+            var cardContent = Stack(
+                topChip,
+                heading,
+                desc,
+                previewCard,
+                Field("Твой уникальный ник", input),
+                status,
+                WrapActions(actionButtons.ToArray())
+            );
+            var heroCard = Card(cardContent, 26);
+            heroCard.Background = Theme("HeroGlass");
+            heroCard.BorderBrush = Theme("Border");
+            heroCard.Margin = new Thickness(0, 16, 0, 0);
+            AnimateEntrance(heroCard, 0, 14, 320);
+            body.Children.Add(heroCard);
+            Focus(input);
+        }
+
+        private async void ShowRanking()
+        {
+            if (string.IsNullOrEmpty(progress.Data.RankingName))
             {
-                if (progress.Level == null)
+                ShowNicknameSetup(ShowRanking, false);
+                return;
+            }
+
+            var view = Page("ranking", 1020);
+
+            // Hero header
+            var totalLabel = Caption("Загружаем всех игроков Wordspace…", 3);
+            var refreshBtn = Button("Обновить", () => { }, "Action", "repeat");
+            var renameBtn = Button("Сменить ник", () => ShowNicknameSetup(ShowRanking, true), "Action", "user");
+            refreshBtn.MinHeight = 38;
+            refreshBtn.Padding = new Thickness(12, 6, 12, 6);
+            refreshBtn.Margin = new Thickness(0, 0, 8, 0);
+            renameBtn.MinHeight = 38;
+            renameBtn.Padding = new Thickness(12, 6, 12, 6);
+            var heroButtons = Row(refreshBtn, renameBtn);
+            heroButtons.VerticalAlignment = VerticalAlignment.Center;
+
+            var heroLeft = Columns(GridLength.Auto, new GridLength(14), Star());
+            Put(heroLeft, Badge("trophy", "yellow", 48), 0, 0);
+            Put(heroLeft, Stack(Text("Общий рейтинг игроков", 28, null, true), totalLabel), 0, 2);
+
+            Grid heroLayout;
+            if (compact)
+            {
+                heroButtons.Margin = new Thickness(0, 12, 0, 0);
+                heroLayout = Columns(Star());
+                Put(heroLayout, Stack(heroLeft, heroButtons), 0, 0);
+            }
+            else
+            {
+                heroLayout = Columns(Star(), new GridLength(14), GridLength.Auto);
+                Put(heroLayout, heroLeft, 0, 0);
+                Put(heroLayout, heroButtons, 0, 2);
+            }
+            var heroInner = new Grid();
+            heroInner.Children.Add(heroLayout);
+            heroInner.Children.Add(new Border
+            {
+                Height = 1, VerticalAlignment = VerticalAlignment.Top, Background = Theme("GlassReflection"),
+                Margin = new Thickness(-20, -18, -20, 0), IsHitTestVisible = false
+            });
+            var heroCard = Card(heroInner, 20);
+            heroCard.Background = Theme("HeroGlass");
+            heroCard.Margin = new Thickness(0, 0, 0, 14);
+            AnimateEntrance(heroCard, 0, 10, 260);
+            body.Children.Add(heroCard);
+
+            var selfHost = Stack();
+            body.Children.Add(selfHost);
+
+            // Search & Level filter bar
+            var searchBox = new TextBox { Text = rankingSearch, MaxLength = 40 };
+            AutomationProperties.SetName(searchBox, "Поиск игрока по нику");
+            var levelPills = new WrapPanel { VerticalAlignment = VerticalAlignment.Bottom };
+            var filterGrid = compact ? Columns(Star()) : Columns(Star(1.2), new GridLength(14), Star(1.4));
+            Put(filterGrid, Field("Поиск по нику", searchBox), 0, 0);
+            if (compact)
+            {
+                levelPills.Margin = new Thickness(0, 10, 0, 0);
+                var filterWrap = Stack(Field("Поиск по нику", searchBox), levelPills);
+                filterWrap.Margin = new Thickness(0, 0, 0, 14);
+                body.Children.Add(filterWrap);
+            }
+            else
+            {
+                Put(filterGrid, levelPills, 0, 2);
+                filterGrid.Margin = new Thickness(0, 0, 0, 14);
+                body.Children.Add(filterGrid);
+            }
+
+            var boardHost = Stack();
+            body.Children.Add(boardHost);
+
+            Action renderBoard = null;
+            Action rebuildPills = () =>
+            {
+                levelPills.Children.Clear();
+                Action<string, string, string> addPill = (id, label, theme) =>
                 {
-                    status.Text = "Пройди тест уровня, чтобы опубликовать результат.";
-                    return;
-                }
-                string alias = Regex.Replace(name.Text.Trim(), @"\s+", " ");
-                if (!Regex.IsMatch(alias, @"^[\p{L}\p{N}][\p{L}\p{N} _\-]{1,23}$"))
-                {
-                    status.Text = "В нике нужно от 2 до 24 букв, цифр, пробелов, дефисов или подчёркиваний.";
-                    return;
-                }
-                if (!progress.PrepareRankingIdentity())
-                {
-                    status.Text = "Windows не смогла сохранить данные для рейтинга.";
-                    return;
-                }
-                await run(async () =>
-                {
-                    await rankingClient.Publish(progress.Data, alias, progress.Level);
-                    progress.SetRankingName(alias);
-                    hide.Visibility = Visibility.Visible;
-                    await load();
-                }, "Результат опубликован.");
+                    bool active = rankingLevelFilter == id;
+                    var pill = Button(label, () =>
+                    {
+                        rankingLevelFilter = id;
+                        if (renderBoard != null) renderBoard();
+                    }, active ? "Primary" : "Pill");
+                    pill.Margin = new Thickness(0, 0, 6, 4);
+                    if (!active && theme != null) pill.Foreground = Accent(theme);
+                    levelPills.Children.Add(pill);
+                };
+                addPill("", "Все уровни", null);
+                foreach (var lvl in CourseLevel.All) addPill(lvl.Id, lvl.Id, lvl.Theme);
             };
-            hide.Click += async (sender, args) => await run(async () =>
+
+            renderBoard = () =>
             {
-                await rankingClient.Hide(progress.Data);
-                progress.SetRankingName(null);
-                hide.Visibility = Visibility.Collapsed;
-                await load();
-            }, "Результат скрыт.");
-            refresh.Click += async (sender, args) => await run(load, "");
-            await run(load, "");
+                rebuildPills();
+                selfHost.Children.Clear();
+                boardHost.Children.Clear();
+                var players = cachedRankingPlayers;
+                if (players == null) return;
+
+                string myName = progress.Data.RankingName ?? "";
+                int total = players.Length;
+                totalLabel.Text = "Все игроки с приложением Wordspace · Участников: " + total + " · Автообновление включено";
+
+                int myIndex = -1;
+                for (int i = 0; i < players.Length; i++)
+                {
+                    if (string.Equals(players[i].name, myName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        myIndex = i;
+                        break;
+                    }
+                }
+                selfHost.Children.Add(BuildSelfRankingCard(players, myIndex));
+
+                if (players.Length == 0)
+                {
+                    boardHost.Children.Add(Card(Stack(
+                        Text("Рейтинг пока пуст", 20, null, true),
+                        Caption("Как только игроки выберут ник, они сразу появятся здесь.", 4)), 20));
+                    return;
+                }
+
+                string normSearch = Quiz.Normalize(rankingSearch);
+                bool filtered = normSearch.Length > 0 || rankingLevelFilter.Length > 0;
+                int maxPoints = Math.Max(1, players[0].points);
+
+                if (!filtered)
+                {
+                    boardHost.Children.Add(BuildRankingPodium(players, myName));
+                    if (players.Length > 3)
+                    {
+                        var listHead = Columns(Star(), GridLength.Auto);
+                        listHead.Margin = new Thickness(2, 16, 2, 8);
+                        Put(listHead, Text("Все игроки", 19, null, true), 0, 0);
+                        Put(listHead, Caption("С 4 по " + players.Length + " место", 3), 0, 1);
+                        boardHost.Children.Add(listHead);
+
+                        var rows = Stack();
+                        for (int i = 3; i < players.Length; i++)
+                        {
+                            var rowCard = BuildRankingRow(players[i], i + 1, maxPoints, myName);
+                            if (i < 22) AnimateEntrance(rowCard, (i - 3) * 28, 10, 260);
+                            rows.Children.Add(rowCard);
+                        }
+                        boardHost.Children.Add(rows);
+                    }
+                    return;
+                }
+
+                var matched = new List<Tuple<int, RankingPlayer>>();
+                for (int i = 0; i < players.Length; i++)
+                {
+                    var p = players[i];
+                    bool levelOk = rankingLevelFilter.Length == 0 || string.Equals(p.level, rankingLevelFilter, StringComparison.OrdinalIgnoreCase);
+                    bool nameOk = normSearch.Length == 0 || Quiz.Normalize(p.name).Contains(normSearch);
+                    if (levelOk && nameOk) matched.Add(Tuple.Create(i + 1, p));
+                }
+
+                var filteredHead = Columns(Star(), GridLength.Auto);
+                filteredHead.Margin = new Thickness(2, 4, 2, 8);
+                Put(filteredHead, Text("Найдено игроков: " + matched.Count + " из " + players.Length, 17, null, true), 0, 0);
+                var clearFilter = Button("Сбросить фильтр", () =>
+                {
+                    rankingSearch = "";
+                    rankingLevelFilter = "";
+                    searchBox.Text = "";
+                    renderBoard();
+                }, "Nav");
+                Put(filteredHead, clearFilter, 0, 1);
+                boardHost.Children.Add(filteredHead);
+
+                if (matched.Count == 0)
+                {
+                    boardHost.Children.Add(Card(Caption("Игроки по такому запросу не найдены.", 0), 18));
+                    return;
+                }
+
+                var filteredRows = Stack();
+                for (int idx = 0; idx < matched.Count; idx++)
+                {
+                    var entry = matched[idx];
+                    var rowCard = BuildRankingRow(entry.Item2, entry.Item1, maxPoints, myName);
+                    if (idx < 20) AnimateEntrance(rowCard, idx * 24, 9, 240);
+                    filteredRows.Children.Add(rowCard);
+                }
+                boardHost.Children.Add(filteredRows);
+            };
+
+            searchBox.TextChanged += (s, e) =>
+            {
+                rankingSearch = searchBox.Text;
+                if (cachedRankingPlayers != null) renderBoard();
+            };
+
+            Func<Task> loadAll = async () =>
+            {
+                refreshBtn.IsEnabled = false;
+                if (cachedRankingPlayers == null)
+                {
+                    boardHost.Children.Clear();
+                    boardHost.Children.Add(Card(Stack(
+                        Text("Загружаем рейтинг…", 18, Theme("Violet"), true),
+                        Caption("Синхронизируем твой результат и получаем список всех игроков.", 3)), 20));
+                }
+                try
+                {
+                    await SyncRankingSilently();
+                    var players = await rankingClient.Read();
+                    if (body != view) return;
+                    cachedRankingPlayers = players;
+                    renderBoard();
+                }
+                catch (Exception error)
+                {
+                    if (!(error is HttpRequestException || error is TaskCanceledException ||
+                        error is InvalidOperationException || error is ArgumentException)) throw;
+                    if (body != view) return;
+                    totalLabel.Text = "Не удалось подключиться к серверу рейтинга.";
+                    if (cachedRankingPlayers == null)
+                    {
+                        boardHost.Children.Clear();
+                        var retryBtn = Button("Попробовать снова", () => ShowRanking(), "Primary", "repeat");
+                        boardHost.Children.Add(Card(Stack(
+                            Text("Рейтинг сейчас недоступен", 20, Accent("peach"), true),
+                            Caption("Проверь подключение к интернету и попробуй обновить таблицу.", 4),
+                            Actions(retryBtn)), 22));
+                    }
+                    else ShowNotice("Не удалось обновить рейтинг — показаны последние загруженные данные.");
+                }
+                finally
+                {
+                    if (body == view) refreshBtn.IsEnabled = true;
+                }
+            };
+
+            refreshBtn.Click += async (s, e) => await loadAll();
+            rebuildPills();
+            if (cachedRankingPlayers != null) renderBoard();
+            await loadAll();
+        }
+
+        private Border BuildSelfRankingCard(RankingPlayer[] players, int myIndex)
+        {
+            string myName = progress.Data.RankingName ?? "";
+            var myLvl = RankingLevel();
+            int myPoints = myIndex >= 0 ? Math.Max(players[myIndex].points, progress.Data.Points) : progress.Data.Points;
+            string placeText = myIndex >= 0 ? "#" + (myIndex + 1) : "—";
+            string subLine;
+            Border chaseMeter = null;
+            if (myIndex == 0)
+            {
+                subLine = "Ты на 1-м месте — лидер Wordspace!";
+            }
+            else if (myIndex > 0)
+            {
+                var above = players[myIndex - 1];
+                int diff = Math.Max(1, above.points - myPoints + 1);
+                subLine = "До #" + myIndex + " (" + above.name + ") осталось " + PointsText(diff);
+                chaseMeter = Meter(myPoints, Math.Max(1, above.points), Accent(myLvl.Theme), "До следующего места", 5);
+                chaseMeter.Margin = new Thickness(0, 7, 0, 0);
+            }
+            else
+            {
+                subLine = "Твой результат синхронизируется с общим рейтингом.";
+            }
+
+            var meTag = new Border
+            {
+                Background = Tint("mint"),
+                BorderBrush = Color("#5CA886"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(8, 2, 8, 2),
+                Margin = new Thickness(8, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = Text("Это ты", 11, Theme("Mint"), true)
+            };
+            var nameLine = Row(Text(myName, 18, null, true), meTag);
+            var middle = Stack(nameLine, Caption(subLine, 2));
+            if (chaseMeter != null) middle.Children.Add(chaseMeter);
+
+            var rightStats = Stack(
+                Text(placeText, 24, myIndex == 0 ? Accent("yellow") : Theme("Mint"), true),
+                Caption(PointsText(myPoints), 0));
+            ((TextBlock)rightStats.Children[0]).HorizontalAlignment = HorizontalAlignment.Right;
+            ((TextBlock)rightStats.Children[1]).HorizontalAlignment = HorizontalAlignment.Right;
+            rightStats.VerticalAlignment = VerticalAlignment.Center;
+
+            var grid = Columns(GridLength.Auto, new GridLength(13), Star(), new GridLength(12), GridLength.Auto, new GridLength(14), GridLength.Auto);
+            Put(grid, AvatarCircle(myName, myLvl.Theme, 48), 0, 0);
+            Put(grid, middle, 0, 2);
+            Put(grid, LevelChip(myLvl.Id), 0, 4);
+            Put(grid, rightStats, 0, 6);
+
+            var card = Card(grid, 15);
+            card.Background = Theme("SurfaceElevated");
+            card.BorderBrush = myIndex == 0 ? Accent("yellow") : Accent(myLvl.Theme);
+            card.Margin = new Thickness(0, 0, 0, 14);
+            AnimateEntrance(card, 35, 10, 280);
+            return card;
+        }
+
+        private Grid BuildRankingPodium(RankingPlayer[] players, string myName)
+        {
+            var podium = new Grid { Margin = new Thickness(-6, 4, -6, 4) };
+            int count = Math.Min(3, players.Length);
+            int[] order = count == 1 ? new[] { 0 } : count == 2 ? new[] { 1, 0 } : new[] { 1, 0, 2 };
+            for (int c = 0; c < order.Length; c++) podium.ColumnDefinitions.Add(new ColumnDefinition { Width = Star() });
+
+            for (int col = 0; col < order.Length; col++)
+            {
+                int idx = order[col];
+                var player = players[idx];
+                int place = idx + 1;
+                bool isMe = string.Equals(player.name, myName, StringComparison.OrdinalIgnoreCase);
+
+                string medalColor = place == 1 ? "#FFE184" : place == 2 ? "#DCE6F7" : "#F5BC9E";
+                string bgTop = place == 1 ? "#584422" : place == 2 ? "#323A4E" : "#4A312C";
+                string bgMid = place == 1 ? "#2B2542" : place == 2 ? "#21253B" : "#292038";
+                string bgBot = "#18192C";
+                string badgeLabel = place == 1 ? "1 МЕСТО" : place == 2 ? "2 МЕСТО" : "3 МЕСТО";
+
+                var rankRow = Row();
+                rankRow.HorizontalAlignment = HorizontalAlignment.Center;
+                if (place == 1)
+                {
+                    var crown = Glyph("crown", Color(medalColor), 16);
+                    crown.Margin = new Thickness(0, 0, 6, 0);
+                    rankRow.Children.Add(crown);
+                }
+                rankRow.Children.Add(Text(badgeLabel, 12, Color(medalColor), true));
+                var rankPill = new Border
+                {
+                    Background = Color(place == 1 ? "#33FFD977" : "#22FFFFFF"),
+                    BorderBrush = Color(medalColor),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(99),
+                    Padding = new Thickness(11, 3, 11, 3),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Child = rankRow
+                };
+
+                double avatarSize = place == 1 ? 66 : 54;
+                var avatar = AvatarCircle(player.name, "violet", avatarSize,
+                    Color(medalColor), Color(place == 1 ? "#34FFD977" : "#22FFFFFF"), Color(medalColor));
+                avatar.HorizontalAlignment = HorizontalAlignment.Center;
+                avatar.Margin = new Thickness(0, 12, 0, 8);
+
+                var nameText = Text(player.name, place == 1 ? 18 : 16, Theme("Ink"), true);
+                nameText.TextAlignment = TextAlignment.Center;
+                nameText.HorizontalAlignment = HorizontalAlignment.Center;
+
+                var chip = LevelChip(player.level);
+                chip.HorizontalAlignment = HorizontalAlignment.Center;
+                chip.Margin = new Thickness(0, 7, 0, 0);
+
+                var pointsText = Text(PointsText(player.points), place == 1 ? 21 : 18, Theme("Mint"), true);
+                pointsText.HorizontalAlignment = HorizontalAlignment.Center;
+                pointsText.Margin = new Thickness(0, 8, 0, 0);
+
+                var content = Stack(rankPill, avatar, nameText);
+                if (isMe)
+                {
+                    var youLabel = Text("Это ты ★", 12, Theme("Mint"), true);
+                    youLabel.HorizontalAlignment = HorizontalAlignment.Center;
+                    youLabel.Margin = new Thickness(0, 2, 0, 0);
+                    content.Children.Add(youLabel);
+                }
+                content.Children.Add(chip);
+                content.Children.Add(pointsText);
+
+                var card = Card(content, place == 1 ? 20 : 16);
+                card.Background = MakeGradient(bgTop, bgMid, bgBot);
+                card.BorderBrush = isMe ? Theme("Mint") : Color(medalColor);
+                card.BorderThickness = new Thickness(place == 1 || isMe ? 1.8 : 1.1);
+                card.Margin = new Thickness(6, place == 1 ? 0 : 18, 6, 0);
+                card.VerticalAlignment = VerticalAlignment.Bottom;
+                card.MinHeight = place == 1 ? 236 : 210;
+
+                int delay = place == 1 ? 70 : place == 2 ? 140 : 210;
+                AnimateEntrance(card, delay, 16, 360);
+                Put(podium, card, 0, col);
+            }
+            return podium;
+        }
+
+        private Border BuildRankingRow(RankingPlayer player, int place, int maxPoints, string myName)
+        {
+            bool isMe = string.Equals(player.name, myName, StringComparison.OrdinalIgnoreCase);
+            var lvlMeta = CourseLevel.Find(player.level) ?? CourseLevel.All[0];
+
+            string rankColor = place == 1 ? "#FFE184" : place == 2 ? "#DCE6F7" : place == 3 ? "#F5BC9E" : null;
+            var rankNum = Text("#" + place, 15, rankColor != null ? Color(rankColor) : Theme("Muted"), true);
+            rankNum.HorizontalAlignment = HorizontalAlignment.Center;
+            rankNum.VerticalAlignment = VerticalAlignment.Center;
+
+            var avatar = AvatarCircle(player.name, lvlMeta.Theme, 38);
+            avatar.VerticalAlignment = VerticalAlignment.Center;
+
+            var nameRow = Row(Text(player.name, 16, Theme("Ink"), true));
+            if (isMe)
+            {
+                var pill = new Border
+                {
+                    Background = Tint("mint"),
+                    BorderBrush = Color("#5CA886"),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(99),
+                    Padding = new Thickness(7, 1, 7, 1),
+                    Margin = new Thickness(7, 0, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Child = Text("Ты", 11, Theme("Mint"), true)
+                };
+                nameRow.Children.Add(pill);
+            }
+
+            var bar = Meter(player.points, Math.Max(1, maxPoints), isMe ? Theme("Mint") : Accent(lvlMeta.Theme), player.name, 4);
+            bar.Margin = new Thickness(0, 6, 0, 0);
+            var middle = Stack(nameRow, bar);
+            middle.VerticalAlignment = VerticalAlignment.Center;
+
+            var pts = Text(PointsText(player.points), 16, Theme("Mint"), true);
+            pts.HorizontalAlignment = HorizontalAlignment.Right;
+            pts.VerticalAlignment = VerticalAlignment.Center;
+
+            var row = Columns(new GridLength(42), new GridLength(46), Star(), new GridLength(12), GridLength.Auto, new GridLength(14), new GridLength(108));
+            Put(row, rankNum, 0, 0);
+            Put(row, avatar, 0, 1);
+            Put(row, middle, 0, 2);
+            Put(row, LevelChip(lvlMeta.Id), 0, 4);
+            Put(row, pts, 0, 6);
+
+            var card = Card(row, 12);
+            card.Margin = new Thickness(0, 0, 0, 7);
+            if (isMe)
+            {
+                card.Background = Color("#1F3730");
+                card.BorderBrush = Color("#5CA886");
+                card.BorderThickness = new Thickness(1.5);
+            }
+            return card;
         }
     }
 }
