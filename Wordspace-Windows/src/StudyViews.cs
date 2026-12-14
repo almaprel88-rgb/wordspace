@@ -19,6 +19,7 @@ namespace Wordspace
         private Word matchErrorLeft;
         private Word matchErrorRight;
         private int writtenHintCount;
+        private int builderHintCount;
         private Action quizBack;
         private string quizBackLabel;
 
@@ -31,6 +32,7 @@ namespace Wordspace
             matchErrorLeft = null;
             matchErrorRight = null;
             writtenHintCount = 0;
+            builderHintCount = 0;
         }
 
         private void OpenDictionary()
@@ -44,7 +46,9 @@ namespace Wordspace
         private void RenderDictionary()
         {
             Page("dictionary", 1040);
-            PageTitle("Словарь", "Быстрый перевод с английского и на английский, произношение, примеры и грамматика.");
+            string curLevelId = StudyLevel != null ? StudyLevel.Id : "A1";
+            PageTitle("Словарь · " + catalog.Words.Length + " слов",
+                "Сначала показаны слова твоего уровня " + curLevelId + ", а ниже — все остальные уровни A1–C2 по порядку.");
             ReferenceTabs(false);
             var search = new TextBox { Text = searchText, MaxLength = 100 };
             AutomationProperties.SetName(search, "Поиск по английским и русским словам");
@@ -93,6 +97,12 @@ namespace Wordspace
                     return en.Contains(normalized) || ru.Contains(normalized) ||
                         (stripped.Length > 0 && (en.Contains(stripped) || ru.Contains(stripped)));
                 });
+                Func<Word, int> levelPriority = word =>
+                {
+                    if (word.Topic.Level == curLevelId) return 0;
+                    var lvl = CourseLevel.Find(word.Topic.Level);
+                    return 1 + (lvl != null ? lvl.Rank : 99);
+                };
                 if (normalized.Length > 0)
                 {
                     matching = matching.OrderBy(word =>
@@ -103,7 +113,11 @@ namespace Wordspace
                         if (en.StartsWith(normalized, StringComparison.Ordinal) || en.StartsWith(stripped, StringComparison.Ordinal) ||
                             ru.StartsWith(normalized, StringComparison.Ordinal)) return 1;
                         return 2;
-                    });
+                    }).ThenBy(levelPriority);
+                }
+                else
+                {
+                    matching = matching.OrderBy(levelPriority);
                 }
                 var list = matching.ToArray();
                 countLabel.Text = "Найдено: " + list.Length + " из " + catalog.Words.Length;
@@ -785,24 +799,30 @@ namespace Wordspace
                     stack.Children.Add(Caption("Твой ответ: " + quiz.Written));
                 else
                 {
-                    var hintText = Text(writtenHintCount > 0 ? "Подсказка: " + quiz.BuildHintMask(question.Word, writtenHintCount) : "", 16, Accent("yellow"), true);
+                    var hintText = Text(writtenHintCount > 0 ? "Подсказка: " + quiz.BuildHintMask(question.Word, writtenHintCount) + "  (очки снижены)" : "", 15, Accent("yellow"), true);
                     hintText.Margin = new Thickness(0, 0, 0, 8);
                     hintText.Visibility = writtenHintCount > 0 ? Visibility.Visible : Visibility.Collapsed;
                     stack.Children.Add(hintText);
 
-                    var input = new TextBox { MaxLength = 100 };
+                    var input = new TextBox { MaxLength = 100, Height = 44, VerticalAlignment = VerticalAlignment.Center };
                     SpellCheck.SetIsEnabled(input, false);
                     AutomationProperties.SetName(input, "Твой ответ по-английски");
                     var submit = Button("Проверить", () => Respond(null, input.Text), "Primary");
+                    submit.Height = 44;
+                    submit.VerticalAlignment = VerticalAlignment.Center;
                     submit.IsDefault = true;
                     var hintBtn = Button("Подсказка", () =>
                     {
                         writtenHintCount++;
-                        hintText.Text = "Подсказка: " + quiz.BuildHintMask(question.Word, writtenHintCount);
+                        hintText.Text = "Подсказка: " + quiz.BuildHintMask(question.Word, writtenHintCount) + "  (очки снижены)";
                         hintText.Visibility = Visibility.Visible;
                         input.Focus();
                     }, "Action", "sparkle");
+                    hintBtn.Height = 44;
+                    hintBtn.VerticalAlignment = VerticalAlignment.Center;
+                    hintBtn.ToolTip = "Открыть подсказку (снижает очки за этот вопрос)";
                     var form = Columns(Star(), new GridLength(8), GridLength.Auto, new GridLength(8), GridLength.Auto);
+                    form.Margin = new Thickness(0, 2, 0, 2);
                     Put(form, input, 0, 0);
                     Put(form, hintBtn, 0, 2);
                     Put(form, submit, 0, 4);
@@ -1016,9 +1036,11 @@ namespace Wordspace
                 var check = Button("Проверить", () => SubmitBuilder(question, multiWord), "Primary", "check");
                 check.IsEnabled = builderPicked.Count > 0;
                 var hint = Button("Подсказка", () => ApplyBuilderHint(question.ScrambleTokens, question.ScrambleAnswer), "Action", "sparkle");
+                hint.ToolTip = "Поставить следующий элемент (снижает очки за этот вопрос)";
                 var clear = Button("Сбросить", () => { builderPicked.Clear(); RenderQuiz(false); }, "Action", "repeat");
                 clear.IsEnabled = builderPicked.Count > 0;
                 stack.Children.Add(WrapActions(check, hint, clear));
+                if (builderHintCount > 0) stack.Children.Add(Caption("Использована подсказка (" + builderHintCount + ") — награда за вопрос снижена.", 2));
             }
 
             Control toFocus = null;
@@ -1103,9 +1125,11 @@ namespace Wordspace
                 var check = Button("Проверить", () => SubmitBuilder(question, true), "Primary", "check");
                 check.IsEnabled = builderPicked.Count > 0;
                 var hint = Button("Подсказка", () => ApplyBuilderHint(question.SentenceTokens, question.SentenceAnswer), "Action", "sparkle");
+                hint.ToolTip = "Поставить следующее слово (снижает очки за этот вопрос)";
                 var clear = Button("Сбросить", () => { builderPicked.Clear(); RenderQuiz(false); }, "Action", "repeat");
                 clear.IsEnabled = builderPicked.Count > 0;
                 stack.Children.Add(WrapActions(check, hint, clear));
+                if (builderHintCount > 0) stack.Children.Add(Caption("Использована подсказка (" + builderHintCount + ") — награда за вопрос снижена.", 2));
             }
 
             Control toFocus = null;
@@ -1121,6 +1145,7 @@ namespace Wordspace
         private void ApplyBuilderHint(string[] tokens, string[] answer)
         {
             if (quiz == null || quiz.Correct.HasValue || tokens == null || answer == null) return;
+            builderHintCount++;
             // Keep matching prefix, remove wrong tail if any
             int validPrefix = 0;
             while (validPrefix < builderPicked.Count && validPrefix < answer.Length &&
@@ -1276,6 +1301,7 @@ namespace Wordspace
             string headline;
             string detail;
             Brush feedbackBg;
+            string hintSuffix = quiz.LastHintsUsed > 0 ? " · с подсказкой" : "";
             if (!correct)
             {
                 headline = quiz.TimedOut ? "Время вышло" : "Правильный ответ";
@@ -1284,20 +1310,20 @@ namespace Wordspace
             }
             else if (quiz.Match == AnswerMatch.Close)
             {
-                headline = "Почти точно (небольшая опечатка) · +" + PointsText(quiz.LastPoints);
+                headline = "Почти точно (небольшая опечатка) · +" + PointsText(quiz.LastPoints) + hintSuffix;
                 detail = "Точное написание: " + meaning;
                 feedbackBg = Color("#3D3A24");
             }
             else if (quiz.Match == AnswerMatch.Equivalent)
             {
-                headline = "Правильно · +" + PointsText(quiz.LastPoints);
+                headline = "Правильно · +" + PointsText(quiz.LastPoints) + hintSuffix;
                 detail = "Засчитано · в словаре: " + meaning;
                 feedbackBg = Color("#244238");
             }
             else
             {
-                string streakNote = quiz.Streak >= 3 ? " · Серия x" + quiz.Streak : "";
-                headline = "Правильно · +" + PointsText(quiz.LastPoints) + streakNote;
+                string streakNote = quiz.Streak >= 3 && quiz.LastHintsUsed == 0 ? " · Серия x" + quiz.Streak : "";
+                headline = "Правильно · +" + PointsText(quiz.LastPoints) + streakNote + hintSuffix;
                 detail = question.Format == Mode.SentenceBuilder ? question.Word.Example : meaning;
                 feedbackBg = Color("#244238");
             }
@@ -1370,7 +1396,8 @@ namespace Wordspace
 
         private void Respond(Word chosen, string written)
         {
-            if (!quiz.Respond(chosen, written, progress))
+            int hintsUsed = writtenHintCount + builderHintCount;
+            if (!quiz.Respond(chosen, written, progress, hintsUsed))
             {
                 if (written != null) ShowNotice("Введи английское слово, чтобы проверить ответ.");
                 return;

@@ -282,7 +282,7 @@ namespace Wordspace
                 Background = Tint("yellow"),
                 BorderBrush = Accent("yellow"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(99),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(11, 4, 11, 4),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Child = Row(topChipIcon, Text(isRename ? "ПРОФИЛЬ ИГРОКА" : "ДОБРО ПОЖАЛОВАТЬ В WORDSPACE", 11, Accent("yellow"), true))
@@ -290,9 +290,34 @@ namespace Wordspace
 
             var heading = Text(isRename ? "Сменить ник в рейтинге" : "Выбери свой ник в игре", 33, null, true);
             heading.Margin = new Thickness(0, 12, 0, 0);
+            int renameCost = isRename ? progress.NextRenameCost : 0;
+            bool canAfford = !isRename || progress.CanAffordRename;
             var desc = Caption(isRename
-                ? "Придумай новый уникальный ник — он закрепится за тобой и станет недоступен другим игрокам. Все очки сохранятся."
+                ? (renameCost == 0
+                    ? "Первая смена ника — бесплатно! Следующие смены будут стоить " + PointsText(LearningProgress.RenameCostPoints) + ". Ник закрепляется только за тобой."
+                    : "Повторная смена ника стоит " + PointsText(renameCost) + " (у тебя сейчас " + PointsText(progress.Data.Points) + "). Ник закрепится только за тобой.")
                 : "Твой ник закрепится только за тобой и будет недоступен другим игрокам. С ним ты сразу появишься в общем рейтинге Wordspace.", 6);
+
+            Border priceBanner = null;
+            if (isRename)
+            {
+                string priceText = renameCost == 0
+                    ? "Первая смена ника — БЕСПЛАТНО (далее " + PointsText(LearningProgress.RenameCostPoints) + ")"
+                    : canAfford
+                    ? "Стоимость смены ника: " + PointsText(renameCost) + " · У тебя: " + PointsText(progress.Data.Points)
+                    : "Нужно " + PointsText(renameCost) + " для смены ника · Не хватает ещё " + PointsText(renameCost - progress.Data.Points);
+                string priceTheme = renameCost == 0 ? "mint" : canAfford ? "yellow" : "pink";
+                priceBanner = new Border
+                {
+                    Background = Tint(priceTheme),
+                    BorderBrush = Accent(priceTheme),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(12),
+                    Padding = new Thickness(12, 8, 12, 8),
+                    Margin = new Thickness(0, 12, 0, 0),
+                    Child = Text(priceText, 13, Accent(priceTheme), true)
+                };
+            }
 
             // Live player card preview
             var previewLevel = RankingLevel();
@@ -304,7 +329,7 @@ namespace Wordspace
                 Background = Tint("mint"),
                 BorderBrush = Color("#5CA886"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(99),
+                CornerRadius = new CornerRadius(11),
                 Padding = new Thickness(10, 4, 10, 4),
                 VerticalAlignment = VerticalAlignment.Center,
                 Child = Text("В рейтинге", 12, Theme("Mint"), true)
@@ -337,8 +362,12 @@ namespace Wordspace
             status.Margin = new Thickness(0, 8, 0, 0);
             AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
 
-            var submit = Button(isRename ? "Сохранить ник" : "Закрепить ник и войти", () => { }, "Primary", "play");
+            var submitLabel = isRename
+                ? (renameCost == 0 ? "Сменить ник бесплатно" : "Сменить ник · " + PointsText(renameCost))
+                : "Закрепить ник и войти";
+            var submit = Button(submitLabel, () => { }, "Primary", "play");
             submit.IsDefault = true;
+            if (isRename && !canAfford) submit.IsEnabled = false;
             var offlineBtn = Button("Продолжить без сети", () => { }, "Action");
             offlineBtn.Visibility = Visibility.Collapsed;
             var cancelBtn = isRename ? Button("Отмена", () => ShowRanking(), "Action") : null;
@@ -378,6 +407,8 @@ namespace Wordspace
                 UpdateHeader();
                 if (afterSuccess != null) OpenCoursePage(afterSuccess);
                 else OpenCoursePage(ShowOverview);
+                if (!isRename && !progress.Data.GuideCompleted && StudyLevel != null)
+                    ShowAstronautGuide(0);
             };
 
             offlineBtn.Click += (s, e) =>
@@ -415,13 +446,36 @@ namespace Wordspace
                 {
                     bool sameAsOwn = !string.IsNullOrEmpty(progress.Data.RankingName) &&
                         string.Equals(progress.Data.RankingName, alias, StringComparison.OrdinalIgnoreCase);
+                    if (isRename && sameAsOwn)
+                    {
+                        ShowNotice("Ник не изменился.");
+                        finishEntry();
+                        return;
+                    }
+                    if (isRename && !progress.CanAffordRename)
+                    {
+                        status.Text = "Недостаточно очков для смены ника (нужно " + PointsText(progress.NextRenameCost) + ").";
+                        status.Foreground = Accent("peach");
+                        input.IsEnabled = true;
+                        return;
+                    }
                     await rankingClient.Publish(progress.Data, alias, RankingLevel(), !sameAsOwn);
                     if (body != view) return;
-                    progress.SetRankingName(alias);
-                    cachedRankingPlayers = null;
-                    ShowNotice(isRename
-                        ? "Ник обновлён: «" + alias + "» закреплён за тобой в рейтинге!"
-                        : "Добро пожаловать, " + alias + "! Ник закреплён за тобой в общем рейтинге.");
+                    if (isRename)
+                    {
+                        int charged = progress.NextRenameCost;
+                        progress.CompleteRename(alias);
+                        cachedRankingPlayers = null;
+                        ShowNotice(charged > 0
+                            ? "Ник обновлён: «" + alias + "»! Списано " + PointsText(charged) + "."
+                            : "Ник обновлён бесплатно: «" + alias + "» закреплён за тобой!");
+                    }
+                    else
+                    {
+                        progress.SetRankingName(alias);
+                        cachedRankingPlayers = null;
+                        ShowNotice("Добро пожаловать, " + alias + "! Ник закреплён за тобой в общем рейтинге.");
+                    }
                     finishEntry();
                 }
                 catch (NicknameTakenException)
@@ -449,15 +503,13 @@ namespace Wordspace
 
             var actionButtons = new List<UIElement> { submit, offlineBtn };
             if (cancelBtn != null) actionButtons.Add(cancelBtn);
-            var cardContent = Stack(
-                topChip,
-                heading,
-                desc,
-                previewCard,
-                Field("Твой уникальный ник", input),
-                status,
-                WrapActions(actionButtons.ToArray())
-            );
+            var cardItems = new List<UIElement> { topChip, heading, desc };
+            if (priceBanner != null) cardItems.Add(priceBanner);
+            cardItems.Add(previewCard);
+            cardItems.Add(Field("Твой уникальный ник", input));
+            cardItems.Add(status);
+            cardItems.Add(WrapActions(actionButtons.ToArray()));
+            var cardContent = Stack(cardItems.ToArray());
             var heroCard = Card(cardContent, 26);
             heroCard.Background = Theme("HeroGlass");
             heroCard.BorderBrush = Theme("Border");
@@ -511,7 +563,7 @@ namespace Wordspace
             heroInner.Children.Add(new Border
             {
                 Height = 1, VerticalAlignment = VerticalAlignment.Top, Background = Theme("GlassReflection"),
-                Margin = new Thickness(-20, -18, -20, 0), IsHitTestVisible = false
+                Margin = new Thickness(4, -20, 4, 0), IsHitTestVisible = false
             });
             var heroCard = Card(heroInner, 20);
             heroCard.Background = Theme("HeroGlass");
@@ -745,7 +797,7 @@ namespace Wordspace
                 Background = Tint("mint"),
                 BorderBrush = Color("#5CA886"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(99),
+                CornerRadius = new CornerRadius(10),
                 Padding = new Thickness(8, 2, 8, 2),
                 Margin = new Thickness(8, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
@@ -810,7 +862,7 @@ namespace Wordspace
                     Background = Color(place == 1 ? "#33FFD977" : "#22FFFFFF"),
                     BorderBrush = Color(medalColor),
                     BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(99),
+                    CornerRadius = new CornerRadius(11),
                     Padding = new Thickness(11, 3, 11, 3),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     Child = rankRow
@@ -881,7 +933,7 @@ namespace Wordspace
                     Background = Tint("mint"),
                     BorderBrush = Color("#5CA886"),
                     BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(99),
+                    CornerRadius = new CornerRadius(9),
                     Padding = new Thickness(7, 1, 7, 1),
                     Margin = new Thickness(7, 0, 0, 0),
                     VerticalAlignment = VerticalAlignment.Center,

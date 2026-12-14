@@ -179,6 +179,8 @@ namespace Wordspace
         public string RankingId { get; set; }
         public string RankingToken { get; set; }
         public string RankingName { get; set; }
+        public int NicknameChanges { get; set; }
+        public bool GuideCompleted { get; set; }
         public List<string> CompletedTopics { get; set; }
         public List<string> PassedLevelExams { get; set; }
         public List<string> Favorites { get; set; }
@@ -212,10 +214,36 @@ namespace Wordspace
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
         public readonly ProgressData Data;
         public const int DailyGoal = 12;
+        public const int RenameCostPoints = 100;
         public bool Saved { get; private set; }
         public event Action ScoreOrLevelChanged;
+        public event Action<Reward> RewardUnlocked;
         public DateTime Today { get { return clock().Date; } }
         public CourseLevel Level { get { return Data.Placement == null ? null : CourseLevel.Find(Data.Placement.Level); } }
+        public int NextRenameCost { get { return Data.NicknameChanges > 0 ? RenameCostPoints : 0; } }
+        public bool CanAffordRename { get { return Data.Points >= NextRenameCost; } }
+        public int MaxUnlockedRank
+        {
+            get
+            {
+                int rank = Level != null ? Level.Rank : 0;
+                if (Data.PassedLevelExams != null)
+                {
+                    foreach (var passedId in Data.PassedLevelExams)
+                    {
+                        var lvl = CourseLevel.Find(passedId);
+                        if (lvl != null) rank = Math.Max(rank, Math.Min(CourseLevel.All.Length - 1, lvl.Rank + 1));
+                    }
+                }
+                return rank;
+            }
+        }
+        public CourseLevel MaxUnlockedLevel { get { return CourseLevel.All[MaxUnlockedRank]; } }
+        public bool IsLevelUnlocked(string levelId)
+        {
+            var lvl = CourseLevel.Find(levelId);
+            return lvl != null && lvl.Rank <= MaxUnlockedRank;
+        }
 
         public LearningProgress(string filePath, Func<DateTime> clock)
         {
@@ -384,10 +412,12 @@ namespace Wordspace
         public int FinishLesson(Topic topic)
         {
             if (Data.CompletedTopics.Contains(topic.Id) || topic.Words.Any(word => !HasSeen(word))) return 0;
+            int prev = Data.Points;
             int points = CourseLevel.Find(topic.Level).LessonPoints;
             Data.CompletedTopics.Add(topic.Id);
             Data.Points += points;
             Save();
+            CheckRewards(prev);
             NotifyScoreOrLevelChanged();
             return points;
         }
@@ -410,10 +440,12 @@ namespace Wordspace
             if (level == null) return 0;
             if (Data.PassedLevelExams == null) Data.PassedLevelExams = new List<string>();
             if (Data.PassedLevelExams.Contains(levelId)) return 0;
+            int prev = Data.Points;
             Data.PassedLevelExams.Add(levelId);
             int bonus = level.LessonPoints * 3;
             Data.Points += bonus;
             Save();
+            CheckRewards(prev);
             NotifyScoreOrLevelChanged();
             return bonus;
         }
@@ -433,7 +465,7 @@ namespace Wordspace
             return next;
         }
 
-        public int Answer(Word word, bool correct, int streakBonus = 0)
+        public int Answer(Word word, bool correct, int streakBonus = 0, int hintsUsed = 0)
         {
             WordProgress past;
             Data.Words.TryGetValue(word.Id, out past);
@@ -446,7 +478,15 @@ namespace Wordspace
             };
             Data.Answers++;
             if (correct) Data.Correct++;
-            int points = correct ? CourseLevel.Find(word.Topic.Level).AnswerPoints + Math.Max(0, streakBonus) : 0;
+            int points = 0;
+            if (correct)
+            {
+                int basePoints = CourseLevel.Find(word.Topic.Level).AnswerPoints;
+                if (hintsUsed > 0)
+                    points = Math.Max(1, (int)Math.Floor(basePoints / Math.Pow(2, hintsUsed)));
+                else
+                    points = basePoints + Math.Max(0, streakBonus);
+            }
             RecordActivity(points);
             return points;
         }
@@ -477,13 +517,47 @@ namespace Wordspace
             Save();
         }
 
+        public bool CompleteRename(string newName)
+        {
+            int cost = NextRenameCost;
+            if (Data.Points < cost) return false;
+            if (cost > 0) Data.Points = Math.Max(0, Data.Points - cost);
+            Data.NicknameChanges++;
+            Data.RankingName = newName;
+            Save();
+            NotifyScoreOrLevelChanged();
+            return true;
+        }
+
+        public void SetGuideCompleted(bool completed = true)
+        {
+            Data.GuideCompleted = completed;
+            Save();
+        }
+
         private void RecordActivity(int points)
         {
+            int prev = Data.Points;
             var today = Today;
             Data.Days[Key(today)] = ActivityOn(today) + 1;
             Data.Points += points;
             Save();
-            if (points > 0) NotifyScoreOrLevelChanged();
+            if (points > 0)
+            {
+                CheckRewards(prev);
+                NotifyScoreOrLevelChanged();
+            }
+        }
+
+        private void CheckRewards(int previousPoints)
+        {
+            var handler = RewardUnlocked;
+            if (handler == null || Data.Points <= previousPoints) return;
+            foreach (var reward in Reward.All)
+            {
+                if (previousPoints < reward.Points && Data.Points >= reward.Points)
+                    handler(reward);
+            }
         }
 
         private void NotifyScoreOrLevelChanged()
@@ -626,6 +700,7 @@ namespace Wordspace
         public int Score { get; private set; }
         public int Points { get; private set; }
         public int LastPoints { get; private set; }
+        public int LastHintsUsed { get; private set; }
         public int ExamBonusPoints { get; private set; }
         public bool ExamRecorded { get; private set; }
         public int Streak { get; private set; }
@@ -1006,7 +1081,7 @@ namespace Wordspace
             return d[n, m];
         }
 
-        public bool Respond(Word chosen, string written, LearningProgress progress)
+        public bool Respond(Word chosen, string written, LearningProgress progress, int hintsUsed = 0)
         {
             if (Correct.HasValue || Current == null) return false;
             var answer = Current.Word;
@@ -1045,6 +1120,7 @@ namespace Wordspace
             Written = written;
             Correct = correct;
             Match = match;
+            LastHintsUsed = Math.Max(0, hintsUsed);
             if (correct)
             {
                 Score++;
@@ -1056,7 +1132,7 @@ namespace Wordspace
                 Streak = 0;
                 RecordMistake(answer);
             }
-            LastPoints = progress.Answer(answer, correct, correct ? StreakBonus() : 0);
+            LastPoints = progress.Answer(answer, correct, correct ? StreakBonus() : 0, LastHintsUsed);
             Points += LastPoints;
             return true;
         }
@@ -1071,6 +1147,7 @@ namespace Wordspace
             Written = null;
             TimedOut = false;
             LastPoints = 0;
+            LastHintsUsed = 0;
             MatchedWords.Clear();
             MatchMistakes.Clear();
         }

@@ -26,6 +26,7 @@ namespace Wordspace
             get
             {
                 var chosen = string.IsNullOrEmpty(progress.Data.SelectedLevel) ? null : CourseLevel.Find(progress.Data.SelectedLevel);
+                if (chosen != null && !progress.IsLevelUnlocked(chosen.Id)) chosen = progress.MaxUnlockedLevel;
                 return chosen ?? progress.Level ?? (isOwner ? CourseLevel.All[0] : null);
             }
         }
@@ -33,6 +34,8 @@ namespace Wordspace
         private readonly Random random = new Random();
         private readonly ScrollViewer scroller;
         private readonly Grid shellRoot;
+        private readonly Grid overlayHost;
+        private readonly Border achievementHost;
         private readonly Border backdropHost;
         private readonly Border headerHost;
         private readonly Border noticeBar;
@@ -42,6 +45,7 @@ namespace Wordspace
         private readonly Button settingsButton;
         private readonly Dictionary<string, Button> navigation = new Dictionary<string, Button>();
         private readonly ImageSource heroArt;
+        private readonly ImageSource astronautArt;
         private StackPanel body;
         private string currentPage;
         private bool compact;
@@ -80,9 +84,10 @@ namespace Wordspace
             { "back", "M 10,5 L 3,12 10,19 M 3,12 L 21,12" },
             { "flame", "M 12,21 C 16,21 19,18 19,14.5 C 19,11.5 17,9.5 16,8.5 C 16.2,10.5 15,11.7 13.7,11.5 C 14.7,7.7 12.6,4.4 11,3 C 11.2,6.6 8.5,8.7 7,10.8 C 5.6,12.5 5,13.9 5,15.2 C 5,18.7 8,21 12,21 Z" },
             { "star", "M 12,3 L 14.9,8.9 L 21.4,9.8 L 16.7,14.4 L 17.8,20.8 L 12,17.8 L 6.2,20.8 L 7.3,14.4 L 2.6,9.8 L 9.1,8.9 Z" },
-            { "settings", "M 12,8.5 A 3.5,3.5 0 1 1 11.99,8.5 Z M 12,2.5 L 12,5 M 12,19 L 12,21.5 M 2.5,12 L 5,12 M 19,12 L 21.5,12 M 5.3,5.3 L 7.1,7.1 M 16.9,16.9 L 18.7,18.7 M 18.7,5.3 L 16.9,7.1 M 7.1,16.9 L 5.3,18.7" },
+            { "settings", "M 12,9 A 3,3 0 1 1 11.99,9 Z M 19.4,15 A 1.65,1.65 0 0 0 19.73,16.82 L 19.79,16.88 A 2,2 0 1 1 16.96,19.71 L 16.9,19.65 A 1.65,1.65 0 0 0 15.08,19.32 A 1.65,1.65 0 0 0 14.08,20.83 L 14.08,21 A 2,2 0 1 1 10.08,21 L 10.08,20.91 A 1.65,1.65 0 0 0 9,19.4 A 1.65,1.65 0 0 0 7.18,19.73 L 7.12,19.79 A 2,2 0 1 1 4.29,16.96 L 4.35,16.9 A 1.65,1.65 0 0 0 4.68,15.08 A 1.65,1.65 0 0 0 3.17,14.08 L 3,14.08 A 2,2 0 1 1 3,10.08 L 3.09,10.08 A 1.65,1.65 0 0 0 4.6,9 A 1.65,1.65 0 0 0 4.27,7.18 L 4.21,7.12 A 2,2 0 1 1 7.04,4.29 L 7.1,4.35 A 1.65,1.65 0 0 0 8.92,4.68 L 9,4.68 A 1.65,1.65 0 0 0 10,3.17 L 10,3 A 2,2 0 1 1 14,3 L 14,3.09 A 1.65,1.65 0 0 0 15,4.6 A 1.65,1.65 0 0 0 16.82,4.27 L 16.88,4.21 A 2,2 0 1 1 19.71,7.04 L 19.65,7.1 A 1.65,1.65 0 0 0 19.32,8.92 L 19.32,9 A 1.65,1.65 0 0 0 20.83,10 L 21,10 A 2,2 0 1 1 21,14 L 20.91,14 A 1.65,1.65 0 0 0 19.4,15 Z" },
             { "crown", "M 3,18 L 5,7 L 9.5,12 L 12,5 L 14.5,12 L 19,7 L 21,18 Z M 4,21 L 20,21" },
             { "user", "M 12,4.5 A 3.5,3.5 0 1 1 11.99,4.5 Z M 4.5,20 C 4.5,15.8 7.8,13.5 12,13.5 C 16.2,13.5 19.5,15.8 19.5,20" },
+            { "lock", "M 7,11 L 7,8 A 5,5 0 0 1 17,8 L 17,11 M 5,11 L 19,11 L 19,20 L 5,20 Z M 12,14.5 L 12,17" },
         };
 
         public MainWindow(Catalog catalog, LearningProgress progress)
@@ -90,12 +95,14 @@ namespace Wordspace
             this.catalog = catalog;
             this.progress = progress;
             heroArt = ReadBitmap("Wordspace.hero");
+            astronautArt = ReadBitmap("Wordspace.astronaut");
             Icon = ReadBitmap("Wordspace.icon");
             voice = new Pronunciation();
             voice.SetRate(progress.ActiveSpeechRate);
             voice.PlaybackFailed += () => Dispatcher.BeginInvoke(new Action(() => ShowNotice("Не удалось воспроизвести слово. Проверь устройство вывода звука.")));
-            Closed += (sender, args) => { StopBlitzTimer(); StopRankingSyncTimer(); voice.Dispose(); dialogueEngine.Dispose(); rankingClient.Dispose(); };
+            Closed += (sender, args) => { StopBlitzTimer(); StopRankingSyncTimer(); StopAchievementTimer(); voice.Dispose(); dialogueEngine.Dispose(); rankingClient.Dispose(); };
             progress.ScoreOrLevelChanged += () => Dispatcher.BeginInvoke(new Action(ScheduleRankingSync));
+            progress.RewardUnlocked += reward => Dispatcher.BeginInvoke(new Action(() => ShowAchievementCelebration(reward)));
 
             ApplyTheme(progress.ActiveThemeId, false);
             Title = "Wordspace — английский каждый день";
@@ -150,9 +157,30 @@ namespace Wordspace
             }, "Nav");
             updates.HorizontalAlignment = HorizontalAlignment.Right;
             Put(shellRoot, updates, 3, 0);
+
+            achievementHost = new Border
+            {
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(16, 14, 16, 0),
+                Visibility = Visibility.Collapsed
+            };
+            Grid.SetRow(achievementHost, 1);
+            Grid.SetRowSpan(achievementHost, 2);
+            Panel.SetZIndex(achievementHost, 40);
+            shellRoot.Children.Add(achievementHost);
+
+            overlayHost = new Grid { Visibility = Visibility.Collapsed };
+            Grid.SetRow(overlayHost, 0);
+            Grid.SetRowSpan(overlayHost, 4);
+            Panel.SetZIndex(overlayHost, 50);
+            shellRoot.Children.Add(overlayHost);
+
             Loaded += async (sender, args) =>
             {
                 if (!string.IsNullOrEmpty(progress.Data.RankingName)) ScheduleRankingSync(400);
+                if (!string.IsNullOrEmpty(progress.Data.RankingName) && StudyLevel != null && !progress.Data.GuideCompleted)
+                    ShowAstronautGuide(0);
                 var ready = await Updates.Download();
                 if (ready == null) return;
                 updates.Content = "Версия " + ready + " готова · Установится при следующем запуске";
@@ -169,6 +197,7 @@ namespace Wordspace
                 if (currentPage == "practice") ShowPractice();
                 if (currentPage == "settings") ShowSettings();
                 if (currentPage == "ranking") ShowRanking();
+                if (activeGuideStep >= 0) ShowAstronautGuide(activeGuideStep, false);
             };
             PreviewKeyDown += HandleQuizKeys;
             PreviewKeyDown += HandleLessonKeys;
@@ -368,7 +397,28 @@ namespace Wordspace
             foreach (var level in CourseLevel.All)
             {
                 var lvl = level;
-                bool active = StudyLevel != null && StudyLevel.Id == lvl.Id;
+                bool unlocked = progress.IsLevelUnlocked(lvl.Id);
+                bool active = unlocked && StudyLevel != null && StudyLevel.Id == lvl.Id;
+                if (!unlocked)
+                {
+                    var prev = lvl.Rank > 0 ? CourseLevel.All[lvl.Rank - 1] : null;
+                    var lockPill = Button("", () =>
+                    {
+                        ShowNotice("Уровень " + lvl.Id + " пока заблокирован. Пройди все темы " +
+                            (prev != null ? prev.Id : "текущего уровня") + " и сдай итоговую контрольную, чтобы открыть его!");
+                    }, "Pill");
+                    var lockIcon = Glyph("lock", Color("#8E8BA8"), 13);
+                    lockIcon.Margin = new Thickness(0, 0, 5, 0);
+                    lockPill.Content = Row(lockIcon, Text(lvl.Id, 13, Color("#8E8BA8"), true));
+                    lockPill.Background = Color("#1A1B2E");
+                    lockPill.BorderBrush = Color("#3C3D5A");
+                    lockPill.Opacity = 0.64;
+                    lockPill.Margin = new Thickness(0, 0, 6, 6);
+                    lockPill.ToolTip = lvl.Id + " — " + lvl.Title + " · Заблокирован (сначала пройди " + (prev != null ? prev.Id : "") + " и итоговую контрольную)";
+                    AutomationProperties.SetName(lockPill, lvl.Id + ", заблокирован");
+                    bar.Children.Add(lockPill);
+                    continue;
+                }
                 string label = lvl.Id + (placementId == lvl.Id ? " ★" : "");
                 var pill = Button(label, () =>
                 {
@@ -810,17 +860,28 @@ namespace Wordspace
             var controls = Row(start, sprint, Button("Тест уровня", ShowPlacementIntro, "Action", "target"));
             controls.Margin = new Thickness(0, 18, 0, 0);
             var subtitle = Caption("Карточки с озвучкой, 12 интерактивных тренажёров, избранные слова и диалоги с ИИ.", 8);
-            var pillIcon = Glyph("sparkle", Accent(StudyLevel.Theme), 14);
-            pillIcon.Margin = new Thickness(0, 0, 6, 0);
+            var pillIcon = Glyph("sparkle", Accent(StudyLevel.Theme), 13);
+            pillIcon.Margin = new Thickness(4, 0, 6, 0);
+            var lvlTag = new Border
+            {
+                Background = Accent(StudyLevel.Theme),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(7, 2, 7, 2),
+                Margin = new Thickness(0, 0, 8, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = Text(StudyLevel.Id, 11, Color("#131422"), true)
+            };
+            var lvlTitleText = Text("Английский  ·  " + StudyLevel.Title, 12, Theme("Ink"), true);
+            lvlTitleText.VerticalAlignment = VerticalAlignment.Center;
             var labelChip = new Border
             {
-                Background = Tint(StudyLevel.Theme),
+                Background = Theme("GlassPill"),
                 BorderBrush = Accent(StudyLevel.Theme),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(99),
-                Padding = new Thickness(11, 4, 11, 4),
+                CornerRadius = new CornerRadius(13),
+                Padding = new Thickness(5, 4, 13, 4),
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Child = Row(pillIcon, Text("АНГЛИЙСКИЙ  ·  " + StudyLevel.Id + "  " + StudyLevel.Title.ToUpperInvariant(), 11, Accent(StudyLevel.Theme), true))
+                Child = Row(lvlTag, pillIcon, lvlTitleText)
             };
             var lineOne = Text("Твой английский", compact ? 30 : 39, null, true);
             lineOne.Margin = new Thickness(0, 10, 0, -2);
@@ -834,7 +895,8 @@ namespace Wordspace
             heroGrid.Children.Add(hero);
             heroGrid.Children.Add(new Border
             {
-                Height = 1, VerticalAlignment = VerticalAlignment.Top, Background = Theme("GlassReflection"), IsHitTestVisible = false
+                Height = 1, VerticalAlignment = VerticalAlignment.Top, Background = Theme("GlassReflection"),
+                Margin = new Thickness(22, 0, 22, 0), IsHitTestVisible = false
             });
             return new Border
             {

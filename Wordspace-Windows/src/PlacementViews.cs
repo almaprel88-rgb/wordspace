@@ -348,7 +348,11 @@ namespace Wordspace
             };
             var heading = Text("Твой уровень по результатам теста", 29, null, true);
             heading.Margin = new Thickness(0, 10, 0, 0);
-            var start = Button("Начать занятия · " + level.Id, ShowOverview, "Primary", "play");
+            var start = Button("Начать занятия · " + level.Id, () =>
+            {
+                ShowOverview();
+                if (!progress.Data.GuideCompleted) ShowAstronautGuide(0);
+            }, "Primary", "play");
             var summaryActions = mistakes.Length > 0
                 ? Actions(start, Button("Посмотреть ошибки · " + mistakes.Length, () => mistakesHeader.BringIntoView(), "Action"))
                 : Actions(start);

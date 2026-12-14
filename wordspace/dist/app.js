@@ -29,6 +29,7 @@ const icons = {
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   palette: '<circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H17c2.8 0 5-2.2 5-5 0-5.3-4.5-9.6-10-9.6z"/>',
   crown: '<path d="M3 18 5 7l4.5 5L12 5l2.5 7L19 7l2 11H3zm1 3h16"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>',
 };
 
 const icon = (name, className = '') => `<span class="${className}" data-icon="${name}">${iconDrawing(name)}</span>`;
@@ -55,14 +56,27 @@ const siteThemes = [
 const themeIds = new Set(siteThemes.map(t => t.id));
 
 const levelsMeta = [
-  { id: 'A1', title: 'Начальный', theme: 'mint' },
-  { id: 'A2', title: 'Базовый', theme: 'peach' },
-  { id: 'B1', title: 'Средний', theme: 'blue' },
-  { id: 'B2', title: 'Выше среднего', theme: 'violet' },
-  { id: 'C1', title: 'Продвинутый', theme: 'pink' },
-  { id: 'C2', title: 'Совершенство', theme: 'yellow' },
+  { id: 'A1', title: 'Начальный', theme: 'mint', rank: 0 },
+  { id: 'A2', title: 'Базовый', theme: 'peach', rank: 1 },
+  { id: 'B1', title: 'Средний', theme: 'blue', rank: 2 },
+  { id: 'B2', title: 'Выше среднего', theme: 'violet', rank: 3 },
+  { id: 'C1', title: 'Продвинутый', theme: 'pink', rank: 4 },
+  { id: 'C2', title: 'Совершенство', theme: 'yellow', rank: 5 },
 ];
 const levelMap = new Map(levelsMeta.map(l => [l.id, l]));
+
+const rewardsMeta = [
+  { points: 25, title: 'Первый полёт', icon: 'plane', theme: 'mint' },
+  { points: 75, title: 'На орбите', icon: 'orbit', theme: 'violet' },
+  { points: 150, title: 'Исследователь', icon: 'globe', theme: 'blue' },
+  { points: 300, title: 'Звёздный словарь', icon: 'sparkle', theme: 'pink' },
+  { points: 600, title: 'Мастер Wordspace', icon: 'trophy', theme: 'yellow' },
+  { points: 1200, title: 'Легенда орбиты', icon: 'bolt', theme: 'mint' },
+  { points: 2000, title: 'Навигатор смыслов', icon: 'target', theme: 'blue' },
+  { points: 3000, title: 'Голос галактики', icon: 'message', theme: 'pink' },
+  { points: 5000, title: 'Командор Wordspace', icon: 'flame', theme: 'yellow' },
+];
+const RENAME_COST_XP = 100;
 
 const grammarRules = [
   { level: 'A1', title: 'Глагол to be', rule: 'С I пишем am, с he, she, it — is, с you, we, they — are. В вопросе ставим глагол перед подлежащим.', example: 'I am ready. Are you ready?', translation: 'Я готов. Ты готов?' },
@@ -134,13 +148,17 @@ const rankingApiBase = window.location.hostname === 'wordspace-english-practice.
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
 
 function loadProgress() {
-  const empty = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', autoSpeak: false, theme: 'violet', dailyGoal: 12, speechRate: .88, rankingId: '', rankingToken: '', rankingName: '' };
+  const empty = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: false, theme: 'violet', dailyGoal: 12, speechRate: .88, rankingId: '', rankingToken: '', rankingName: '', nicknameChanges: 0, guideDone: false };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (saved && typeof saved === 'object') {
+      const lvl = levelMap.has(saved.level) ? saved.level : 'A1';
+      const maxLvl = levelMap.has(saved.maxUnlockedLevel) ? saved.maxUnlockedLevel : lvl;
       return {
         ...empty,
         ...saved,
+        level: lvl,
+        maxUnlockedLevel: levelMap.get(maxLvl).rank >= levelMap.get(lvl).rank ? maxLvl : lvl,
         favorites: Array.isArray(saved.favorites) ? saved.favorites : [],
         passedExams: Array.isArray(saved.passedExams) ? saved.passedExams : [],
         theme: themeIds.has(saved.theme) ? saved.theme : 'violet',
@@ -149,6 +167,8 @@ function loadProgress() {
         rankingId: typeof saved.rankingId === 'string' ? saved.rankingId : '',
         rankingToken: typeof saved.rankingToken === 'string' ? saved.rankingToken : '',
         rankingName: typeof saved.rankingName === 'string' ? saved.rankingName : '',
+        nicknameChanges: Number(saved.nicknameChanges) > 0 ? Math.floor(Number(saved.nicknameChanges)) : 0,
+        guideDone: Boolean(saved.guideDone),
       };
     }
     return empty;
@@ -156,6 +176,213 @@ function loadProgress() {
     return empty;
   }
 }
+
+function maxUnlockedRank() {
+  let rank = levelMap.get(progress.maxUnlockedLevel)?.rank ?? levelMap.get(progress.level)?.rank ?? 0;
+  for (const id of (progress.passedExams || [])) {
+    const meta = levelMap.get(id);
+    if (meta) rank = Math.max(rank, Math.min(levelsMeta.length - 1, meta.rank + 1));
+  }
+  return rank;
+}
+
+function isLevelUnlocked(levelId) {
+  const meta = levelMap.get(levelId);
+  return Boolean(meta && meta.rank <= maxUnlockedRank());
+}
+
+function nextRenameCost() {
+  return (progress.nicknameChanges || 0) > 0 ? RENAME_COST_XP : 0;
+}
+
+let achievementToastTimer = null;
+function showAchievementCelebration(reward) {
+  if (!reward) return;
+  let el = document.querySelector('#achievement-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'achievement-toast';
+    el.className = 'achievement-toast';
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+  }
+  window.clearTimeout(achievementToastTimer);
+  el.className = `achievement-toast theme-${reward.theme} show`;
+  el.innerHTML = `
+    <div class="ach-badge">${icon(reward.icon, 'tile-icon')}</div>
+    <div class="ach-body">
+      <div class="ach-eyebrow">${icon('sparkle')} Достижение открыто!</div>
+      <strong>«${esc(reward.title)}»</strong>
+      <span>Порог ${reward.points} XP достигнут</span>
+    </div>
+    <button type="button" class="ach-close" aria-label="Закрыть">×</button>`;
+  el.onclick = event => {
+    if (event.target.closest('.ach-close')) {
+      el.classList.remove('show');
+      return;
+    }
+    el.classList.remove('show');
+    window.location.hash = '#progress';
+  };
+  achievementToastTimer = window.setTimeout(() => el.classList.remove('show'), 4800);
+}
+
+function checkAchievements(prevXp) {
+  if (progress.xp <= prevXp) return;
+  for (const reward of rewardsMeta) {
+    if (prevXp < reward.points && progress.xp >= reward.points) {
+      showAchievementCelebration(reward);
+      break;
+    }
+  }
+}
+
+let activeGuideStep = -1;
+
+function closeAstronautGuide(returnOverview = true) {
+  activeGuideStep = -1;
+  progress.guideDone = true;
+  persist();
+  document.querySelector('#astronaut-guide-overlay')?.remove();
+  if (returnOverview && window.location.hash !== '#overview') {
+    window.location.hash = '#overview';
+  }
+}
+
+function positionAstronautGuide(step, guideSteps) {
+  const overlay = document.querySelector('#astronaut-guide-overlay');
+  if (!overlay || activeGuideStep !== step) return;
+  const cur = guideSteps[step];
+  const last = step === guideSteps.length - 1;
+  const target = step > 0 && cur.targetNav
+    ? document.querySelector(`.main-nav a[data-nav="${cur.targetNav}"]`)
+    : null;
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const bubbleW = Math.min(480, vw - 28);
+  const rect = target ? target.getBoundingClientRect() : null;
+  const hasTarget = Boolean(rect && rect.width > 0 && rect.height > 0);
+
+  let leftPos = (vw - bubbleW) / 2;
+  let topPos = Math.max(96, (vh - 260) / 2);
+  let arrowLeft = bubbleW / 2 - 10;
+  let ringHtml = '';
+
+  if (hasTarget) {
+    const centerX = rect.left + rect.width / 2;
+    leftPos = Math.max(14, Math.min(vw - bubbleW - 14, centerX - bubbleW / 2));
+    topPos = Math.min(vh - 240, rect.bottom + 18);
+    arrowLeft = Math.max(24, Math.min(bubbleW - 44, centerX - leftPos - 10));
+    ringHtml = `<div class="guide-spotlight" style="left:${rect.left - 6}px;top:${rect.top - 5}px;width:${rect.width + 12}px;height:${rect.height + 10}px"></div>`;
+  }
+
+  const dots = guideSteps.map((_, idx) => `<span class="guide-dot${idx === step ? ' active' : ''}"></span>`).join('');
+  overlay.innerHTML = `
+    ${ringHtml}
+    <div class="panel guide-callout${hasTarget ? ' anchored' : ''}" role="dialog" aria-modal="true" aria-labelledby="guide-title"
+         style="left:${leftPos}px;top:${topPos}px;width:${bubbleW}px">
+      ${hasTarget ? `<span class="guide-arrow" style="left:${arrowLeft}px"></span>` : ''}
+      <div class="guide-art-wrap">
+        <img class="guide-astronaut" src="astronaut.jpg" alt="Космонавт Космо — проводник Wordspace">
+      </div>
+      <div class="guide-copy">
+        <div class="hero-label eyebrow">Космо · ${esc(cur.tag)} · ${step + 1}/${guideSteps.length}</div>
+        <h2 id="guide-title">${esc(cur.title)}</h2>
+        <p>${esc(cur.text)}</p>
+        <div class="guide-dots">${dots}</div>
+        <div class="guide-actions">
+          ${step > 0 ? `<button type="button" class="button secondary small" data-guide-step="${step - 1}">Назад</button>` : ''}
+          <button type="button" class="text-link" data-guide-close="1">Пропустить</button>
+          <button type="button" class="button primary small" data-guide-step="${step + 1}">${icon(last ? 'orbit' : 'play')}${last ? 'Поехали!' : 'Далее'}</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function showAstronautGuide(step = 0, navigate = true) {
+  const nick = progress.rankingName || 'исследователь';
+  const curLvl = levelMap.has(progress.level) ? progress.level : 'A1';
+  const guideSteps = [
+    {
+      tag: 'Добро пожаловать',
+      title: `Привет, ${nick}! Я Космо`,
+      text: 'Я твой проводник в Wordspace! Давай быстро пролетим по всем вкладкам — я буду выскакивать прямо рядом с тем, о чём рассказываю.',
+      targetNav: 'overview',
+      route: '#overview',
+    },
+    {
+      tag: 'Твой маршрут',
+      title: 'Обзор, темы и замок на уровнях',
+      text: `Здесь темы твоего уровня ${curLvl} и «Слово дня». Более сложные уровни пока под замком — пройди все темы текущего уровня и сдай итоговую контрольную от 75%, чтобы открыть следующий!`,
+      targetNav: 'overview',
+      route: '#overview',
+    },
+    {
+      tag: 'Словарь',
+      title: `Словарь · ${words.length} слов`,
+      text: `Здесь собраны все слова от A1 до C2, причём слова твоего уровня ${curLvl} всегда показываются первыми, а остальные — ниже по порядку. Отмечай важные слова звёздочкой ★.`,
+      targetNav: 'dictionary',
+      route: '#dictionary',
+    },
+    {
+      tag: 'Практика',
+      title: '12 тренажёров и честные подсказки',
+      text: 'Здесь пары, сборка слов, конструктор фраз, блиц и спринт дня. Подсказки выручают в сложных словах, но снижают очки за этот вопрос!',
+      targetNav: 'practice',
+      route: '#practice',
+    },
+    {
+      tag: 'Грамматика',
+      title: 'Правила с примерами и озвучкой',
+      text: 'Здесь собраны краткие и понятные правила для уровней A1–C2 с живыми примерами, которые можно прослушать в один клик.',
+      targetNav: 'grammar',
+      route: '#grammar',
+    },
+    {
+      tag: 'Рейтинг и награды',
+      title: 'Общий рейтинг и достижения',
+      text: 'Здесь видны все игроки Wordspace, а твои очки синхронизируются автоматически. Первая смена ника бесплатна, дальше — за 100 XP. Собирай достижения и выходи на пьедестал!',
+      targetNav: 'ranking',
+      route: '#ranking',
+    },
+  ];
+
+  if (step < 0) step = 0;
+  if (step >= guideSteps.length) {
+    closeAstronautGuide(true);
+    return;
+  }
+
+  activeGuideStep = step;
+  const cur = guideSteps[step];
+  if (navigate && cur.route && window.location.hash !== cur.route) {
+    window.location.hash = cur.route;
+  }
+
+  let overlay = document.querySelector('#astronaut-guide-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'astronaut-guide-overlay';
+    overlay.className = 'guide-overlay';
+    document.body.appendChild(overlay);
+  }
+  overlay.onclick = event => {
+    const closeBtn = event.target.closest('[data-guide-close]');
+    if (closeBtn) {
+      closeAstronautGuide(true);
+      return;
+    }
+    const stepBtn = event.target.closest('[data-guide-step]');
+    if (stepBtn) showAstronautGuide(Number(stepBtn.dataset.guideStep), true);
+  };
+
+  window.requestAnimationFrame(() => positionAstronautGuide(step, guideSteps));
+}
+
+window.addEventListener('resize', () => {
+  if (activeGuideStep >= 0) showAstronautGuide(activeGuideStep, false);
+});
 
 function randomHex(bytes) {
   const arr = new Uint8Array(bytes);
@@ -287,10 +514,16 @@ function recordLevelExamPassed(levelId) {
   if (!levelMap.has(levelId)) return 0;
   if (!Array.isArray(progress.passedExams)) progress.passedExams = [];
   if (progress.passedExams.includes(levelId)) return 0;
+  const prevXp = progress.xp || 0;
   progress.passedExams.push(levelId);
+  const next = nextLevelMeta(levelId);
+  if (next && next.rank > (levelMap.get(progress.maxUnlockedLevel)?.rank ?? 0)) {
+    progress.maxUnlockedLevel = next.id;
+  }
   const bonus = 60;
   progress.xp += bonus;
   persist();
+  checkAchievements(prevXp);
   scheduleRankingSync(800);
   return bonus;
 }
@@ -299,6 +532,9 @@ function advanceFromLevel(levelId) {
   const next = nextLevelMeta(levelId);
   if (!next) return;
   progress.level = next.id;
+  if (next.rank > (levelMap.get(progress.maxUnlockedLevel)?.rank ?? 0)) {
+    progress.maxUnlockedLevel = next.id;
+  }
   filters.topicSearch = '';
   filters.practiceTopic = '';
   persist();
@@ -400,23 +636,32 @@ function rememberCard(word, hard) {
   recordActivity(previous ? 0 : 3);
 }
 
-function recordAnswer(word, correct, bonus = 0) {
+function recordAnswer(word, correct, bonus = 0, hintsUsed = 0) {
   const previous = progress.words[word.id];
   const level = correct ? Math.min((previous?.level || 0) + 1, intervals.length - 1) : 0;
   progress.words[word.id] = { level, due: dayKey(intervals[level]), difficult: !correct };
   progress.answers++;
   if (correct) progress.correct++;
-  const earned = correct ? 5 + Math.max(0, bonus) : 0;
+  let earned = 0;
+  if (correct) {
+    earned = hintsUsed > 0
+      ? Math.max(1, Math.floor(5 / Math.pow(2, hintsUsed)))
+      : 5 + Math.max(0, bonus);
+  }
   recordActivity(earned);
   return earned;
 }
 
 function recordActivity(xp) {
+  const prevXp = progress.xp || 0;
   const today = dayKey();
   progress.days[today] = (progress.days[today] || 0) + 1;
   progress.xp += xp;
   persist();
-  if (xp > 0) scheduleRankingSync();
+  if (xp > 0) {
+    checkAchievements(prevXp);
+    scheduleRankingSync();
+  }
 }
 
 function meter(value, max, label) {
@@ -469,10 +714,18 @@ function speak(text) {
 }
 
 function levelSwitcherHtml(activeLevel, actionName) {
-  return `<div class="level-bar" role="tablist" aria-label="Уровни английского">${levelsMeta.map(lvl => `
-    <button type="button" class="level-pill${lvl.id === activeLevel ? ' active' : ''}" data-action="${actionName}" data-level="${lvl.id}">
+  return `<div class="level-bar" role="tablist" aria-label="Уровни английского">${levelsMeta.map(lvl => {
+    const unlocked = isLevelUnlocked(lvl.id);
+    if (!unlocked) {
+      const prev = lvl.rank > 0 ? levelsMeta[lvl.rank - 1].id : '';
+      return `<button type="button" class="level-pill locked" data-action="locked-level" data-level="${lvl.id}" data-prev="${prev}" title="Заблокирован — пройди ${prev} и итоговую контрольную">
+        ${icon('lock')} ${lvl.id} <span>${lvl.title}</span>
+      </button>`;
+    }
+    return `<button type="button" class="level-pill${lvl.id === activeLevel ? ' active' : ''}" data-action="${actionName}" data-level="${lvl.id}">
       ${lvl.id} <span>${lvl.title}</span>
-    </button>`).join('')}</div>`;
+    </button>`;
+  }).join('')}</div>`;
 }
 
 function dailyPanel() {
@@ -568,9 +821,9 @@ function overview() {
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-art" aria-hidden="true"></div>
       <div class="hero-content">
-        <div class="hero-label eyebrow">${icon('sparkle')} Английский · ${curLevel} ${lvlMeta.title} · 96 тем</div>
+        <div class="hero-label eyebrow">${icon('sparkle')} Английский · ${curLevel} ${lvlMeta.title} · ${topics.length} тем</div>
         <h1 id="hero-title">Твой английский<br>выходит <span>на орбиту.</span></h1>
-        <p>1 536 слов от A1 до C2, карточки с озвучкой, 12 интерактивных тренажёров, избранное и справочник грамматики.</p>
+        <p>${words.length.toLocaleString('ru-RU')} слов от A1 до C2, карточки с озвучкой, 12 интерактивных тренажёров, общий рейтинг и справочник грамматики.</p>
         <div class="actions">
           ${lead}
           <a class="button secondary" href="#quiz/sprint">${icon('flame')}Спринт · 5 слов</a>
@@ -637,12 +890,13 @@ function dictionary(status) {
   dictLimit = 40;
   if (status === 'due') Object.assign(filters, { status: 'due', search: '', topic: '' });
   if (status === 'fav') Object.assign(filters, { status: 'fav', search: '', topic: '' });
+  const curLevel = levelMap.has(progress.level) ? progress.level : 'A1';
   content.innerHTML = `
-    ${pageHead('Словарь · 1 536 слов', 'Ищи по английским и русским словам, добавляй важные в избранное ★ и слушай произношение.')}
+    ${pageHead(`Словарь · ${words.length.toLocaleString('ru-RU')} слов`, `Сначала показаны слова твоего уровня ${curLevel}, а ниже — все остальные уровни A1–C2 по порядку.`)}
     <div class="filters">
       <label>Поиск<input id="word-search" type="search" placeholder="Например, ticket или билет" autocomplete="off"></label>
       <label class="select-label">Тема<select id="topic-filter">
-        ${selectOption('', 'Все темы (96)', filters.topic)}
+        ${selectOption('', `Все темы (${topics.length})`, filters.topic)}
         ${topics.map(t => selectOption(t.id, `${t.level} · ${t.title}`, filters.topic)).join('')}
       </select>${icon('chevron')}</label>
       <label class="select-label">Статус<select id="status-filter">
@@ -727,6 +981,9 @@ function renderDictionaryResults() {
     return en.includes(query) || ru.includes(query) || (stripped && (en.includes(stripped) || ru.includes(stripped)));
   });
 
+  const curLevel = levelMap.has(progress.level) ? progress.level : 'A1';
+  const lvlOrder = w => w.level === curLevel ? 0 : 1 + (levelMap.get(w.level)?.rank ?? 99);
+
   if (query) {
     matches.sort((a, b) => {
       const rank = w => {
@@ -735,8 +992,10 @@ function renderDictionaryResults() {
         if (en.startsWith(query) || en.startsWith(stripped) || ru.startsWith(query)) return 1;
         return 2;
       };
-      return rank(a) - rank(b);
+      return (rank(a) - rank(b)) || (lvlOrder(a) - lvlOrder(b));
     });
+  } else {
+    matches.sort((a, b) => lvlOrder(a) - lvlOrder(b));
   }
 
   content.querySelector('#word-count').textContent = `Найдено: ${matches.length} из ${words.length}`;
@@ -1289,9 +1548,9 @@ function renderQuiz() {
       <span class="option-key" aria-hidden="true">${pos + 1}</span><span${toEnglish ? ' lang="en"' : ''}>${esc(toEnglish ? option.en : option.ru)}</span></button>`;
   }).join('');
 
-  const hintHtml = session.hintCount > 0 ? `<div class="hint-line">Подсказка: ${esc(buildHintMask(word.en, session.hintCount))}</div>` : '';
+  const hintHtml = session.hintCount > 0 ? `<div class="hint-line">Подсказка: ${esc(buildHintMask(word.en, session.hintCount))} <span style="opacity:.8;font-weight:500">(очки снижены)</span></div>` : '';
   const field = `${hintHtml}<form class="answer-field"><label>Твой ответ<input name="answer" lang="en" placeholder="Введи слово по-английски" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
-    <button class="button secondary" type="button" data-action="written-hint">${icon('sparkle')}Подсказка</button>
+    <button class="button secondary" type="button" data-action="written-hint" title="Подсказка снижает очки за этот вопрос">${icon('sparkle')}Подсказка</button>
     <button class="button primary" type="submit">Проверить</button></form>`;
 
   content.innerHTML = sessionFrame(back, backLabel, title, index, questions.length, `
@@ -1310,9 +1569,10 @@ function feedbackHtml(q) {
   if (!answer) return '';
   const word = q.word;
   const cls = !answer.correct ? ' wrong' : answer.match === 'close' ? ' close' : '';
+  const hintTag = answer.hintsUsed > 0 ? ' · с подсказкой' : '';
   const head = !answer.correct ? (answer.timedOut ? 'Время вышло' : 'Правильный ответ')
-    : answer.match === 'close' ? `Почти точно (опечатка) · +${answer.earned} XP`
-    : `Правильно! · +${answer.earned} XP`;
+    : answer.match === 'close' ? `Почти точно (опечатка) · +${answer.earned} XP${hintTag}`
+    : `Правильно! · +${answer.earned} XP${hintTag}`;
   const mainLine = q.format === 'sentence'
     ? `<span lang="en">${esc(word.example)}</span>`
     : `<span lang="en">${esc(word.en)}</span> — ${esc(word.ru)}`;
@@ -1374,9 +1634,9 @@ function renderBuilder(q, back, backLabel, title) {
     `<button type="button" class="tile-chip" data-action="pick-token" data-idx="${idx}"${pickedTokens.includes(idx) ? ' disabled' : ''}>${esc(tok)}</button>`).join('')}</div>
     <div class="session-actions">
       <button class="button primary" type="button" data-action="submit-builder"${pickedTokens.length ? '' : ' disabled'}>${icon('check')}Проверить</button>
-      <button class="button secondary" type="button" data-action="builder-hint">${icon('sparkle')}Подсказка</button>
+      <button class="button secondary" type="button" data-action="builder-hint" title="Подсказка снижает очки за этот вопрос">${icon('sparkle')}Подсказка</button>
       <button class="button secondary" type="button" data-action="builder-clear"${pickedTokens.length ? '' : ' disabled'}>${icon('repeat')}Сбросить</button>
-    </div>` : '';
+    </div>${session.hintCount > 0 ? `<p class="question-sub" style="margin-top:8px;color:var(--yellow)">Использована подсказка (${session.hintCount}) — награда за вопрос снижена.</p>` : ''}` : '';
 
   content.innerHTML = sessionFrame(back, backLabel, title, index, questions.length, `
     <section class="panel question">
@@ -1445,6 +1705,7 @@ function answerBlitz(saidTrue, timedOut) {
 }
 
 function finalizeQuestion(q, correct, match, picked, timedOut = false) {
+  const hintsUsed = session.hintCount || 0;
   if (correct) {
     session.score++;
     session.streak++;
@@ -1453,9 +1714,9 @@ function finalizeQuestion(q, correct, match, picked, timedOut = false) {
     session.streak = 0;
     if (!session.mistakes.includes(q.word)) session.mistakes.push(q.word);
   }
-  const earned = recordAnswer(q.word, correct, correct ? streakBonus() : 0);
+  const earned = recordAnswer(q.word, correct, correct ? streakBonus() : 0, hintsUsed);
   session.xpEarned += earned;
-  session.answer = { picked, correct, match, earned, timedOut };
+  session.answer = { picked, correct, match, earned, timedOut, hintsUsed };
   renderQuiz();
   focusAction('next-question');
 }
@@ -1524,6 +1785,7 @@ function submitBuilder() {
 function applyBuilderHint() {
   const q = session?.questions?.[session.index];
   if (!q || session.answer) return;
+  session.hintCount = (session.hintCount || 0) + 1;
   let valid = 0;
   while (valid < session.pickedTokens.length && valid < q.answerTokens.length &&
     q.tokens[session.pickedTokens[valid]].toLowerCase() === q.answerTokens[valid].toLowerCase()) {
@@ -1564,15 +1826,41 @@ function showProgress() {
   }).join('');
 
   const breakdown = levelsMeta.map(lvl => {
+    const unlocked = isLevelUnlocked(lvl.id);
+    const prev = lvl.rank > 0 ? levelsMeta[lvl.rank - 1].id : '';
     const lvlWords = words.filter(w => w.level === lvl.id);
     const seen = lvlWords.filter(w => progress.words[w.id]).length;
     const done = lvlWords.filter(w => wordStatus(w) === 'mastered').length;
     const examBadge = isLevelExamPassed(lvl.id) ? ' · ✓ Экзамен сдан' : '';
+    if (!unlocked) {
+      return `<button type="button" class="level-card locked" data-action="locked-level" data-level="${lvl.id}" data-prev="${prev}">
+        <div class="level-card-head"><strong>${icon('lock')} ${lvl.id} · ${lvl.title}</strong><span class="lock-chip">Закрыт</span></div>
+        ${meter(0, lvlWords.length, lvl.id)}
+        <small>Откроется после сдачи ${prev}</small>
+      </button>`;
+    }
     return `<button type="button" class="level-card theme-${lvl.theme}" data-action="jump-level" data-level="${lvl.id}">
       <div class="level-card-head"><strong>${lvl.id} · ${lvl.title}</strong><span>${seen}/${lvlWords.length}</span></div>
       ${meter(seen, lvlWords.length, lvl.id)}
       <small>Закреплено слов: ${done}${examBadge}</small>
     </button>`;
+  }).join('');
+
+  const curXp = progress.xp || 0;
+  const nextReward = rewardsMeta.find(r => curXp < r.points);
+  const unlockedRewards = rewardsMeta.filter(r => curXp >= r.points).length;
+  const achievementsHtml = rewardsMeta.map((r, idx) => {
+    const unlocked = curXp >= r.points;
+    const isNext = r === nextReward;
+    return `<article class="reward-card theme-${r.theme}${unlocked ? ' unlocked' : ' locked'}${isNext ? ' next' : ''}" style="animation-delay:${idx * 45}ms">
+      <div class="reward-top">
+        <span class="reward-icon">${icon(r.icon, 'tile-icon')}</span>
+        ${unlocked ? '<span class="me-pill">✓ Получено</span>' : `<span class="reward-lock">${icon('lock')}</span>`}
+      </div>
+      <strong>${esc(r.title)}</strong>
+      <small>${unlocked ? `Открыто на ${r.points} XP` : `Цель: ${r.points} XP`}</small>
+      ${isNext ? meter(curXp, r.points, r.title) : ''}
+    </article>`;
   }).join('');
 
   content.innerHTML = `
@@ -1581,8 +1869,12 @@ function showProgress() {
     <div class="progress-layout"><section class="panel week"><h2>Последние 7 дней</h2><div class="week-days">${days}</div></section>${dailyPanel()}</div>
     <section class="panel level-breakdown">
       <h2>Прогресс по уровням A1–C2</h2>
-      <p>Нажми на любой уровень, чтобы открыть его темы.</p>
+      <p>Открытые уровни доступны сразу; уровни выше твоего открываются после итоговой контрольной.</p>
       <div class="level-cards">${breakdown}</div>
+    </section>
+    <section class="panel rewards-panel">
+      <div class="rewards-head"><h2>Космические достижения</h2><span>Открыто: ${unlockedRewards} из ${rewardsMeta.length}</span></div>
+      <div class="rewards-grid">${achievementsHtml}</div>
     </section>
     <div class="actions" style="margin-top:16px">
       <a class="button secondary" href="#settings">${icon('settings')}Настройки и цвета сайта</a>
@@ -1593,14 +1885,29 @@ function showNicknameSetup(isRename = false) {
   const curLevel = levelMap.has(progress.level) ? progress.level : 'A1';
   const lvlMeta = levelMap.get(curLevel);
   const current = progress.rankingName || '';
+  const cost = isRename ? nextRenameCost() : 0;
+  const canAfford = !isRename || (progress.xp || 0) >= cost;
+  const priceBanner = isRename
+    ? `<div class="nick-price ${cost === 0 ? 'free' : canAfford ? 'paid' : 'blocked'}">${cost === 0
+        ? `Первая смена ника — БЕСПЛАТНО (следующие — ${RENAME_COST_XP} XP)`
+        : canAfford
+        ? `Стоимость смены ника: ${cost} XP · У тебя: ${progress.xp || 0} XP`
+        : `Нужно ${cost} XP для смены ника · Не хватает ещё ${cost - (progress.xp || 0)} XP`}</div>`
+    : '';
+  const submitLabel = isRename
+    ? (cost === 0 ? 'Сменить ник бесплатно' : `Сменить ник · ${cost} XP`)
+    : 'Закрепить ник и войти';
   content.innerHTML = `<div class="nickname-shell">
     ${isRename ? '<a class="text-link" href="#ranking">← Назад к рейтингу</a>' : ''}
     <section class="panel nickname-card">
       <div class="hero-label eyebrow">${icon(isRename ? 'user' : 'trophy')} ${isRename ? 'Профиль игрока' : 'Добро пожаловать в Wordspace'}</div>
       <h1>${isRename ? 'Сменить ник в рейтинге' : 'Выбери свой ник в игре'}</h1>
       <p class="nickname-desc">${isRename
-        ? 'Придумай новый уникальный ник — он закрепится за тобой и будет недоступен другим игрокам. Все очки сохранятся.'
+        ? (cost === 0
+          ? `Первая смена ника бесплатна! Последующие смены будут стоить ${RENAME_COST_XP} XP. Ник закрепляется только за тобой.`
+          : `Повторная смена ника стоит ${cost} XP (у тебя сейчас ${progress.xp || 0} XP). Ник закрепится только за тобой.`)
         : 'Твой ник закрепится только за тобой и будет недоступен другим игрокам. С ним ты сразу появишься в общем рейтинге Wordspace.'}</p>
+      ${priceBanner}
       <div class="nick-preview theme-${lvlMeta.theme}">
         <div class="rank-avatar" id="nick-preview-avatar">${esc(nickInitials(current || 'WS'))}</div>
         <div class="nick-preview-info">
@@ -1615,7 +1922,7 @@ function showNicknameSetup(isRename = false) {
         </label>
         <p class="nick-status" id="nick-status" role="status">От 2 до 24 символов: буквы, цифры, пробел, дефис или _.</p>
         <div class="session-actions">
-          <button type="submit" class="button primary" id="nick-submit">${icon('play')}${isRename ? 'Сохранить ник' : 'Закрепить ник и войти'}</button>
+          <button type="submit" class="button primary" id="nick-submit"${isRename && !canAfford ? ' disabled' : ''}>${icon('play')}${submitLabel}</button>
           <button type="button" class="button secondary" id="nick-offline" data-action="nick-offline" hidden>Продолжить без сети</button>
           ${isRename ? '<a class="button secondary" href="#ranking">Отмена</a>' : ''}
         </div>
@@ -1805,6 +2112,7 @@ function showRanking() {
 
 function showSettings() {
   const curTheme = progress.theme || 'violet';
+  const activeThemeObj = siteThemes.find(t => t.id === curTheme) || siteThemes[0];
   const curGoal = progress.dailyGoal || dailyGoal;
   const curRate = progress.speechRate || .88;
   const goals = [5, 10, 12, 20, 30];
@@ -1815,52 +2123,82 @@ function showSettings() {
   ];
 
   content.innerHTML = `
-    ${pageHead('Настройки сайта', 'Выбери любимую цветовую палитру, дневную цель и параметры озвучки. Всё сохраняется автоматически.')}
+    <section class="panel settings-hero">
+      <div class="settings-hero-left">
+        ${icon('settings', 'tile-icon')}
+        <div>
+          <h1>Настройки</h1>
+          <p>Оформление, цель дня, озвучка и твой космический проводник Космо.</p>
+        </div>
+      </div>
+      <div class="active-theme-pill">
+        <span class="theme-dots">${activeThemeObj.dots.map(c => `<i style="background:${c}"></i>`).join('')}</span>
+        <strong>${esc(activeThemeObj.name)}</strong>
+      </div>
+    </section>
+
     <div class="settings-stack">
       <section class="panel settings-card">
-        <h2>Цветовая тема сайта</h2>
-        <p>Палитра применяется мгновенно ко всем страницам, карточкам и тренажёрам.</p>
+        <div class="settings-card-head">
+          <div><h2>Оформление и цветовая тема</h2><p>Выбери настроение сайта — палитра мгновенно обновляет всё оформление.</p></div>
+          <span class="settings-count">7 палитр</span>
+        </div>
         <div class="theme-cards">
           ${siteThemes.map(t => {
             const active = t.id === curTheme;
             return `<button type="button" class="theme-card${active ? ' active' : ''}" data-action="set-theme" data-theme="${t.id}" aria-pressed="${active}">
-              <div class="theme-preview" style="background:${t.bg}">
-                <div class="theme-dots">${t.dots.map(c => `<i style="background:${c}"></i>`).join('')}</div>
+              <div class="theme-mini-win" style="background:${t.bg}">
+                <div class="theme-mini-top"><div class="theme-dots">${t.dots.map(c => `<i style="background:${c}"></i>`).join('')}</div></div>
+                <div class="theme-mini-body">
+                  <div><span style="background:${t.dots[0]};width:68%"></span><span style="background:rgba(255,255,255,.35);width:48%"></span></div>
+                  <em style="background:${t.dots[1]}"></em>
+                </div>
+              </div>
+              <div class="theme-card-meta">
+                <div><strong>${t.name}</strong><span>${t.desc}</span></div>
                 ${active ? '<span class="theme-check">✓</span>' : ''}
               </div>
-              <div><strong>${t.name}</strong><span>${t.desc}</span></div>
             </button>`;
           }).join('')}
         </div>
       </section>
 
-      <section class="panel settings-card">
-        <h2>Обучение и озвучка</h2>
-        <div class="setting-rows">
-          <div class="setting-row">
-            <div><h3>Дневная цель</h3><p>Сколько действий нужно выполнить за день для заполнения шкалы.</p></div>
-            <div class="choice-pills">
-              ${goals.map(g => `<button type="button" class="level-pill${g === curGoal ? ' active' : ''}" data-action="set-goal" data-goal="${g}">${g}</button>`).join('')}
+      <div class="settings-lower-grid">
+        <section class="panel settings-card">
+          <h2>Обучение и озвучка</h2>
+          <p>Настрой комфортный ритм занятий и скорость речи.</p>
+          <div class="setting-rows">
+            <div class="setting-row col">
+              <div><h3>Дневная цель</h3><p>Сколько действий нужно выполнить за день.</p></div>
+              <div class="choice-pills">
+                ${goals.map(g => `<button type="button" class="level-pill${g === curGoal ? ' active' : ''}" data-action="set-goal" data-goal="${g}">${g} / день</button>`).join('')}
+              </div>
+            </div>
+            <div class="setting-row">
+              <div><h3>Авто-озвучка карточек</h3><p>Произносить слово сразу при открытии карточки.</p></div>
+              <button type="button" class="button ${progress.autoSpeak ? 'primary' : 'secondary'} small" data-action="toggle-auto-speak">
+                ${icon('volume')}${progress.autoSpeak ? 'Включено' : 'Выключено'}
+              </button>
+            </div>
+            <div class="setting-row col">
+              <div><h3>Скорость озвучки</h3><p>Темп английской речи в карточках и аудировании.</p></div>
+              <div class="choice-pills">
+                ${rates.map(r => `<button type="button" class="level-pill${Math.abs(r.val - curRate) < .02 ? ' active' : ''}" data-action="set-rate" data-rate="${r.val}">${r.label}</button>`).join('')}
+              </div>
             </div>
           </div>
-          <div class="setting-row">
-            <div><h3>Авто-озвучка карточек</h3><p>Автоматически произносить английское слово при открытии новой карточки.</p></div>
-            <button type="button" class="button ${progress.autoSpeak ? 'primary' : 'secondary'} small" data-action="toggle-auto-speak">
-              ${icon('volume')}${progress.autoSpeak ? 'Включено' : 'Выключено'}
-            </button>
-          </div>
-          <div class="setting-row">
-            <div><h3>Скорость озвучки</h3><p>Настрой темп английской речи в карточках и аудировании.</p></div>
-            <div class="choice-pills">
-              ${rates.map(r => `<button type="button" class="level-pill${Math.abs(r.val - curRate) < .02 ? ' active' : ''}" data-action="set-rate" data-rate="${r.val}">${r.label}</button>`).join('')}
-            </div>
-          </div>
-          <div class="setting-row">
-            <div><h3>Сброс локального прогресса</h3><p>Очистит изученные слова, серию дней и избранное в этом браузере (тема сохранится).</p></div>
-            <button type="button" class="button danger small" data-action="reset-progress">Сбросить прогресс</button>
-          </div>
-        </div>
-      </section>
+        </section>
+
+        <section class="panel settings-card settings-cosmo-card">
+          <img class="settings-cosmo-big" src="astronaut.jpg" alt="Космонавт Космо">
+          <h2>Гайд от космонавта Космо</h2>
+          <p>Космо пролетит по всем вкладкам сайта, подсветит нужные кнопки и расскажет, где что находится.</p>
+          <button type="button" class="button primary" data-action="open-guide">${icon('orbit')}Посмотреть гайд Космо</button>
+          <div class="settings-cosmo-divider"></div>
+          <button type="button" class="button secondary small" data-action="rename-nick">${icon('user')}${progress.rankingName ? `Сменить ник · ${esc(progress.rankingName)}` : 'Выбрать ник'}</button>
+          <button type="button" class="button danger small" data-action="reset-progress">Сбросить локальный прогресс</button>
+        </section>
+      </div>
     </div>`;
 }
 
@@ -1927,19 +2265,28 @@ content.addEventListener('click', event => {
       else if (activeRoute.startsWith('dictionary')) renderDictionaryResults();
       else if (activeRoute === 'overview' || !activeRoute) overview();
       break;
+    case 'locked-level':
+      announce(`Уровень ${button.dataset.level} пока заблокирован. Пройди все темы ${button.dataset.prev || 'текущего уровня'} и сдай итоговую контрольную!`);
+      break;
+    case 'open-guide':
+      showAstronautGuide(0);
+      break;
     case 'set-level':
+      if (!isLevelUnlocked(button.dataset.level)) break;
       progress.level = button.dataset.level;
       filters.topicSearch = '';
       persist();
       overview();
       break;
     case 'set-practice-level':
+      if (!isLevelUnlocked(button.dataset.level)) break;
       progress.level = button.dataset.level;
       filters.practiceTopic = '';
       persist();
       practice();
       break;
     case 'jump-level':
+      if (!isLevelUnlocked(button.dataset.level)) break;
       progress.level = button.dataset.level;
       persist();
       window.location.hash = '#overview';
@@ -1991,7 +2338,8 @@ content.addEventListener('click', event => {
         const keepRankId = progress.rankingId;
         const keepRankToken = progress.rankingToken;
         const keepRankName = progress.rankingName;
-        progress = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate, rankingId: keepRankId, rankingToken: keepRankToken, rankingName: keepRankName };
+        const keepRenames = progress.nicknameChanges || 0;
+        progress = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate, rankingId: keepRankId, rankingToken: keepRankToken, rankingName: keepRankName, nicknameChanges: keepRenames, guideDone: true };
         persist();
         announce('Локальный прогресс очищен.');
         showSettings();
@@ -2096,6 +2444,7 @@ content.addEventListener('click', event => {
       activeRoute = '';
       if (window.location.hash !== dest) window.location.hash = dest;
       else renderRoute({ focus: true });
+      if (!progress.guideDone) window.setTimeout(() => showAstronautGuide(0), 250);
       break;
     }
     case 'start-level-exam':
@@ -2190,16 +2539,35 @@ content.addEventListener('submit', async event => {
     if (statusEl) { statusEl.className = 'nick-status'; statusEl.textContent = `Проверяем, свободен ли ник «${alias}», и регистрируем в рейтинге…`; }
     try {
       const sameAsOwn = Boolean(progress.rankingName && progress.rankingName.toLocaleLowerCase() === alias.toLocaleLowerCase());
+      if (isRename && sameAsOwn) {
+        announce('Ник не изменился.');
+        activeRoute = '';
+        window.location.hash = '#ranking';
+        return;
+      }
+      const cost = isRename ? nextRenameCost() : 0;
+      if (isRename && (progress.xp || 0) < cost) {
+        if (statusEl) { statusEl.className = 'nick-status warn'; statusEl.textContent = `Недостаточно XP для смены ника (нужно ${cost} XP).`; }
+        if (input) input.disabled = false;
+        return;
+      }
       await publishRankingScore(alias, !sameAsOwn);
+      if (isRename) {
+        if (cost > 0) progress.xp = Math.max(0, (progress.xp || 0) - cost);
+        progress.nicknameChanges = (progress.nicknameChanges || 0) + 1;
+      }
       progress.rankingName = alias;
       rankingCache = null;
       persist();
-      announce(isRename ? `Ник обновлён: «${alias}» закреплён за тобой!` : `Добро пожаловать, ${alias}! Ты добавлен в общий рейтинг.`);
+      announce(isRename
+        ? (cost > 0 ? `Ник обновлён: «${alias}»! Списано ${cost} XP.` : `Ник обновлён бесплатно: «${alias}» закреплён за тобой!`)
+        : `Добро пожаловать, ${alias}! Ты добавлен в общий рейтинг.`);
       const dest = isRename ? '#ranking' : (pendingRouteAfterNick || '#overview');
       pendingRouteAfterNick = '';
       activeRoute = '';
       if (window.location.hash !== dest) window.location.hash = dest;
       else renderRoute({ focus: true });
+      if (!isRename && !progress.guideDone) window.setTimeout(() => showAstronautGuide(0), 250);
     } catch (err) {
       if (err?.code === 'name_taken') {
         if (statusEl) { statusEl.className = 'nick-status error'; statusEl.textContent = `Ник «${alias}» уже занят другим игроком! Придумай другой уникальный ник.`; }
@@ -2315,3 +2683,4 @@ applyTheme(progress.theme);
 updateHeader();
 if (progress.rankingName) scheduleRankingSync(500);
 renderRoute({ focus: false });
+if (progress.rankingName && !progress.guideDone) window.setTimeout(() => showAstronautGuide(0), 320);

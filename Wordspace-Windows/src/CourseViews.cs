@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace Wordspace
 {
@@ -343,100 +346,152 @@ namespace Wordspace
 
         private void ShowSettings()
         {
-            Page("settings", 940);
-            PageTitle("Настройки приложения", "Выбери цветовую тему, дневную цель и параметры озвучки — изменения применяются сразу.");
+            Page("settings", 1020);
+            var activePalette = AppTheme.Find(progress.ActiveThemeId);
+            var activeId = activePalette.Id;
 
-            var activeId = AppTheme.Find(progress.ActiveThemeId).Id;
-            var paletteGrid = new UniformGrid { Columns = compact ? 2 : 4, Margin = new Thickness(-5, 12, -5, 0) };
+            // Sleek Settings Hero Header
+            var heroDots = Row();
+            heroDots.VerticalAlignment = VerticalAlignment.Center;
+            foreach (var hex in activePalette.Swatches)
+            {
+                heroDots.Children.Add(new Border
+                {
+                    Width = 11, Height = 11, CornerRadius = new CornerRadius(6),
+                    Background = Color(hex), BorderBrush = Color("#77FFFFFF"), BorderThickness = new Thickness(1),
+                    Margin = new Thickness(0, 0, 4, 0)
+                });
+            }
+            var activeThemePill = new Border
+            {
+                Background = Theme("GlassPill"),
+                BorderBrush = Color(activePalette.Accent),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(11, 6, 12, 6),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = Row(heroDots, Text("  " + activePalette.Name, 13, Color(activePalette.Accent), true))
+            };
+            var heroLeft = Columns(GridLength.Auto, new GridLength(14), Star());
+            Put(heroLeft, Badge("settings", "violet", 46), 0, 0);
+            Put(heroLeft, Stack(
+                Text("Настройки", 28, null, true),
+                Caption("Оформление, цель дня, озвучка и твой космический проводник Космо.", 2)), 0, 2);
+            var heroRow = Columns(Star(), new GridLength(12), GridLength.Auto);
+            Put(heroRow, heroLeft, 0, 0);
+            Put(heroRow, activeThemePill, 0, 2);
+            var heroCard = Card(heroRow, 20);
+            heroCard.Background = Theme("HeroGlass");
+            heroCard.Margin = new Thickness(0, 0, 0, 16);
+            body.Children.Add(heroCard);
+
+            // Visual Theme Studio
+            var paletteGrid = new UniformGrid { Columns = compact ? 2 : 4, Margin = new Thickness(-6, 14, -6, 0) };
             foreach (var item in AppTheme.All)
             {
                 var palette = item;
                 bool active = palette.Id == activeId;
+
+                // Mini window UI preview inside each theme card
+                var miniTopBar = new Border
+                {
+                    Height = 14,
+                    CornerRadius = new CornerRadius(6, 6, 0, 0),
+                    Background = Color(palette.PopupBg),
+                    Padding = new Thickness(6, 0, 6, 0)
+                };
+                var miniDots = Row();
+                miniDots.VerticalAlignment = VerticalAlignment.Center;
+                foreach (var hex in palette.Swatches)
+                {
+                    miniDots.Children.Add(new Border
+                    {
+                        Width = 6, Height = 6, CornerRadius = new CornerRadius(3),
+                        Background = Color(hex), Margin = new Thickness(0, 0, 3, 0)
+                    });
+                }
+                miniTopBar.Child = miniDots;
+
+                var miniBody = new Grid { Margin = new Thickness(7, 7, 7, 7) };
+                miniBody.ColumnDefinitions.Add(new ColumnDefinition { Width = Star(1.3) });
+                miniBody.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+                miniBody.ColumnDefinitions.Add(new ColumnDefinition { Width = Star(0.8) });
+                var miniLine1 = new Border { Height = 6, CornerRadius = new CornerRadius(3), Background = Color(palette.Accent), HorizontalAlignment = HorizontalAlignment.Left, Width = 54 };
+                var miniLine2 = new Border { Height = 4, CornerRadius = new CornerRadius(2), Background = Color(palette.Muted), Opacity = 0.55, Margin = new Thickness(0, 5, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Width = 40 };
+                Put(miniBody, Stack(miniLine1, miniLine2), 0, 0);
+                var miniBtn = new Border { Height = 16, CornerRadius = new CornerRadius(6), Background = Color(palette.Secondary), VerticalAlignment = VerticalAlignment.Center };
+                Put(miniBody, miniBtn, 0, 2);
+
                 var preview = new Border
                 {
-                    Height = 52,
                     CornerRadius = new CornerRadius(11),
                     Background = MakeGradient(palette.Hero0, palette.Hero1, palette.Background),
                     BorderBrush = active ? Color(palette.Accent) : Theme("Border"),
                     BorderThickness = new Thickness(1),
-                    Padding = new Thickness(8)
+                    Child = Stack(miniTopBar, miniBody)
                 };
-                var previewRow = Columns(Star(), GridLength.Auto);
-                var dots = Row();
-                dots.VerticalAlignment = VerticalAlignment.Bottom;
-                foreach (var hex in palette.Swatches)
-                {
-                    dots.Children.Add(new Border
-                    {
-                        Width = 13, Height = 13, CornerRadius = new CornerRadius(7),
-                        Background = Color(hex), BorderBrush = Color("#70FFFFFF"), BorderThickness = new Thickness(1),
-                        Margin = new Thickness(0, 0, 5, 0)
-                    });
-                }
-                Put(previewRow, dots, 0, 0);
+
+                var nameRow = Columns(Star(), GridLength.Auto);
+                nameRow.Margin = new Thickness(0, 10, 0, 0);
+                Put(nameRow, Text(palette.Name, 15, active ? Color(palette.Accent) : Theme("Ink"), true), 0, 0);
                 if (active)
                 {
-                    var check = new Border
+                    var badge = new Border
                     {
-                        Width = 22, Height = 22, CornerRadius = new CornerRadius(11),
-                        Background = Color(palette.Secondary), VerticalAlignment = VerticalAlignment.Bottom,
-                        Child = Text("✓", 13, Color(palette.PrimaryInk), true)
+                        Background = Color(palette.Secondary),
+                        CornerRadius = new CornerRadius(7),
+                        Padding = new Thickness(6, 1, 6, 1),
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Child = Text("✓", 11, Color(palette.PrimaryInk), true)
                     };
-                    ((TextBlock)check.Child).HorizontalAlignment = HorizontalAlignment.Center;
-                    ((TextBlock)check.Child).VerticalAlignment = VerticalAlignment.Center;
-                    Put(previewRow, check, 0, 1);
+                    Put(nameRow, badge, 0, 1);
                 }
-                preview.Child = previewRow;
 
-                var titleText = Text(palette.Name, 16, active ? Color(palette.Accent) : Theme("Ink"), true);
-                titleText.Margin = new Thickness(0, 9, 0, 0);
                 var btn = Button("", () =>
                 {
                     progress.SetTheme(palette.Id);
                     ApplyTheme(palette.Id, true);
                     ShowNotice("Цветовая тема изменена: " + palette.Name);
                 }, "Tile");
-                btn.Padding = new Thickness(12);
-                btn.Margin = new Thickness(5);
+                btn.Padding = new Thickness(11);
+                btn.Margin = new Thickness(6);
                 if (active)
                 {
+                    btn.Background = Theme("SurfaceElevated");
                     btn.BorderBrush = Color(palette.Accent);
-                    btn.BorderThickness = new Thickness(2);
+                    btn.BorderThickness = new Thickness(1.8);
                 }
-                btn.Content = Stack(preview, titleText, Caption(palette.Description, 2));
+                btn.Content = Stack(preview, nameRow, Caption(palette.Description, 2));
                 AutomationProperties.SetName(btn, "Тема: " + palette.Name);
                 paletteGrid.Children.Add(btn);
             }
-            var themesCard = Card(Stack(
-                Text("Цветовая тема приложения", 20, null, true),
-                Caption("7 авторских палитр — обновляют фон, карточки, кнопки и подсветку всего окна.", 3),
-                paletteGrid), 18);
-            themesCard.Margin = new Thickness(0, 0, 0, 14);
+            var themesHead = Columns(Star(), GridLength.Auto);
+            Put(themesHead, Stack(
+                Text("Оформление и цветовая тема", 19, null, true),
+                Caption("Выбери настроение приложения — палитра мгновенно обновляет всё окно.", 2)), 0, 0);
+            Put(themesHead, Text("7 палитр", 12, Theme("Muted"), true), 0, 1);
+            var themesCard = Card(Stack(themesHead, paletteGrid), 20);
+            themesCard.Margin = new Thickness(0, 0, 0, 16);
             body.Children.Add(themesCard);
 
-            // Daily goal row
+            // 2-column lower section: Left = Study & Voice, Right = Cosmo Guide & Profile
             int curGoal = progress.Goal;
-            var goalPills = new WrapPanel();
+            var goalPills = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
             foreach (int g in new[] { 5, 10, 12, 20, 30 })
             {
                 int capturedGoal = g;
                 bool isSel = capturedGoal == curGoal;
-                var pill = Button(capturedGoal.ToString(), () =>
+                var pill = Button(capturedGoal + " / день", () =>
                 {
                     progress.SetDailyGoal(capturedGoal);
                     UpdateHeader();
                     ShowNotice("Дневная цель: " + capturedGoal + " действий");
                     ShowSettings();
                 }, isSel ? "Primary" : "Pill");
-                pill.Margin = new Thickness(0, 0, 6, 0);
+                pill.Margin = new Thickness(0, 0, 6, 6);
                 goalPills.Children.Add(pill);
             }
-            var goalRow = Columns(Star(), new GridLength(12), GridLength.Auto);
-            Put(goalRow, Stack(Text("Дневная цель", 16, null, true), Caption("Количество действий для заполнения шкалы цели дня.", 2)), 0, 0);
-            goalPills.VerticalAlignment = VerticalAlignment.Center;
-            Put(goalRow, goalPills, 0, 2);
 
-            // Auto-pronounce row
             var autoBtn = Button(progress.Data.AutoPronounce ? "Включено" : "Выключено", () =>
             {
                 progress.SetAutoPronounce(!progress.Data.AutoPronounce);
@@ -446,14 +501,13 @@ namespace Wordspace
             autoBtn.MinHeight = 36;
             autoBtn.Padding = new Thickness(12, 6, 12, 6);
             autoBtn.VerticalAlignment = VerticalAlignment.Center;
-            var autoRow = Columns(Star(), new GridLength(12), GridLength.Auto);
-            autoRow.Margin = new Thickness(0, 16, 0, 0);
-            Put(autoRow, Stack(Text("Авто-озвучка карточек", 16, null, true), Caption("Автоматически произносить английское слово при открытии новой карточки.", 2)), 0, 0);
+            var autoRow = Columns(Star(), new GridLength(10), GridLength.Auto);
+            autoRow.Margin = new Thickness(0, 14, 0, 0);
+            Put(autoRow, Stack(Text("Авто-озвучка карточек", 15, null, true), Caption("Произносить слово сразу при открытии карточки.", 2)), 0, 0);
             Put(autoRow, autoBtn, 0, 2);
 
-            // Speech rate row
             int curRate = progress.ActiveSpeechRate;
-            var ratePills = new WrapPanel();
+            var ratePills = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
             var rates = new[]
             {
                 new Tuple<int, string>(-3, "Медленно"),
@@ -473,19 +527,73 @@ namespace Wordspace
                     ShowNotice("Скорость озвучки: " + label);
                     ShowSettings();
                 }, isSel ? "Primary" : "Pill");
-                pill.Margin = new Thickness(0, 0, 6, 0);
+                pill.Margin = new Thickness(0, 0, 6, 6);
                 ratePills.Children.Add(pill);
             }
-            var rateRow = Columns(Star(), new GridLength(12), GridLength.Auto);
-            rateRow.Margin = new Thickness(0, 16, 0, 0);
-            Put(rateRow, Stack(Text("Скорость озвучки примеров", 16, null, true), Caption("Темп синтеза речи для предложений и примеров.", 2)), 0, 0);
-            ratePills.VerticalAlignment = VerticalAlignment.Center;
-            Put(rateRow, ratePills, 0, 2);
 
-            var studyCard = Card(Stack(Text("Обучение и озвучка", 20, null, true),
-                new Border { Height = 1, Background = Theme("Border"), Margin = new Thickness(0, 12, 0, 14) },
-                goalRow, autoRow, rateRow), 18);
-            body.Children.Add(studyCard);
+            var divider1 = new Border { Height = 1, Background = Theme("Border"), Opacity = 0.45, Margin = new Thickness(0, 14, 0, 0) };
+            var divider2 = new Border { Height = 1, Background = Theme("Border"), Opacity = 0.45, Margin = new Thickness(0, 14, 0, 12) };
+            var studyCard = Card(Stack(
+                Text("Обучение и озвучка", 19, null, true),
+                Caption("Настрой комфортный ритм занятий и скорость речи.", 2),
+                new Border { Height = 1, Background = Theme("Border"), Opacity = 0.45, Margin = new Thickness(0, 12, 0, 12) },
+                Text("Дневная цель", 15, null, true),
+                Caption("Сколько действий нужно выполнить за день.", 1),
+                goalPills,
+                divider1,
+                autoRow,
+                divider2,
+                Text("Скорость озвучки примеров", 15, null, true),
+                ratePills), 20);
+
+            // Right card: Cosmo interactive guide + profile shortcuts
+            var cosmoThumb = new Border
+            {
+                Width = 84,
+                Height = 84,
+                CornerRadius = new CornerRadius(42),
+                BorderBrush = Theme("Mint"),
+                BorderThickness = new Thickness(2.2),
+                Background = new ImageBrush(astronautArt) { Stretch = Stretch.UniformToFill },
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            var guideTitle = Text("Гайд от космонавта Космо", 18, Theme("Ink"), true);
+            guideTitle.TextAlignment = TextAlignment.Center;
+            guideTitle.HorizontalAlignment = HorizontalAlignment.Center;
+            guideTitle.Margin = new Thickness(0, 12, 0, 0);
+            var guideDesc = Caption("Космо пролетит по всем вкладкам приложения, подсветит нужные кнопки и расскажет, где что находится.", 4);
+            guideDesc.TextAlignment = TextAlignment.Center;
+            guideDesc.HorizontalAlignment = HorizontalAlignment.Center;
+
+            var guideBtn = Button("Посмотреть гайд Космо", () => ShowAstronautGuide(0), "Primary", "orbit");
+            guideBtn.Margin = new Thickness(0, 14, 0, 0);
+            guideBtn.HorizontalAlignment = HorizontalAlignment.Stretch;
+
+            var profileDivider = new Border { Height = 1, Background = Theme("Border"), Opacity = 0.45, Margin = new Thickness(0, 16, 0, 12) };
+            var nickLabel = string.IsNullOrEmpty(progress.Data.RankingName) ? "Выбрать ник" : "Сменить ник · " + progress.Data.RankingName;
+            var renameShortcut = Button(nickLabel, () => ShowNicknameSetup(ShowSettings, !string.IsNullOrEmpty(progress.Data.RankingName)), "Action", "user");
+            renameShortcut.HorizontalAlignment = HorizontalAlignment.Stretch;
+            renameShortcut.Margin = new Thickness(0, 0, 0, 8);
+            var testShortcut = Button("Пройти тест уровня заново", ShowPlacementIntro, "Action", "target");
+            testShortcut.HorizontalAlignment = HorizontalAlignment.Stretch;
+
+            var cosmoCard = Card(Stack(cosmoThumb, guideTitle, guideDesc, guideBtn, profileDivider, renameShortcut, testShortcut), 20);
+            cosmoCard.Background = Theme("SurfaceElevated");
+            cosmoCard.BorderBrush = Theme("Violet");
+
+            if (compact)
+            {
+                cosmoCard.Margin = new Thickness(0, 14, 0, 0);
+                body.Children.Add(studyCard);
+                body.Children.Add(cosmoCard);
+            }
+            else
+            {
+                var lower = Columns(Star(1.35), new GridLength(16), Star(1));
+                Put(lower, studyCard, 0, 0);
+                Put(lower, cosmoCard, 0, 2);
+                body.Children.Add(lower);
+            }
         }
 
         private Border WeekActivityCard()
@@ -537,29 +645,64 @@ namespace Wordspace
             foreach (var level in CourseLevel.All)
             {
                 var lvl = level;
+                bool unlocked = progress.IsLevelUnlocked(lvl.Id);
+                var prev = lvl.Rank > 0 ? CourseLevel.All[lvl.Rank - 1] : null;
                 var lvlWords = catalog.Words.Where(w => w.Topic.Level == lvl.Id).ToArray();
                 int seen = lvlWords.Count(progress.HasSeen);
                 int mastered = lvlWords.Count(progress.IsMastered);
                 var head = Columns(Star(), GridLength.Auto);
-                Put(head, Text(lvl.Id + " · " + lvl.Title, 14, Accent(lvl.Theme), true), 0, 0);
-                Put(head, Text(seen + "/" + lvlWords.Length, 12, Theme("Muted")), 0, 1);
-                var meter = Meter(seen, Math.Max(1, lvlWords.Length), Accent(lvl.Theme), lvl.Id, 6);
-                meter.Margin = new Thickness(0, 7, 0, 0);
-                var tile = Button("", () =>
+                if (unlocked)
                 {
-                    progress.SetSelectedLevel(lvl.Id);
-                    practiceTopicFilter = 0;
-                    ShowOverview();
-                }, "Tile");
-                tile.Padding = new Thickness(12);
-                tile.Margin = new Thickness(4);
-                bool examDone = progress.IsLevelExamPassed(lvl.Id);
-                string footer = "Закреплено: " + mastered + (examDone ? " · ✓ Экзамен сдан" : "");
-                tile.Content = Stack(head, meter, Caption(footer, 5));
-                grid.Children.Add(tile);
+                    Put(head, Text(lvl.Id + " · " + lvl.Title, 14, Accent(lvl.Theme), true), 0, 0);
+                    Put(head, Text(seen + "/" + lvlWords.Length, 12, Theme("Muted")), 0, 1);
+                    var meter = Meter(seen, Math.Max(1, lvlWords.Length), Accent(lvl.Theme), lvl.Id, 6);
+                    meter.Margin = new Thickness(0, 7, 0, 0);
+                    var tile = Button("", () =>
+                    {
+                        progress.SetSelectedLevel(lvl.Id);
+                        practiceTopicFilter = 0;
+                        ShowOverview();
+                    }, "Tile");
+                    tile.Padding = new Thickness(12);
+                    tile.Margin = new Thickness(4);
+                    bool examDone = progress.IsLevelExamPassed(lvl.Id);
+                    string footer = "Закреплено: " + mastered + (examDone ? " · ✓ Экзамен сдан" : "");
+                    tile.Content = Stack(head, meter, Caption(footer, 5));
+                    grid.Children.Add(tile);
+                }
+                else
+                {
+                    var lockIcon = Glyph("lock", Color("#9A97B5"), 13);
+                    lockIcon.Margin = new Thickness(0, 0, 5, 0);
+                    Put(head, Row(lockIcon, Text(lvl.Id + " · " + lvl.Title, 14, Color("#9A97B5"), true)), 0, 0);
+                    var lockPill = new Border
+                    {
+                        Background = Color("#24253B"),
+                        BorderBrush = Color("#46476A"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(7),
+                        Padding = new Thickness(6, 2, 6, 2),
+                        Child = Text("Закрыт", 10, Color("#A9A6C4"), true)
+                    };
+                    Put(head, lockPill, 0, 1);
+                    var meter = Meter(0, Math.Max(1, lvlWords.Length), Color("#4A4B6C"), lvl.Id, 6);
+                    meter.Margin = new Thickness(0, 7, 0, 0);
+                    var tile = Button("", () =>
+                    {
+                        ShowNotice("Уровень " + lvl.Id + " пока заблокирован. Пройди все темы " +
+                            (prev != null ? prev.Id : "текущего уровня") + " и сдай итоговую контрольную!");
+                    }, "Tile");
+                    tile.Padding = new Thickness(12);
+                    tile.Margin = new Thickness(4);
+                    tile.Background = Color("#18192B");
+                    tile.BorderBrush = Color("#393B58");
+                    tile.Opacity = 0.68;
+                    tile.Content = Stack(head, meter, Caption("Откроется после сдачи " + (prev != null ? prev.Id : ""), 5));
+                    grid.Children.Add(tile);
+                }
             }
             var card = Card(Stack(Text("Прогресс по уровням A1–C2", 19, null, true),
-                Caption("Нажми на любой уровень, чтобы перейти к его темам.", 3), grid), 16);
+                Caption("Открытые уровни доступны сразу; уровни выше твоего открываются после итоговой контрольной.", 3), grid), 16);
             card.Margin = new Thickness(0, 0, 0, 12);
             return card;
         }
@@ -587,22 +730,525 @@ namespace Wordspace
             return Card(card, 14);
         }
 
+        private DispatcherTimer achievementTimer;
+
+        private void StopAchievementTimer()
+        {
+            if (achievementTimer != null)
+            {
+                achievementTimer.Stop();
+                achievementTimer = null;
+            }
+        }
+
+        private void ShowAchievementCelebration(Reward reward)
+        {
+            if (reward == null || achievementHost == null) return;
+            StopAchievementTimer();
+            var badge = Badge(reward.Icon, reward.Theme, 46);
+            badge.RenderTransformOrigin = new Point(0.5, 0.5);
+            var popScale = new ScaleTransform(0.4, 0.4);
+            badge.RenderTransform = popScale;
+
+            var sparkle = Glyph("sparkle", Accent("yellow"), 14);
+            sparkle.Margin = new Thickness(0, 0, 6, 0);
+            var eyebrow = Row(sparkle, Text("ДОСТИЖЕНИЕ ОТКРЫТО!", 11, Accent("yellow"), true));
+            var title = Text("«" + reward.Title + "»", 18, Theme("Ink"), true);
+            title.Margin = new Thickness(0, 2, 0, 0);
+            var sub = Caption("Порог достигнут: " + PointsText(reward.Points) + " · Нажми, чтобы открыть награды", 1);
+
+            var closeBtn = Button("×", () => HideAchievementCelebration(), "Nav");
+            closeBtn.Padding = new Thickness(8, 2, 8, 2);
+            closeBtn.MinHeight = 28;
+            closeBtn.FontSize = 18;
+            closeBtn.VerticalAlignment = VerticalAlignment.Top;
+
+            var row = Columns(GridLength.Auto, new GridLength(13), Star(), new GridLength(8), GridLength.Auto);
+            Put(row, badge, 0, 0);
+            Put(row, Stack(eyebrow, title, sub), 0, 2);
+            Put(row, closeBtn, 0, 4);
+
+            var banner = Card(row, 14);
+            banner.MinWidth = 360;
+            banner.MaxWidth = 540;
+            banner.Background = MakeGradient("#3D2B5E", "#221E3D", "#182936");
+            banner.BorderBrush = Accent(reward.Theme);
+            banner.BorderThickness = new Thickness(1.8);
+            banner.Cursor = System.Windows.Input.Cursors.Hand;
+            banner.MouseLeftButtonUp += (s, e) => { HideAchievementCelebration(); ShowProgress(); };
+
+            achievementHost.Child = banner;
+            achievementHost.Visibility = Visibility.Visible;
+
+            if (SystemParameters.ClientAreaAnimation)
+            {
+                var slide = new TranslateTransform(0, -28);
+                banner.RenderTransform = slide;
+                banner.Opacity = 1;
+                banner.Loaded += (s, e) =>
+                {
+                    banner.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(280)))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                        FillBehavior = FillBehavior.HoldEnd
+                    });
+                    slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-28, 0, new Duration(TimeSpan.FromMilliseconds(420)))
+                    {
+                        EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.45 },
+                        FillBehavior = FillBehavior.HoldEnd
+                    });
+                    var scaleAnim = new DoubleAnimation(0.4, 1.0, new Duration(TimeSpan.FromMilliseconds(520)))
+                    {
+                        BeginTime = TimeSpan.FromMilliseconds(120),
+                        EasingFunction = new ElasticEase { EasingMode = EasingMode.EaseOut, Oscillations = 1, Springiness = 4 },
+                        FillBehavior = FillBehavior.HoldEnd
+                    };
+                    popScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+                    popScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+                };
+            }
+
+            achievementTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4.8) };
+            achievementTimer.Tick += (s, e) => HideAchievementCelebration();
+            achievementTimer.Start();
+        }
+
+        private void HideAchievementCelebration()
+        {
+            StopAchievementTimer();
+            if (achievementHost == null || achievementHost.Visibility != Visibility.Visible) return;
+            var child = achievementHost.Child as FrameworkElement;
+            if (child != null && SystemParameters.ClientAreaAnimation)
+            {
+                var fade = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(220)));
+                fade.Completed += (s, e) =>
+                {
+                    achievementHost.Visibility = Visibility.Collapsed;
+                    achievementHost.Child = null;
+                };
+                child.BeginAnimation(OpacityProperty, fade);
+            }
+            else
+            {
+                achievementHost.Visibility = Visibility.Collapsed;
+                achievementHost.Child = null;
+            }
+        }
+
         private Border RewardShelf()
         {
-            var tiles = new UniformGrid { Columns = compact ? 2 : 3, Margin = new Thickness(-4, 9, -4, 0) };
-            foreach (var reward in Reward.All)
+            int pts = progress.Data.Points;
+            var nextReward = Reward.All.FirstOrDefault(r => pts < r.Points);
+            int unlockedCount = Reward.All.Count(r => pts >= r.Points);
+            var tiles = new UniformGrid { Columns = compact ? 2 : 3, Margin = new Thickness(-4, 10, -4, 0) };
+            for (int i = 0; i < Reward.All.Length; i++)
             {
-                bool unlocked = progress.Data.Points >= reward.Points;
+                var reward = Reward.All[i];
+                bool unlocked = pts >= reward.Points;
+                bool isNext = reward == nextReward;
                 var label = Text(reward.Title, 14, unlocked ? Accent(reward.Theme) : Theme("Muted"), true);
-                label.Margin = new Thickness(0, 6, 0, 0);
+                label.Margin = new Thickness(0, 7, 0, 0);
                 var color = unlocked ? reward.Theme : "violet";
-                var badge = Badge(reward.Icon, color, 34);
-                if (!unlocked) badge.Opacity = .47;
-                var card = Card(Stack(badge, label, Caption(unlocked ? "Получено" : reward.Points + " очков", 3)), 10);
+                var badge = Badge(reward.Icon, color, 38);
+                if (!unlocked) badge.Opacity = .42;
+                else if (SystemParameters.ClientAreaAnimation)
+                {
+                    badge.RenderTransformOrigin = new Point(0.5, 0.5);
+                    var pulse = new ScaleTransform(1, 1);
+                    badge.RenderTransform = pulse;
+                    int pulseDelay = (i % 4) * 350;
+                    badge.Loaded += (s, e) =>
+                    {
+                        var anim = new DoubleAnimation(1.0, 1.09, new Duration(TimeSpan.FromMilliseconds(1600)))
+                        {
+                            BeginTime = TimeSpan.FromMilliseconds(pulseDelay),
+                            AutoReverse = true,
+                            RepeatBehavior = RepeatBehavior.Forever,
+                            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                        };
+                        pulse.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
+                        pulse.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
+                    };
+                }
+
+                var topRow = Columns(GridLength.Auto, Star(), GridLength.Auto);
+                Put(topRow, badge, 0, 0);
+                if (unlocked)
+                {
+                    var chip = new Border
+                    {
+                        Background = Tint("mint"),
+                        BorderBrush = Color("#5CA886"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(9),
+                        Padding = new Thickness(8, 2, 8, 2),
+                        VerticalAlignment = VerticalAlignment.Top,
+                        Child = Text("✓ Получено", 10, Theme("Mint"), true)
+                    };
+                    Put(topRow, chip, 0, 2);
+                }
+                else
+                {
+                    var lockIcon = Glyph("lock", Color("#7C7A99"), 13);
+                    lockIcon.VerticalAlignment = VerticalAlignment.Top;
+                    Put(topRow, lockIcon, 0, 2);
+                }
+
+                var tileContent = Stack(topRow, label,
+                    Caption(unlocked ? "Открыто на " + PointsText(reward.Points) : "Цель: " + PointsText(reward.Points), 3));
+                if (isNext)
+                {
+                    var bar = Meter(pts, reward.Points, Accent(reward.Theme), reward.Title, 5);
+                    bar.Margin = new Thickness(0, 7, 0, 0);
+                    tileContent.Children.Add(bar);
+                }
+
+                var card = Card(tileContent, 12);
                 card.Margin = new Thickness(4);
+                if (unlocked)
+                {
+                    card.Background = Theme("SurfaceElevated");
+                    card.BorderBrush = Accent(reward.Theme);
+                }
+                else if (isNext)
+                {
+                    card.BorderBrush = Theme("Violet");
+                }
+                AnimateEntrance(card, i * 42, 12, 320);
                 tiles.Children.Add(card);
             }
-            return Card(Stack(Text("Награды", 20, null, true), tiles), 15);
+            var headRow = Columns(Star(), GridLength.Auto);
+            Put(headRow, Text("Космические достижения", 20, null, true), 0, 0);
+            Put(headRow, Text("Открыто: " + unlockedCount + " из " + Reward.All.Length, 13, Theme("Mint"), true), 0, 1);
+            return Card(Stack(headRow, tiles), 16);
+        }
+
+        private int activeGuideStep = -1;
+
+        private void CloseAstronautGuide(bool returnOverview)
+        {
+            activeGuideStep = -1;
+            progress.SetGuideCompleted(true);
+            if (overlayHost != null)
+            {
+                overlayHost.Visibility = Visibility.Collapsed;
+                overlayHost.Children.Clear();
+            }
+            if (returnOverview && StudyLevel != null && currentPage != "overview") ShowOverview();
+        }
+
+        private void ShowAstronautGuide(int step, bool navigate = true)
+        {
+            if (overlayHost == null) return;
+            string nick = string.IsNullOrEmpty(progress.Data.RankingName) ? "исследователь" : progress.Data.RankingName;
+            string curLvl = StudyLevel != null ? StudyLevel.Id : "A1";
+            var steps = new[]
+            {
+                new {
+                    Tag = "ДОБРО ПОЖАЛОВАТЬ",
+                    Title = "Привет, " + nick + "! Я Космо",
+                    Body = "Я твой проводник в Wordspace! Давай быстро пролетим по всем вкладкам — я буду выскакивать прямо рядом с тем, о чём рассказываю.",
+                    TargetKey = "overview",
+                    Navigate = (Action)(() => { if (StudyLevel != null) ShowOverview(); })
+                },
+                new {
+                    Tag = "ТВОЙ МАРШРУТ",
+                    Title = "Обзор, темы и замок на уровнях",
+                    Body = "Здесь темы твоего уровня " + curLvl + " и «Слово дня». Более сложные уровни пока под замком — пройди все темы текущего уровня и сдай итоговую контрольную от 75%, чтобы открыть следующий!",
+                    TargetKey = "overview",
+                    Navigate = (Action)(() => { if (StudyLevel != null) ShowOverview(); })
+                },
+                new {
+                    Tag = "СЛОВАРЬ И ГРАММАТИКА",
+                    Title = "Словарь · " + catalog.Words.Length + " слов",
+                    Body = "Здесь собраны все слова от A1 до C2. Слова твоего уровня " + curLvl + " всегда идут первыми, а остальные — ниже по порядку. Отмечай важные слова звёздочкой ★ и открывай «Грамматику».",
+                    TargetKey = "dictionary",
+                    Navigate = (Action)(() => { if (StudyLevel != null) OpenDictionary(); })
+                },
+                new {
+                    Tag = "ИНТЕРАКТИВНАЯ ПРАКТИКА",
+                    Title = "12 тренажёров и честные подсказки",
+                    Body = "Здесь пары, сборка слов, конструктор фраз, блиц и спринт дня. Если застрянешь — нажми «Подсказка», но помни: подсказка снижает очки за этот вопрос!",
+                    TargetKey = "practice",
+                    Navigate = (Action)(() => { if (StudyLevel != null) ShowPractice(); })
+                },
+                new {
+                    Tag = "ЖИВОЕ ОБЩЕНИЕ",
+                    Title = "Диалоги с ИИ и перевод фраз",
+                    Body = "Общайся с локальным ИИ-собеседником по ситуациям твоего уровня. Если непонятна фраза — жми «Перевод» или «Озвучить» прямо под ней!",
+                    TargetKey = "dialogue",
+                    Navigate = (Action)(() => { if (StudyLevel != null) ShowDialogues(); })
+                },
+                new {
+                    Tag = "РЕЙТИНГ И НАГРАДЫ",
+                    Title = "Общий рейтинг и достижения",
+                    Body = "Здесь видны все игроки Wordspace, а твои очки синхронизируются сами. Первая смена ника бесплатна, дальше — за 100 очков. Собирай достижения и выходи на пьедестал!",
+                    TargetKey = "ranking",
+                    Navigate = (Action)(() => ShowRanking())
+                }
+            };
+
+            if (step < 0) step = 0;
+            if (step >= steps.Length)
+            {
+                CloseAstronautGuide(true);
+                return;
+            }
+
+            activeGuideStep = step;
+            var current = steps[step];
+            if (navigate && current.Navigate != null) current.Navigate();
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (activeGuideStep != step || overlayHost == null) return;
+                overlayHost.Children.Clear();
+
+                double winW = Math.Max(700, shellRoot.ActualWidth);
+                double winH = Math.Max(480, shellRoot.ActualHeight);
+
+                var canvas = new Canvas { Width = winW, Height = winH, ClipToBounds = true };
+
+                // Subtle dimmed veil below title bar so tabs & window buttons stay bright and usable
+                var scrim = new Border
+                {
+                    Width = winW,
+                    Height = Math.Max(0, winH - TitleBarHeight),
+                    Background = Color("#66080915")
+                };
+                Canvas.SetTop(scrim, TitleBarHeight);
+                canvas.Children.Add(scrim);
+
+                // Locate target UI control in header
+                FrameworkElement targetEl = null;
+                if (step > 0)
+                {
+                    Button navBtn;
+                    if (navigation.TryGetValue(current.TargetKey, out navBtn) && navBtn.Visibility == Visibility.Visible)
+                        targetEl = navBtn;
+                }
+
+                double targetCenterX = winW / 2.0;
+                double targetBottomY = 66;
+                bool hasTarget = false;
+
+                if (targetEl != null && targetEl.ActualWidth > 0 && targetEl.ActualHeight > 0)
+                {
+                    try
+                    {
+                        var origin = targetEl.TransformToAncestor(shellRoot).Transform(new Point(0, 0));
+                        double tx = origin.X;
+                        double ty = origin.Y;
+                        double tw = targetEl.ActualWidth;
+                        double th = targetEl.ActualHeight;
+                        targetCenterX = tx + tw / 2.0;
+                        targetBottomY = ty + th;
+                        hasTarget = true;
+
+                        // Glowing pulsing spotlight ring around the target tab
+                        var ring = new Border
+                        {
+                            Width = tw + 12,
+                            Height = th + 10,
+                            CornerRadius = new CornerRadius(14),
+                            BorderBrush = Theme("Mint"),
+                            BorderThickness = new Thickness(2.2),
+                            Background = Color("#24B6F7C6"),
+                            IsHitTestVisible = false
+                        };
+                        Canvas.SetLeft(ring, tx - 6);
+                        Canvas.SetTop(ring, ty - 5);
+                        if (SystemParameters.ClientAreaAnimation)
+                        {
+                            ring.RenderTransformOrigin = new Point(0.5, 0.5);
+                            var ringScale = new ScaleTransform(1, 1);
+                            ring.RenderTransform = ringScale;
+                            ring.Loaded += (s, e) =>
+                            {
+                                var pulse = new DoubleAnimation(1.0, 1.07, new Duration(TimeSpan.FromMilliseconds(950)))
+                                {
+                                    AutoReverse = true,
+                                    RepeatBehavior = RepeatBehavior.Forever,
+                                    EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                                };
+                                ringScale.BeginAnimation(ScaleTransform.ScaleXProperty, pulse);
+                                ringScale.BeginAnimation(ScaleTransform.ScaleYProperty, pulse);
+                            };
+                        }
+                        canvas.Children.Add(ring);
+                    }
+                    catch (InvalidOperationException) { }
+                }
+
+                // Cosmo peeking portrait with bouncy pop-out + float
+                double bubbleW = Math.Min(500, winW - 44);
+                var portrait = new Border
+                {
+                    Width = 104,
+                    Height = 104,
+                    CornerRadius = new CornerRadius(52),
+                    BorderBrush = Theme("Mint"),
+                    BorderThickness = new Thickness(2.4),
+                    Background = new ImageBrush(astronautArt) { Stretch = Stretch.UniformToFill },
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                if (SystemParameters.ClientAreaAnimation)
+                {
+                    portrait.RenderTransformOrigin = new Point(0.5, 0.5);
+                    var popGroup = new TransformGroup();
+                    var pScale = new ScaleTransform(0.55, 0.55);
+                    var pBob = new TranslateTransform(0, 14);
+                    popGroup.Children.Add(pScale);
+                    popGroup.Children.Add(pBob);
+                    portrait.RenderTransform = popGroup;
+                    portrait.Loaded += (s, e) =>
+                    {
+                        var spring = new DoubleAnimation(0.55, 1.0, new Duration(TimeSpan.FromMilliseconds(460)))
+                        {
+                            EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.65 }
+                        };
+                        pScale.BeginAnimation(ScaleTransform.ScaleXProperty, spring);
+                        pScale.BeginAnimation(ScaleTransform.ScaleYProperty, spring);
+                        var popUp = new DoubleAnimation(14, 0, new Duration(TimeSpan.FromMilliseconds(380)))
+                        {
+                            EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 }
+                        };
+                        popUp.Completed += (s2, e2) =>
+                        {
+                            pBob.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-4, 4, new Duration(TimeSpan.FromMilliseconds(2000)))
+                            {
+                                AutoReverse = true,
+                                RepeatBehavior = RepeatBehavior.Forever,
+                                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                            });
+                        };
+                        pBob.BeginAnimation(TranslateTransform.YProperty, popUp);
+                    };
+                }
+
+                var chip = new Border
+                {
+                    Background = Tint("violet"),
+                    BorderBrush = Theme("Violet"),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(11),
+                    Padding = new Thickness(10, 3, 10, 3),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Child = Text("КОСМО  ·  " + current.Tag + "  ·  " + (step + 1) + "/" + steps.Length, 10.5, Theme("Violet"), true)
+                };
+                var titleText = Text(current.Title, 19, Theme("Ink"), true);
+                titleText.Margin = new Thickness(0, 8, 0, 0);
+                var bodyText = Text(current.Body, 14, Theme("Muted"));
+                bodyText.Margin = new Thickness(0, 6, 0, 0);
+                bodyText.LineHeight = 20;
+
+                var dots = Row();
+                dots.Margin = new Thickness(0, 12, 0, 0);
+                for (int d = 0; d < steps.Length; d++)
+                {
+                    bool active = d == step;
+                    dots.Children.Add(new Border
+                    {
+                        Width = active ? 20 : 7,
+                        Height = 7,
+                        CornerRadius = new CornerRadius(3.5),
+                        Background = active ? Theme("Mint") : Color("#454666"),
+                        Margin = new Thickness(0, 0, 5, 0)
+                    });
+                }
+
+                var actions = Row();
+                actions.Margin = new Thickness(0, 13, 0, 0);
+                actions.HorizontalAlignment = HorizontalAlignment.Right;
+                if (step > 0)
+                {
+                    var prevBtn = Button("Назад", () => ShowAstronautGuide(step - 1), "Action");
+                    prevBtn.MinHeight = 34;
+                    prevBtn.Padding = new Thickness(11, 5, 11, 5);
+                    prevBtn.Margin = new Thickness(0, 0, 6, 0);
+                    actions.Children.Add(prevBtn);
+                }
+                var skipBtn = Button("Пропустить", () => CloseAstronautGuide(true), "Nav");
+                skipBtn.MinHeight = 34;
+                skipBtn.Padding = new Thickness(8, 5, 8, 5);
+                skipBtn.Margin = new Thickness(0, 0, 6, 0);
+                actions.Children.Add(skipBtn);
+
+                bool last = step == steps.Length - 1;
+                var nextBtn = Button(last ? "Поехали!" : "Далее", () => ShowAstronautGuide(step + 1), "Primary", last ? "orbit" : "play");
+                nextBtn.MinHeight = 36;
+                nextBtn.Padding = new Thickness(13, 5, 13, 5);
+                actions.Children.Add(nextBtn);
+
+                var cardGrid = Columns(new GridLength(112), new GridLength(14), Star());
+                Put(cardGrid, portrait, 0, 0);
+                Put(cardGrid, Stack(chip, titleText, bodyText, dots, actions), 0, 2);
+
+                var callout = Card(cardGrid, 18);
+                callout.Width = bubbleW;
+                callout.Background = Theme("HeroGlass");
+                callout.BorderBrush = Theme("Mint");
+                callout.BorderThickness = new Thickness(1.6);
+
+                double leftPos;
+                double topPos;
+                if (hasTarget)
+                {
+                    leftPos = Math.Max(20, Math.Min(winW - bubbleW - 20, targetCenterX - bubbleW / 2.0));
+                    topPos = targetBottomY + 18;
+                }
+                else
+                {
+                    leftPos = (winW - bubbleW) / 2.0;
+                    topPos = Math.Max(92, (winH - 270) / 2.0);
+                }
+
+                // Wrapper containing the callout + upward speech arrow pointing straight at target tab
+                var wrapper = new Grid();
+                wrapper.Children.Add(callout);
+                if (hasTarget)
+                {
+                    double arrowX = Math.Max(26, Math.Min(bubbleW - 42, targetCenterX - leftPos - 9));
+                    var pointer = new System.Windows.Shapes.Polygon
+                    {
+                        Points = new PointCollection { new Point(0, 11), new Point(10, 0), new Point(20, 11) },
+                        Fill = Theme("Mint"),
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        VerticalAlignment = VerticalAlignment.Top,
+                        Margin = new Thickness(arrowX, -11, 0, 0),
+                        IsHitTestVisible = false
+                    };
+                    wrapper.Children.Add(pointer);
+                }
+
+                Canvas.SetLeft(wrapper, leftPos);
+                Canvas.SetTop(wrapper, topPos);
+
+                if (SystemParameters.ClientAreaAnimation)
+                {
+                    var wSlide = new TranslateTransform(0, hasTarget ? -14 : 18);
+                    wrapper.RenderTransform = wSlide;
+                    wrapper.Opacity = 1;
+                    wrapper.Loaded += (s, e) =>
+                    {
+                        wrapper.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(240)))
+                        {
+                            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                            FillBehavior = FillBehavior.HoldEnd
+                        });
+                        wSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(hasTarget ? -14 : 18, 0, new Duration(TimeSpan.FromMilliseconds(360)))
+                        {
+                            EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.45 },
+                            FillBehavior = FillBehavior.HoldEnd
+                        });
+                    };
+                }
+
+                canvas.Children.Add(wrapper);
+                overlayHost.Children.Add(canvas);
+                overlayHost.Visibility = Visibility.Visible;
+                Focus(nextBtn);
+            }));
         }
 
         private void ReferenceTabs(bool grammar)

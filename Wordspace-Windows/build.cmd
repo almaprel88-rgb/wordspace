@@ -20,6 +20,7 @@ if not "%~1"=="" set "output=%~f1"
     /resource:"%src%\words.json",Wordspace.words ^
     /resource:"%src%\Theme.xaml",Wordspace.theme ^
     /resource:"%src%\hero.jpg",Wordspace.hero ^
+    /resource:"%src%\astronaut.jpg",Wordspace.astronaut ^
     /resource:"%src%\wordspace.ico",Wordspace.icon ^
     /resource:"%src%\pronunciation.zip",Wordspace.audio ^
     /resource:"%src%\placement-audio.zip",Wordspace.placementAudio ^
