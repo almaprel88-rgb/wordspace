@@ -237,6 +237,62 @@ function checkAchievements(prevXp) {
   }
 }
 
+function showLockedLevelModal(levelId) {
+  const locked = levelMap.get(levelId);
+  if (!locked) return;
+  const maxRank = maxUnlockedRank();
+  const currentMax = levelsMeta[maxRank] || levelsMeta[0];
+  const prev = locked.rank > 0 ? levelsMeta[locked.rank - 1] : currentMax;
+  const curTopics = topics.filter(t => t.level === currentMax.id);
+  const doneTopics = curTopics.filter(t => t.words.every(w => Boolean(progress.words[w.id]))).length;
+
+  const message = prev.id === currentMax.id
+    ? `Чтобы открыть «${locked.id} · ${locked.title}», пройди все темы уровня ${currentMax.id} и успешно сдай итоговую контрольную от ${EXAM_PASS_PERCENT}%. Шаг за шагом ты выйдешь на новую орбиту!`
+    : `Доступ к «${locked.id} · ${locked.title}» открывается последовательно. Сначала заверши текущий уровень ${currentMax.id} с итоговой контрольной, затем пройди ${prev.id} — и эта вершина станет твоей!`;
+
+  document.querySelector('#locked-level-overlay')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'locked-level-overlay';
+  overlay.className = 'locked-overlay';
+  overlay.innerHTML = `
+    <div class="panel locked-modal theme-${locked.theme}" role="dialog" aria-modal="true" aria-labelledby="locked-modal-title">
+      <div class="locked-emblem">${icon('lock')}</div>
+      <div class="locked-pill">Доступ пока закрыт · ${locked.id}</div>
+      <h2 id="locked-modal-title">Уровень ${locked.id} ждёт тебя впереди</h2>
+      <p>${esc(message)}</p>
+      <div class="locked-progress theme-${currentMax.theme}">
+        <div class="locked-progress-head"><strong>Твой прогресс на уровне ${currentMax.id}</strong><span>${doneTopics} из ${curTopics.length} тем</span></div>
+        ${meter(doneTopics, curTopics.length, `Прогресс уровня ${currentMax.id}`)}
+      </div>
+      <div class="locked-actions">
+        <button type="button" class="button primary small" data-locked-go="${currentMax.id}">${icon('play')}Продолжить уровень ${currentMax.id}</button>
+        <button type="button" class="button secondary small" data-locked-close="1">Понятно</button>
+      </div>
+    </div>`;
+  const close = after => {
+    overlay.classList.add('closing');
+    window.setTimeout(() => { overlay.remove(); if (after) after(); }, 180);
+  };
+  overlay.onclick = event => {
+    if (event.target === overlay || event.target.closest('[data-locked-close]')) {
+      close();
+      return;
+    }
+    const go = event.target.closest('[data-locked-go]');
+    if (go) {
+      close(() => {
+        progress.level = go.dataset.lockedGo;
+        filters.topicSearch = '';
+        filters.practiceTopic = '';
+        persist();
+        if (window.location.hash !== '#overview') window.location.hash = '#overview';
+        else overview();
+      });
+    }
+  };
+  document.body.appendChild(overlay);
+}
+
 let activeGuideStep = -1;
 
 function closeAstronautGuide(returnOverview = true) {
@@ -255,7 +311,7 @@ function positionAstronautGuide(step, guideSteps) {
   const cur = guideSteps[step];
   const last = step === guideSteps.length - 1;
   const target = step > 0 && cur.targetNav
-    ? document.querySelector(`.main-nav a[data-nav="${cur.targetNav}"]`)
+    ? document.querySelector(`[data-nav="${cur.targetNav}"]`)
     : null;
 
   const vw = window.innerWidth;
@@ -345,6 +401,13 @@ function showAstronautGuide(step = 0, navigate = true) {
       text: 'Здесь видны все игроки Wordspace, а твои очки синхронизируются автоматически. Первая смена ника бесплатна, дальше — за 100 XP. Собирай достижения и выходи на пьедестал!',
       targetNav: 'ranking',
       route: '#ranking',
+    },
+    {
+      tag: 'Настройки и темы',
+      title: 'Настройки, 7 тем и повтор гайда',
+      text: 'Нажми на шестерёнку, чтобы выбрать одну из 7 цветовых тем, настроить цель дня и озвучку или в любой момент заново посмотреть этот гайд от Космо!',
+      targetNav: 'settings',
+      route: '#settings',
     },
   ];
 
@@ -2266,7 +2329,7 @@ content.addEventListener('click', event => {
       else if (activeRoute === 'overview' || !activeRoute) overview();
       break;
     case 'locked-level':
-      announce(`Уровень ${button.dataset.level} пока заблокирован. Пройди все темы ${button.dataset.prev || 'текущего уровня'} и сдай итоговую контрольную!`);
+      showLockedLevelModal(button.dataset.level);
       break;
     case 'open-guide':
       showAstronautGuide(0);

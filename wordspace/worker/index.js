@@ -245,11 +245,11 @@ async function releaseRoute(request, bucket, path) {
         <a class="button primary" href="/windows/Wordspace.exe" download>Скачать Wordspace.exe (${current.version})</a>
         <a class="button secondary" href="https://github.com/almaprel88-rgb/wordspace" target="_blank" rel="noopener">Исходный код на GitHub</a>
       </div>
-      <h2 style="margin:26px 0 8px;font-size:1.2rem">Что нового в 2.8</h2>
+      <h2 style="margin:26px 0 8px;font-size:1.2rem">Что нового в ${current.version}</h2>
       <ul style="color:var(--muted);line-height:1.65;padding-inline-start:1.25rem;margin:0">
-        <li>Обновлённый космический стеклянный дизайн, живой счётчик серии дней и цель дня.</li>
-        <li>Переключатель уровней A1–C2 в Обзоре, Тренировках и Диалогах + прогресс по всем уровням.</li>
-        <li>Избранные слова ★, авто-озвучка карточек, озвучка примеров грамматики и быстрый «Спринт дня · 5 слов».</li>
+        <li>Новый космонавт Космо и интерактивный гайд-тур по всем разделам (включая Настройки с 7 цветовыми темами).</li>
+        <li>108 тем и 1 728 уникальных слов, блокировка уровней выше текущего и итоговая контрольная для перехода на следующий уровень.</li>
+        <li>Общий рейтинг всех игроков с пьедесталом Топ-3, уникальным ником, анимацией достижений и кнопкой «Перевод» в диалогах с ИИ.</li>
       </ul>
       <h2 style="margin:24px 0 8px;font-size:1.2rem">Как обновиться</h2>
       <p style="color:var(--muted);line-height:1.55">Начиная с версии 2.5 приложение само скачивает подписанные обновления в фоне и ставит их при следующем запуске. Для ручной установки закрой Wordspace и замени старый <code>Wordspace.exe</code> скачанным файлом (папку <code>ai</code> оставь рядом). Весь прогресс, слова, избранное и очки сохранятся.</p>

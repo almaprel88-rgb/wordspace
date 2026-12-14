@@ -1031,6 +1031,49 @@ select { appearance: none; padding-right: 35px; }
 .ach-body span { display: block; font-size: .82rem; color: var(--muted); }
 .ach-close { background: transparent; border: 0; color: var(--muted); font-size: 1.35rem; padding: 2px 6px; line-height: 1; }
 
+/* Locked Level Modal */
+.locked-overlay {
+  position: fixed; inset: 0; z-index: 75;
+  background: rgba(7, 8, 20, .68); backdrop-filter: blur(8px);
+  display: grid; place-items: center; padding: 18px;
+  animation: fadeIn .2s ease both;
+  transition: opacity .18s ease;
+}
+.locked-overlay.closing { opacity: 0; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.locked-modal {
+  width: min(470px, 100%); padding: 28px 24px; text-align: center;
+  background: var(--hero-bg); border-color: var(--accent, var(--accent-main)); border-width: 1.6px;
+  box-shadow: 0 24px 60px rgba(4, 5, 16, .74), 0 0 32px color-mix(in srgb, var(--accent, var(--accent-main)) 22%, transparent);
+  display: grid; justify-items: center; gap: 10px;
+  animation: calloutPop .36s cubic-bezier(.22, 1, .36, 1) both;
+}
+.locked-emblem {
+  width: 66px; height: 66px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--accent, var(--accent-main)) 18%, transparent);
+  border: 2px solid var(--accent, var(--accent-main));
+  color: var(--accent, var(--accent-main));
+  animation: cosmoPop .48s cubic-bezier(.22, 1, .36, 1) .06s both;
+}
+.locked-emblem svg { width: 28px; height: 28px; }
+.locked-pill {
+  padding: 4px 12px; border-radius: 11px; font-size: .74rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+  background: color-mix(in srgb, var(--accent, var(--accent-main)) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, var(--accent-main)) 58%, transparent);
+  color: var(--accent, var(--accent-main));
+}
+.locked-modal h2 { font-size: 1.4rem; letter-spacing: -.03em; margin: 2px 0 0; }
+.locked-modal > p { color: var(--muted); font-size: .92rem; line-height: 1.52; max-width: 400px; }
+.locked-progress {
+  width: 100%; padding: 12px 14px; border-radius: 14px; margin-top: 6px;
+  background: var(--input-bg); border: 1px solid var(--border); text-align: left;
+}
+.locked-progress-head { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; margin-bottom: 8px; }
+.locked-progress-head strong { color: var(--accent, var(--accent-main)); }
+.locked-progress-head span { color: var(--muted); font-weight: 700; }
+.locked-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
 /* Astronaut Pop-Out Spotlight Guide */
 @keyframes floatCosmo {
   0%, 100% { transform: translateY(-4px); }

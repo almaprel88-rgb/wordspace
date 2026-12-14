@@ -402,11 +402,7 @@ namespace Wordspace
                 if (!unlocked)
                 {
                     var prev = lvl.Rank > 0 ? CourseLevel.All[lvl.Rank - 1] : null;
-                    var lockPill = Button("", () =>
-                    {
-                        ShowNotice("Уровень " + lvl.Id + " пока заблокирован. Пройди все темы " +
-                            (prev != null ? prev.Id : "текущего уровня") + " и сдай итоговую контрольную, чтобы открыть его!");
-                    }, "Pill");
+                    var lockPill = Button("", () => ShowLockedLevelModal(lvl), "Pill");
                     var lockIcon = Glyph("lock", Color("#8E8BA8"), 13);
                     lockIcon.Margin = new Thickness(0, 0, 5, 0);
                     lockPill.Content = Row(lockIcon, Text(lvl.Id, 13, Color("#8E8BA8"), true));

@@ -687,11 +687,7 @@ namespace Wordspace
                     Put(head, lockPill, 0, 1);
                     var meter = Meter(0, Math.Max(1, lvlWords.Length), Color("#4A4B6C"), lvl.Id, 6);
                     meter.Margin = new Thickness(0, 7, 0, 0);
-                    var tile = Button("", () =>
-                    {
-                        ShowNotice("Уровень " + lvl.Id + " пока заблокирован. Пройди все темы " +
-                            (prev != null ? prev.Id : "текущего уровня") + " и сдай итоговую контрольную!");
-                    }, "Tile");
+                    var tile = Button("", () => ShowLockedLevelModal(lvl), "Tile");
                     tile.Padding = new Thickness(12);
                     tile.Margin = new Thickness(4);
                     tile.Background = Color("#18192B");
@@ -925,6 +921,188 @@ namespace Wordspace
 
         private int activeGuideStep = -1;
 
+        private void CloseOverlaySmoothly(Action afterClose = null)
+        {
+            activeGuideStep = -1;
+            if (overlayHost == null || overlayHost.Visibility != Visibility.Visible)
+            {
+                if (afterClose != null) afterClose();
+                return;
+            }
+            if (SystemParameters.ClientAreaAnimation)
+            {
+                var fade = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(170)))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+                fade.Completed += (s, e) =>
+                {
+                    overlayHost.Visibility = Visibility.Collapsed;
+                    overlayHost.Children.Clear();
+                    overlayHost.BeginAnimation(OpacityProperty, null);
+                    overlayHost.Opacity = 1;
+                    if (afterClose != null) afterClose();
+                };
+                overlayHost.BeginAnimation(OpacityProperty, fade);
+            }
+            else
+            {
+                overlayHost.Visibility = Visibility.Collapsed;
+                overlayHost.Children.Clear();
+                if (afterClose != null) afterClose();
+            }
+        }
+
+        private void ShowLockedLevelModal(CourseLevel lockedLevel)
+        {
+            if (lockedLevel == null || overlayHost == null) return;
+            activeGuideStep = -1;
+            var currentMax = progress.MaxUnlockedLevel;
+            var prev = lockedLevel.Rank > 0 ? CourseLevel.All[lockedLevel.Rank - 1] : currentMax;
+            var curTopics = catalog.Topics.Where(t => t.Level == currentMax.Id).ToArray();
+            int doneTopics = curTopics.Count(t => t.Words.All(progress.HasSeen));
+
+            overlayHost.Children.Clear();
+            overlayHost.BeginAnimation(OpacityProperty, null);
+            overlayHost.Opacity = 1;
+
+            var scrim = new Border
+            {
+                Background = Color("#88070814"),
+                Margin = new Thickness(0, TitleBarHeight, 0, 0),
+                Cursor = System.Windows.Input.Cursors.Hand
+            };
+            scrim.MouseLeftButtonUp += (s, e) => CloseOverlaySmoothly();
+            overlayHost.Children.Add(scrim);
+
+            var lockIcon = Glyph("lock", Accent(lockedLevel.Theme), 28);
+            var lockEmblem = new Border
+            {
+                Width = 66,
+                Height = 66,
+                CornerRadius = new CornerRadius(33),
+                Background = Tint(lockedLevel.Theme),
+                BorderBrush = Accent(lockedLevel.Theme),
+                BorderThickness = new Thickness(2),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Child = lockIcon
+            };
+
+            var chip = new Border
+            {
+                Background = Tint(lockedLevel.Theme),
+                BorderBrush = Accent(lockedLevel.Theme),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(11),
+                Padding = new Thickness(11, 3, 11, 3),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 14, 0, 0),
+                Child = Text("ДОСТУП ПОКА ЗАКРЫТ  ·  " + lockedLevel.Id, 11, Accent(lockedLevel.Theme), true)
+            };
+
+            var title = Text("Уровень " + lockedLevel.Id + " ждёт тебя впереди", 23, Theme("Ink"), true);
+            title.TextAlignment = TextAlignment.Center;
+            title.HorizontalAlignment = HorizontalAlignment.Center;
+            title.Margin = new Thickness(0, 10, 0, 0);
+
+            string message = prev.Id == currentMax.Id
+                ? "Чтобы открыть «" + lockedLevel.Id + " · " + lockedLevel.Title + "», пройди все темы уровня " +
+                  currentMax.Id + " и успешно сдай итоговую контрольную от " + Quiz.ExamPassPercent +
+                  "%. Шаг за шагом ты выйдешь на новую орбиту!"
+                : "Доступ к «" + lockedLevel.Id + " · " + lockedLevel.Title + "» открывается последовательно. " +
+                  "Сначала заверши текущий уровень " + currentMax.Id + " с итоговой контрольной, затем пройди " +
+                  prev.Id + " — и эта вершина станет твоей!";
+            var desc = Text(message, 14.5, Theme("Muted"));
+            desc.TextAlignment = TextAlignment.Center;
+            desc.HorizontalAlignment = HorizontalAlignment.Center;
+            desc.Margin = new Thickness(0, 8, 0, 0);
+            desc.LineHeight = 21;
+
+            // Live progress bar for current unlocked level
+            var progHead = Columns(Star(), GridLength.Auto);
+            Put(progHead, Text("Твой прогресс на уровне " + currentMax.Id, 12.5, Accent(currentMax.Theme), true), 0, 0);
+            Put(progHead, Text(doneTopics + " из " + curTopics.Length + " тем", 12, Theme("Muted"), true), 0, 1);
+            var progBar = Meter(doneTopics, Math.Max(1, curTopics.Length), Accent(currentMax.Theme), "Прогресс уровня", 6);
+            progBar.Margin = new Thickness(0, 7, 0, 0);
+            var progBox = new Border
+            {
+                Background = Color("#1B192E"),
+                BorderBrush = Theme("Border"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(14, 11, 14, 11),
+                Margin = new Thickness(0, 16, 0, 0),
+                Child = Stack(progHead, progBar)
+            };
+
+            var goCurBtn = Button("Продолжить уровень " + currentMax.Id, () =>
+            {
+                CloseOverlaySmoothly(() =>
+                {
+                    progress.SetSelectedLevel(currentMax.Id);
+                    practiceTopicFilter = 0;
+                    ShowOverview();
+                });
+            }, "Primary", "play");
+            goCurBtn.Margin = new Thickness(0, 0, 8, 0);
+
+            var okBtn = Button("Понятно", () => CloseOverlaySmoothly(), "Action");
+            var actions = Row(goCurBtn, okBtn);
+            actions.HorizontalAlignment = HorizontalAlignment.Center;
+            actions.Margin = new Thickness(0, 18, 0, 0);
+
+            var modal = Card(Stack(lockEmblem, chip, title, desc, progBox, actions), 26);
+            modal.MaxWidth = 490;
+            modal.HorizontalAlignment = HorizontalAlignment.Center;
+            modal.VerticalAlignment = VerticalAlignment.Center;
+            modal.Margin = new Thickness(24, TitleBarHeight + 16, 24, 24);
+            modal.Background = Theme("HeroGlass");
+            modal.BorderBrush = Accent(lockedLevel.Theme);
+            modal.BorderThickness = new Thickness(1.6);
+
+            if (SystemParameters.ClientAreaAnimation)
+            {
+                scrim.Opacity = 1;
+                scrim.Loaded += (s, e) => scrim.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(200))) { FillBehavior = FillBehavior.HoldEnd });
+
+                var mSlide = new TranslateTransform(0, 20);
+                modal.RenderTransform = mSlide;
+                modal.Opacity = 1;
+                modal.Loaded += (s, e) =>
+                {
+                    modal.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(240)))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                        FillBehavior = FillBehavior.HoldEnd
+                    });
+                    mSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(20, 0, new Duration(TimeSpan.FromMilliseconds(360)))
+                    {
+                        EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.45 },
+                        FillBehavior = FillBehavior.HoldEnd
+                    });
+                };
+
+                lockEmblem.RenderTransformOrigin = new Point(0.5, 0.5);
+                var eScale = new ScaleTransform(0.5, 0.5);
+                lockEmblem.RenderTransform = eScale;
+                lockEmblem.Loaded += (s, e) =>
+                {
+                    var pop = new DoubleAnimation(0.5, 1.0, new Duration(TimeSpan.FromMilliseconds(460)))
+                    {
+                        BeginTime = TimeSpan.FromMilliseconds(80),
+                        EasingFunction = new ElasticEase { EasingMode = EasingMode.EaseOut, Oscillations = 1, Springiness = 4 },
+                        FillBehavior = FillBehavior.HoldEnd
+                    };
+                    eScale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
+                    eScale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
+                };
+            }
+
+            overlayHost.Children.Add(modal);
+            overlayHost.Visibility = Visibility.Visible;
+            Focus(goCurBtn);
+        }
+
         private void CloseAstronautGuide(bool returnOverview)
         {
             activeGuideStep = -1;
@@ -985,6 +1163,13 @@ namespace Wordspace
                     Body = "Здесь видны все игроки Wordspace, а твои очки синхронизируются сами. Первая смена ника бесплатна, дальше — за 100 очков. Собирай достижения и выходи на пьедестал!",
                     TargetKey = "ranking",
                     Navigate = (Action)(() => ShowRanking())
+                },
+                new {
+                    Tag = "НАСТРОЙКИ И ТЕМЫ",
+                    Title = "Настройки, 7 тем и повтор гайда",
+                    Body = "Нажми на шестерёнку, чтобы сменить цветовую тему (7 палитр!), задать цель дня, скорость озвучки или в любой момент заново запустить этот гайд от Космо!",
+                    TargetKey = "settings",
+                    Navigate = (Action)(() => ShowSettings())
                 }
             };
 
@@ -1023,9 +1208,14 @@ namespace Wordspace
                 FrameworkElement targetEl = null;
                 if (step > 0)
                 {
-                    Button navBtn;
-                    if (navigation.TryGetValue(current.TargetKey, out navBtn) && navBtn.Visibility == Visibility.Visible)
-                        targetEl = navBtn;
+                    if (current.TargetKey == "settings" && settingsButton != null && settingsButton.Visibility == Visibility.Visible)
+                        targetEl = settingsButton;
+                    else
+                    {
+                        Button navBtn;
+                        if (navigation.TryGetValue(current.TargetKey, out navBtn) && navBtn.Visibility == Visibility.Visible)
+                            targetEl = navBtn;
+                    }
                 }
 
                 double targetCenterX = winW / 2.0;
