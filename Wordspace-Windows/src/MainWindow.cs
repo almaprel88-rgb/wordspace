@@ -379,19 +379,11 @@ namespace Wordspace
 
         private static Border Card(UIElement child, double padding = 17)
         {
-            var host = new Grid();
-            host.Children.Add(new Border
-            {
-                Height = 1, VerticalAlignment = VerticalAlignment.Top,
-                Margin = new Thickness(16 - padding, -padding, 16 - padding, 0),
-                Background = Theme("GlassReflection"), Opacity = 0.55, IsHitTestVisible = false
-            });
-            host.Children.Add(child);
             return new Border
             {
                 Background = Theme("Surface"), BorderBrush = Theme("Border"), BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(20), Padding = new Thickness(padding),
-                Child = host
+                Child = child
             };
         }
 
@@ -612,16 +604,10 @@ namespace Wordspace
             var right = Row(streakButton, scoreButton, settingsButton, WindowButtons());
             right.VerticalAlignment = VerticalAlignment.Center;
             Put(header, right, 0, 2);
-            var titleGlass = new Grid();
-            titleGlass.Children.Add(header);
-            titleGlass.Children.Add(new Border
-            {
-                Height = 1, VerticalAlignment = VerticalAlignment.Top, Background = Theme("GlassReflection"), IsHitTestVisible = false
-            });
             return new Border
             {
                 Height = TitleBarHeight, Background = Theme("WindowGlass"), BorderBrush = Theme("Border"),
-                BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(17, 0, 11, 0), Child = titleGlass
+                BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(17, 0, 11, 0), Child = header
             };
         }
 
@@ -991,18 +977,11 @@ namespace Wordspace
             copy.Margin = new Thickness(28, 14, 0, 14);
             copy.SetValue(Panel.ZIndexProperty, 1);
             Put(hero, copy, 0, 0);
-            var heroGrid = new Grid();
-            heroGrid.Children.Add(hero);
-            heroGrid.Children.Add(new Border
-            {
-                Height = 1, VerticalAlignment = VerticalAlignment.Top, Background = Theme("GlassReflection"),
-                Margin = new Thickness(22, 0, 22, 0), IsHitTestVisible = false
-            });
             return new Border
             {
                 Background = Theme("HeroGlass"), BorderBrush = Theme("Border"),
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(24),
-                Child = heroGrid
+                Child = hero
             };
         }
 

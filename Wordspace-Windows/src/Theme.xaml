@@ -84,24 +84,19 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="14"
+          <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="16"
                   BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                   Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
             <Border.RenderTransform>
               <TranslateTransform x:Name="Shift" Y="0"/>
             </Border.RenderTransform>
-            <Grid>
-              <Border x:Name="Gloss" Height="1" VerticalAlignment="Top" Margin="-6,-10,-6,0"
-                      Background="{DynamicResource GlassReflection}" Opacity="0.38" IsHitTestVisible="False"/>
-              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                RecognizesAccessKey="True"/>
-            </Grid>
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True"/>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Violet}"/>
-              <Setter TargetName="Gloss" Property="Opacity" Value="0.72"/>
               <Trigger.EnterActions>
                 <BeginStoryboard>
                   <Storyboard>
@@ -231,25 +226,20 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="19"
+          <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="20"
                   BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                   Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
             <Border.RenderTransform>
               <TranslateTransform x:Name="Shift" Y="0"/>
             </Border.RenderTransform>
-            <Grid>
-              <Border x:Name="TopRim" Height="1" VerticalAlignment="Top" Margin="-4,-16,-4,0"
-                      Background="{DynamicResource GlassReflection}" Opacity="0.45" IsHitTestVisible="False"/>
-              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                RecognizesAccessKey="True"/>
-            </Grid>
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True"/>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SurfaceElevated}"/>
               <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Violet}"/>
-              <Setter TargetName="TopRim" Property="Opacity" Value="0.92"/>
               <Trigger.EnterActions>
                 <BeginStoryboard>
                   <Storyboard>
