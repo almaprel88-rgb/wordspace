@@ -1,9 +1,9 @@
 :root {
   color-scheme: dark;
   --ease-spring: cubic-bezier(.22, 1, .36, 1);
-  --glass-blur: blur(24px) saturate(168%);
+  --glass-blur: blur(14px) saturate(140%);
   --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .17), inset 0 -1px 0 rgba(255, 255, 255, .04);
-  --glass-shadow: 0 14px 40px rgba(4, 5, 16, .34);
+  --glass-shadow: 0 10px 28px rgba(4, 5, 16, .30);
   --page: #0a0b15;
   --topbar-bg: rgba(14, 15, 28, .48);
   --surface: rgba(26, 26, 46, .42);
@@ -364,7 +364,7 @@ svg { width: 1.2rem; height: 1.2rem; display: block; flex-shrink: 0; }
 
 .ambient {
   position: fixed;
-  inset: -8%;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
@@ -372,8 +372,6 @@ svg { width: 1.2rem; height: 1.2rem; display: block; flex-shrink: 0; }
     radial-gradient(ellipse 50% 46% at 90% 14%, var(--ambient-2), transparent 72%),
     radial-gradient(ellipse 48% 44% at 18% 90%, var(--ambient-3), transparent 74%),
     radial-gradient(ellipse 52% 46% at 84% 86%, var(--ambient-4), transparent 74%);
-  animation: auroraDrift 20s ease-in-out infinite alternate;
-  will-change: transform;
 }
 
 .topbar {
@@ -480,7 +478,7 @@ main.shell > * { animation: pageEnter .38s var(--ease-spring) both; }
   content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; z-index: 2;
   background: linear-gradient(90deg, var(--border-strong), rgba(255, 255, 255, .28), var(--border-strong));
 }
-.hero-art { position: absolute; z-index: -2; inset: 0 0 0 auto; width: 56%; background: url("orbit-hero.jpg") no-repeat right 50%; background-size: cover; opacity: .78; animation: heroBreathe 18s ease-in-out infinite alternate; will-change: transform; }
+.hero-art { position: absolute; z-index: -2; inset: 0 0 0 auto; width: 56%; background: url("orbit-hero.jpg") no-repeat right 50%; background-size: cover; opacity: .78; }
 .hero::after { content: ""; pointer-events: none; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, var(--hero-fade-solid) 25%, var(--hero-fade-mid) 44%, var(--hero-fade-end) 76%); }
 .hero-content { padding: 34px 0 36px 40px; width: 60%; }
 .eyebrow { font-size: .76rem; font-weight: 780; letter-spacing: .13em; text-transform: uppercase; }
@@ -523,8 +521,6 @@ main.shell > * { animation: pageEnter .38s var(--ease-spring) both; }
 .button.secondary {
   color: var(--ink);
   background: rgba(255, 255, 255, .08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border-color: var(--border);
   box-shadow: var(--glass-rim);
 }
@@ -544,8 +540,6 @@ main.shell > * { animation: pageEnter .38s var(--ease-spring) both; }
   padding: 7px 13px; border-radius: 99px;
   border: 1px solid var(--border);
   background: var(--surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--glass-rim);
   color: var(--muted); font-size: .85rem; font-weight: 750;
   transition: all .2s var(--ease-spring);
@@ -575,7 +569,7 @@ main.shell > * { animation: pageEnter .38s var(--ease-spring) both; }
 .theme-pink { --accent: var(--pink); --tint: rgba(70, 46, 74, .85); }
 .theme-yellow { --accent: var(--yellow); --tint: rgba(68, 59, 64, .85); }
 
-.panel, .topic {
+.panel {
   border: 1px solid var(--border);
   background: var(--surface);
   backdrop-filter: var(--glass-blur);
@@ -584,23 +578,20 @@ main.shell > * { animation: pageEnter .38s var(--ease-spring) both; }
   border-radius: var(--radius);
 }
 .topic {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  border-radius: var(--radius);
   padding: 16px; min-height: 164px; display: flex; flex-direction: column;
-  transition: background .22s ease, border-color .22s ease, transform .24s var(--ease-spring), box-shadow .24s ease;
-  animation: rankRise .38s var(--ease-spring) both;
+  transition: background .18s ease, border-color .18s ease, transform .18s var(--ease-spring), box-shadow .18s ease;
 }
-.topic:nth-child(2) { animation-delay: 28ms; }
-.topic:nth-child(3) { animation-delay: 56ms; }
-.topic:nth-child(4) { animation-delay: 84ms; }
-.topic:nth-child(5) { animation-delay: 112ms; }
-.topic:nth-child(6) { animation-delay: 140ms; }
-.topic:nth-child(n+7) { animation-delay: 165ms; }
 .topic:hover {
-  transform: translateY(-4px) scale(1.012);
+  transform: translateY(-3px);
   background: var(--surface-hover);
   border-color: var(--accent);
-  box-shadow: var(--glass-rim), 0 18px 42px rgba(4, 5, 16, .46), 0 0 24px color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: var(--glass-rim), 0 14px 32px rgba(4, 5, 16, .40);
 }
-.topic:active { transform: translateY(-1px) scale(.99); transition-duration: .08s; }
+.topic:active { transform: translateY(-1px); transition-duration: .08s; }
 .topic-top { width: 100%; display: flex; align-items: start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .tile-icon {
   width: 44px; height: 44px; background: var(--tint); color: var(--accent);
@@ -675,10 +666,8 @@ input, select {
   min-width: 0; height: 45px; padding: 9px 13px;
   border: 1px solid var(--border); border-radius: 13px;
   color: var(--ink); background: var(--input-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--glass-rim);
-  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
 }
 input:focus, select:focus { border-color: var(--accent-main); background: var(--surface-strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-main) 20%, transparent); outline: none; }
 input::placeholder { color: var(--subtle); }
@@ -771,9 +760,8 @@ select { appearance: none; padding-right: 35px; }
   min-height: 54px; display: flex; align-items: center; gap: 10px; text-align: left;
   padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px;
   background: var(--surface-strong); color: var(--ink); font-weight: 650;
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--glass-rim);
-  transition: background .18s ease, border-color .18s ease, transform .18s var(--ease-spring), box-shadow .2s ease;
+  transition: background .16s ease, border-color .16s ease, transform .16s var(--ease-spring);
 }
 .option:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--accent-main); transform: translateY(-2px) scale(1.008); }
 .option:active:not(:disabled) { transform: scale(.985); }
