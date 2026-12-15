@@ -60,9 +60,20 @@ function Publish-Version {
     [IO.File]::WriteAllText($manifestPath, $manifestJson, [Text.UTF8Encoding]::new($false))
 
     $publishedAnywhere = $false
-    $headers = @{'X-Version'=[string]$version; 'X-SHA256'=$hash; 'X-Signature'=$signature}
+    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
     try {
-        $null = Invoke-WebRequest "$base/upload" -UseBasicParsing -Method Put -InFile $exe -ContentType 'application/octet-stream' -Headers $headers -TimeoutSec 600
+        if ($curl) {
+            & $curl.Source -sS --fail --max-time 90 -X PUT -T $exe `
+                -H 'Content-Type: application/octet-stream' `
+                -H "X-Version: $version" `
+                -H "X-SHA256: $hash" `
+                -H "X-Signature: $signature" `
+                "$base/upload"
+            if ($LASTEXITCODE -ne 0) { throw "curl exit $LASTEXITCODE" }
+        } else {
+            $headers = @{'X-Version'=[string]$version; 'X-SHA256'=$hash; 'X-Signature'=$signature}
+            $null = Invoke-WebRequest "$base/upload" -UseBasicParsing -Method Put -InFile $exe -ContentType 'application/octet-stream' -Headers $headers -TimeoutSec 120
+        }
         $publishedAnywhere = $true
         Write-Output ("Uploaded to chatgpt.site: Wordspace {0}" -f $version)
     } catch {

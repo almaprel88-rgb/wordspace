@@ -341,7 +341,7 @@ namespace Wordspace
             Put(previewGrid, previewPill, 0, 4);
             var previewCard = new Border
             {
-                Background = Color("#201D36"),
+                Background = Color("#68201D36"),
                 BorderBrush = Theme("Border"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(16),
@@ -969,7 +969,7 @@ namespace Wordspace
             card.Margin = new Thickness(0, 0, 0, 7);
             if (isMe)
             {
-                card.Background = Color("#1F3730");
+                card.Background = Color("#7A1F3730");
                 card.BorderBrush = Color("#5CA886");
                 card.BorderThickness = new Thickness(1.5);
             }

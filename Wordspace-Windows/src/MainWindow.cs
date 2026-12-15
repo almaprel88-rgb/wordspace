@@ -9,6 +9,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shell;
 using System.Windows.Threading;
@@ -58,6 +59,7 @@ namespace Wordspace
         private string topicSearch = "";
         private int practiceTopicFilter;
         private DispatcherTimer blitzTimer;
+        private DispatcherTimer noticeTimer;
 
         private static readonly Dictionary<string, string> Glyphs = new Dictionary<string, string>
         {
@@ -100,7 +102,7 @@ namespace Wordspace
             voice = new Pronunciation();
             voice.SetRate(progress.ActiveSpeechRate);
             voice.PlaybackFailed += () => Dispatcher.BeginInvoke(new Action(() => ShowNotice("Не удалось воспроизвести слово. Проверь устройство вывода звука.")));
-            Closed += (sender, args) => { StopBlitzTimer(); StopRankingSyncTimer(); StopAchievementTimer(); voice.Dispose(); dialogueEngine.Dispose(); rankingClient.Dispose(); };
+            Closed += (sender, args) => { StopBlitzTimer(); StopRankingSyncTimer(); StopAchievementTimer(); if (noticeTimer != null) noticeTimer.Stop(); voice.Dispose(); dialogueEngine.Dispose(); rankingClient.Dispose(); };
             progress.ScoreOrLevelChanged += () => Dispatcher.BeginInvoke(new Action(ScheduleRankingSync));
             progress.RewardUnlocked += reward => Dispatcher.BeginInvoke(new Action(() => ShowAchievementCelebration(reward)));
 
@@ -121,6 +123,7 @@ namespace Wordspace
 
             ConfigureWindowChrome();
             shellRoot = new Grid { Background = Theme("Background") };
+            UpdateShellBackdrop(AppTheme.Find(progress.ActiveThemeId));
             shellRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             shellRoot.RowDefinitions.Add(new RowDefinition());
             shellRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -144,7 +147,10 @@ namespace Wordspace
             noticeBar = new Border
             {
                 Background = Theme("SurfaceElevated"), BorderBrush = Theme("Border"),
-                BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(22, 8, 22, 8),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(18, 9, 18, 9), Margin = new Thickness(24, 4, 24, 6),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 22, ShadowDepth = 6, Opacity = 0.36 },
                 Child = notice, Visibility = Visibility.Collapsed
             };
             AutomationProperties.SetLiveSetting(notice, AutomationLiveSetting.Polite);
@@ -311,12 +317,12 @@ namespace Wordspace
         {
             switch (theme)
             {
-                case "mint": return Color("#2A4039");
-                case "peach": return Color("#49363C");
-                case "blue": return Color("#2D3F55");
-                case "pink": return Color("#452E47");
-                case "yellow": return Color("#423943");
-                default: return Color("#3E3056");
+                case "mint": return Color("#562A4E42");
+                case "peach": return Color("#5656363E");
+                case "blue": return Color("#56284466");
+                case "pink": return Color("#56522C54");
+                case "yellow": return Color("#56524426");
+                default: return Color("#56443266");
             }
         }
 
@@ -345,8 +351,9 @@ namespace Wordspace
         {
             return new Border
             {
-                Width = size, Height = size, CornerRadius = new CornerRadius(11),
-                Background = Tint(theme), Child = Glyph(glyph, Accent(theme), size / 2),
+                Width = size, Height = size, CornerRadius = new CornerRadius(13),
+                Background = Tint(theme), BorderBrush = Theme("Border"), BorderThickness = new Thickness(1),
+                Child = Glyph(glyph, Accent(theme), size / 2),
                 HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top
             };
         }
@@ -374,10 +381,20 @@ namespace Wordspace
 
         private static Border Card(UIElement child, double padding = 17)
         {
+            var host = new Grid();
+            host.Children.Add(new Border
+            {
+                Height = 1, VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(16 - padding, -padding, 16 - padding, 0),
+                Background = Theme("GlassReflection"), Opacity = 0.55, IsHitTestVisible = false
+            });
+            host.Children.Add(child);
             return new Border
             {
                 Background = Theme("Surface"), BorderBrush = Theme("Border"), BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(20), Padding = new Thickness(padding), Child = child
+                CornerRadius = new CornerRadius(20), Padding = new Thickness(padding),
+                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 24, ShadowDepth = 6, Opacity = 0.24 },
+                Child = host
             };
         }
 
@@ -453,8 +470,8 @@ namespace Wordspace
                     var lockIcon = Glyph("lock", Color("#8E8BA8"), 13);
                     lockIcon.Margin = new Thickness(0, 0, 5, 0);
                     lockPill.Content = Row(lockIcon, Text(lvl.Id, 13, Color("#8E8BA8"), true));
-                    lockPill.Background = Color("#1A1B2E");
-                    lockPill.BorderBrush = Color("#3C3D5A");
+                    lockPill.Background = Color("#541A1B2E");
+                    lockPill.BorderBrush = Color("#66626492");
                     lockPill.Opacity = 0.64;
                     lockPill.Margin = new Thickness(0, 0, 6, 6);
                     lockPill.ToolTip = lvl.Id + " — " + lvl.Title + " · Заблокирован (сначала пройди " + (prev != null ? prev.Id : "") + " и итоговую контрольную)";
@@ -518,12 +535,19 @@ namespace Wordspace
 
         private static Border Meter(int count, int total, Brush fill, string name, double height = 7)
         {
-            double part = Math.Min(1, count / (double)total);
+            double part = Math.Min(1, count / (double)Math.Max(1, total));
             var meter = new Grid();
             meter.ColumnDefinitions.Add(new ColumnDefinition { Width = Star(part) });
             meter.ColumnDefinitions.Add(new ColumnDefinition { Width = Star(1 - part) });
-            Put(meter, new Border { Background = fill, CornerRadius = new CornerRadius(height / 2) }, 0, 0);
-            var result = new Border { Height = height, Background = Color("#35354B"), CornerRadius = new CornerRadius(height / 2), Child = meter };
+            var bar = new Border { Background = fill, CornerRadius = new CornerRadius(height / 2), RenderTransformOrigin = new Point(0, 0.5) };
+            if (part > 0 && SystemParameters.ClientAreaAnimation)
+            {
+                var scale = new ScaleTransform(1, 1);
+                bar.RenderTransform = scale;
+                bar.Loaded += (s, e) => scale.BeginAnimation(ScaleTransform.ScaleXProperty, Ease(0.06, 1, 460));
+            }
+            Put(meter, bar, 0, 0);
+            var result = new Border { Height = height, Background = Color("#28FFFFFF"), CornerRadius = new CornerRadius(height / 2), Child = meter };
             AutomationProperties.SetName(result, name + ": " + count + " из " + total);
             return result;
         }
@@ -569,8 +593,8 @@ namespace Wordspace
             streakButton.MinWidth = 44;
             streakButton.Margin = new Thickness(0, 0, 6, 0);
             streakButton.Padding = new Thickness(8, 6, 8, 6);
-            streakButton.Background = Color("#3A2937");
-            streakButton.BorderBrush = Color("#6E4B5E");
+            streakButton.Background = Color("#583A2937");
+            streakButton.BorderBrush = Color("#886E4B5E");
             WindowChrome.SetIsHitTestVisibleInChrome(streakButton, true);
 
             scoreButton.VerticalAlignment = VerticalAlignment.Center;
@@ -651,8 +675,44 @@ namespace Wordspace
 
         private void ShowNotice(string message)
         {
+            if (noticeTimer != null) { noticeTimer.Stop(); noticeTimer = null; }
             notice.Text = message;
-            noticeBar.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (message.Length == 0)
+            {
+                noticeBar.Visibility = Visibility.Collapsed;
+                return;
+            }
+            noticeBar.Visibility = Visibility.Visible;
+            if (SystemParameters.ClientAreaAnimation)
+            {
+                var shift = new TranslateTransform(0, 0);
+                noticeBar.RenderTransform = shift;
+                noticeBar.Opacity = 1;
+                noticeBar.BeginAnimation(OpacityProperty, Ease(0, 1, 220));
+                shift.BeginAnimation(TranslateTransform.YProperty, Ease(10, 0, 260));
+            }
+            noticeTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+            noticeTimer.Tick += (s, e) =>
+            {
+                noticeTimer.Stop();
+                noticeTimer = null;
+                if (SystemParameters.ClientAreaAnimation)
+                {
+                    var fade = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(240)))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                    };
+                    fade.Completed += (fs, fe) =>
+                    {
+                        noticeBar.Visibility = Visibility.Collapsed;
+                        noticeBar.BeginAnimation(OpacityProperty, null);
+                        noticeBar.Opacity = 1;
+                    };
+                    noticeBar.BeginAnimation(OpacityProperty, fade);
+                }
+                else noticeBar.Visibility = Visibility.Collapsed;
+            };
+            noticeTimer.Start();
         }
 
         private StackPanel Page(string page, double maxWidth = 1170)
@@ -665,16 +725,24 @@ namespace Wordspace
                 pendingTurn = null;
             }
             currentPage = page;
-            body = new StackPanel { MaxWidth = maxWidth, Margin = new Thickness(25, 22, 25, 26) };
+            body = new StackPanel { MaxWidth = maxWidth, Margin = new Thickness(25, 22, 25, 26), RenderTransformOrigin = new Point(0.5, 0) };
             if (SystemParameters.ClientAreaAnimation)
             {
                 var panel = body;
-                var slide = new TranslateTransform();
-                panel.RenderTransform = slide;
+                var group = new TransformGroup();
+                var scale = new ScaleTransform(1, 1);
+                var slide = new TranslateTransform(0, 0);
+                group.Children.Add(scale);
+                group.Children.Add(slide);
+                panel.RenderTransform = group;
+                panel.Opacity = 0;
                 panel.Loaded += (sender, args) =>
                 {
-                    panel.BeginAnimation(OpacityProperty, Ease(.66, 1, 210));
-                    slide.BeginAnimation(TranslateTransform.YProperty, Ease(9, 0, 250));
+                    panel.Opacity = 1;
+                    panel.BeginAnimation(OpacityProperty, Ease(0, 1, 260));
+                    slide.BeginAnimation(TranslateTransform.YProperty, Ease(14, 0, 320));
+                    scale.BeginAnimation(ScaleTransform.ScaleXProperty, Ease(0.988, 1, 300));
+                    scale.BeginAnimation(ScaleTransform.ScaleYProperty, Ease(0.988, 1, 300));
                 };
             }
             scroller.Content = body;
@@ -726,7 +794,12 @@ namespace Wordspace
                     topic.Words.Any(word => Matches(topicSearch, word.English, word.Russian))).ToArray();
                 countLabel.Text = "Найдено тем: " + match.Length + " из " + topics.Length;
                 tiles.Children.Clear();
-                foreach (var topic in match) tiles.Children.Add(TopicTile(topic));
+                for (int i = 0; i < match.Length; i++)
+                {
+                    var tile = TopicTile(match[i]);
+                    AnimateEntrance(tile, Math.Min(i * 26, 260), 12, 280);
+                    tiles.Children.Add(tile);
+                }
                 tiles.Visibility = match.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
                 empty.Visibility = match.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             };
@@ -823,8 +896,8 @@ namespace Wordspace
                 }
                 Put(row, actions, 0, 4);
                 var card = Card(row, 14);
-                card.Background = Color("#1F382F");
-                card.BorderBrush = Color("#5CA886");
+                card.Background = Color("#741F382F");
+                card.BorderBrush = Color("#995CA886");
                 card.Margin = new Thickness(0, 0, 0, 12);
                 return card;
             }
@@ -944,7 +1017,9 @@ namespace Wordspace
             return new Border
             {
                 Background = Theme("HeroGlass"), BorderBrush = Theme("Border"),
-                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(22), Child = heroGrid
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(24),
+                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 34, ShadowDepth = 10, Opacity = 0.32 },
+                Child = heroGrid
             };
         }
 
@@ -968,11 +1043,11 @@ namespace Wordspace
             string status = completed ? "✓ Пройдено" : topic.Level + " · " + PointsText(CourseLevel.Find(topic.Level).LessonPoints);
             var statusPill = new Border
             {
-                Background = completed ? Tint("mint") : Color("#222338"),
-                BorderBrush = completed ? Color("#5CA886") : Color("#3A3B56"),
+                Background = completed ? Tint("mint") : Color("#44242642"),
+                BorderBrush = completed ? Color("#885CA886") : Color("#54626492"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(7, 3, 7, 3),
+                CornerRadius = new CornerRadius(9),
+                Padding = new Thickness(8, 3, 8, 3),
                 VerticalAlignment = VerticalAlignment.Top,
                 Child = Text(status, 11, completed ? Theme("Mint") : Theme("Muted"), true)
             };

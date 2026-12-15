@@ -646,7 +646,7 @@ namespace Wordspace
                     Put(exRow, speakBtn, 0, 2);
                     var itemBox = new Border
                     {
-                        Background = Color("#1B192B"),
+                        Background = Color("#661B192B"),
                         BorderBrush = Theme("Border"),
                         BorderThickness = new Thickness(1),
                         CornerRadius = new CornerRadius(14),
@@ -684,7 +684,7 @@ namespace Wordspace
                 Put(row, snd, 0, 2);
                 var box = new Border
                 {
-                    Background = Color("#1B192B"),
+                    Background = Color("#661B192B"),
                     BorderBrush = Theme("Border"),
                     BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(13),
@@ -1001,7 +1001,7 @@ namespace Wordspace
             }
             var tray = new Border
             {
-                Background = Color("#1B192B"),
+                Background = Color("#661B192B"),
                 BorderBrush = Theme("Violet"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),
@@ -1091,7 +1091,7 @@ namespace Wordspace
             }
             var tray = new Border
             {
-                Background = Color("#1B192B"),
+                Background = Color("#661B192B"),
                 BorderBrush = Accent("blue"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),
@@ -1197,7 +1197,7 @@ namespace Wordspace
             var timerBar = new Border
             {
                 Height = 8,
-                Background = Color("#35354B"),
+                Background = Color("#28FFFFFF"),
                 CornerRadius = new CornerRadius(4),
                 Margin = new Thickness(0, 8, 0, 16),
                 Child = timerGrid
@@ -1214,7 +1214,7 @@ namespace Wordspace
             pairCard.Children.Add(arrow);
             pairCard.Children.Add(Text(question.BlitzShown.Russian, 28, Accent("yellow"), true));
             var pairBox = Card(pairCard, 18);
-            pairBox.Background = Color("#241F36");
+            pairBox.Background = Color("#6E241F36");
             stack.Children.Add(pairBox);
 
             var buttons = new UniformGrid { Columns = 2, Margin = new Thickness(-5, 14, -5, 0) };
@@ -1230,9 +1230,9 @@ namespace Wordspace
             noBtn.IsEnabled = !quiz.Correct.HasValue;
             if (!quiz.Correct.HasValue)
             {
-                yesBtn.Background = Color("#213B32");
+                yesBtn.Background = Color("#78213B32");
                 yesBtn.BorderBrush = Color("#5CA886");
-                noBtn.Background = Color("#462839");
+                noBtn.Background = Color("#78462839");
                 noBtn.BorderBrush = Color("#A8607D");
             }
             else
@@ -1484,7 +1484,7 @@ namespace Wordspace
                 actionList.Add(Button("К обзору", ShowOverview));
                 results.Children.Add(WrapActions(actionList.ToArray()));
                 var card = Card(results, 24);
-                card.Background = Color("#1F382F");
+                card.Background = Color("#761F382F");
                 card.BorderBrush = Color("#5CA886");
                 body.Children.Add(card);
                 if (focusMain) Focus(primary);
