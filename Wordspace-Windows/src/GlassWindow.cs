@@ -5,7 +5,6 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Shell;
 using Shapes = System.Windows.Shapes;
 
@@ -15,30 +14,10 @@ namespace Wordspace
     {
         private const double TitleBarHeight = 62;
         private const double WindowResizeEdge = 6;
-        private bool acrylicActive;
+        private bool micaActive;
 
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct WindowCompositionAttributeData
-        {
-            public int Attribute;
-            public IntPtr Data;
-            public int SizeOfData;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct AccentPolicy
-        {
-            public int AccentState;
-            public int AccentFlags;
-            public int GradientColor;
-            public int AnimationId;
-        }
-
-        [DllImport("user32.dll")]
-        private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
 
         private void ConfigureWindowChrome()
         {
@@ -68,37 +47,19 @@ namespace Wordspace
                 int corner = 2; // DWMWCP_ROUND
                 DwmSetWindowAttribute(hwnd, 33, ref corner, sizeof(int));
 
-                bool applied = false;
-                int backdrop = 3; // DWMSBT_TRANSIENTWINDOW (Windows 11 Acrylic)
+                // Windows 11 Mica (DWMSBT_MAINWINDOW = 2): hardware-cached translucency with zero per-frame lag
+                int backdrop = 2;
                 if (DwmSetWindowAttribute(hwnd, 38, ref backdrop, sizeof(int)) == 0)
-                {
-                    applied = true;
-                }
-                else
-                {
-                    var accent = new AccentPolicy { AccentState = 3, AccentFlags = 2 }; // ACCENT_ENABLE_BLURBEHIND
-                    int size = Marshal.SizeOf(accent);
-                    IntPtr ptr = Marshal.AllocHGlobal(size);
-                    try
-                    {
-                        Marshal.StructureToPtr(accent, ptr, false);
-                        var data = new WindowCompositionAttributeData { Attribute = 19, Data = ptr, SizeOfData = size };
-                        applied = SetWindowCompositionAttribute(hwnd, ref data) != 0;
-                    }
-                    finally { Marshal.FreeHGlobal(ptr); }
-                }
-
-                if (applied)
                 {
                     var source = HwndSource.FromHwnd(hwnd);
                     if (source != null && source.CompositionTarget != null)
                         source.CompositionTarget.BackgroundColor = Colors.Transparent;
-                    acrylicActive = true;
+                    micaActive = true;
                     Background = Brushes.Transparent;
                     UpdateShellBackdrop(AppTheme.Find(progress.ActiveThemeId));
                 }
             }
-            catch (Exception) { acrylicActive = false; }
+            catch (Exception) { micaActive = false; }
         }
 
         private static Brush TranslucentBrush(string hex, byte alpha)
@@ -112,10 +73,10 @@ namespace Wordspace
         private void UpdateShellBackdrop(AppTheme palette)
         {
             if (shellRoot == null || palette == null) return;
-            if (acrylicActive)
+            if (micaActive)
             {
                 Background = Brushes.Transparent;
-                shellRoot.Background = TranslucentBrush(palette.Background, 0xB4);
+                shellRoot.Background = TranslucentBrush(palette.Background, 0xC2);
             }
             else
             {
@@ -126,16 +87,15 @@ namespace Wordspace
 
         private static Grid GlassBackdrop(AppTheme palette)
         {
-            var background = new Grid { IsHitTestVisible = false, ClipToBounds = true };
-            background.Children.Add(AnimatedGlow(palette.Glow1, new Point(.08, .04), .62, .72, 26, 18, 13.5, 0));
-            background.Children.Add(AnimatedGlow(palette.Glow2, new Point(.93, .12), .60, .68, -24, 22, 16.0, 2.2));
-            background.Children.Add(AnimatedGlow(palette.Glow3, new Point(.18, .92), .54, .50, 20, -22, 18.0, 1.1));
-            background.Children.Add(AnimatedGlow(palette.Glow4, new Point(.82, .88), .58, .54, -22, -16, 15.0, 3.4));
+            var background = new Grid { IsHitTestVisible = false, CacheMode = new BitmapCache() };
+            background.Children.Add(Glow(palette.Glow1, new Point(.08, .04), .60, .70));
+            background.Children.Add(Glow(palette.Glow2, new Point(.93, .12), .58, .66));
+            background.Children.Add(Glow(palette.Glow3, new Point(.18, .92), .52, .48));
+            background.Children.Add(Glow(palette.Glow4, new Point(.82, .88), .56, .52));
             return background;
         }
 
-        private static Border AnimatedGlow(string shade, Point origin, double width, double height,
-            double dx, double dy, double seconds, double beginSeconds)
+        private static Border Glow(string shade, Point origin, double width, double height)
         {
             var brush = new RadialGradientBrush
             {
@@ -144,35 +104,7 @@ namespace Wordspace
             brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(shade), 0));
             brush.GradientStops.Add(new GradientStop(Colors.Transparent, 1));
             brush.Freeze();
-            var orb = new Border { Background = brush, Opacity = 0.88 };
-            if (SystemParameters.ClientAreaAnimation)
-            {
-                var move = new TranslateTransform();
-                orb.RenderTransform = move;
-                orb.Loaded += (s, e) =>
-                {
-                    var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
-                    var animX = new DoubleAnimation(0, dx, new Duration(TimeSpan.FromSeconds(seconds)))
-                    {
-                        AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
-                        BeginTime = TimeSpan.FromSeconds(beginSeconds), EasingFunction = ease
-                    };
-                    var animY = new DoubleAnimation(0, dy, new Duration(TimeSpan.FromSeconds(seconds * 1.18)))
-                    {
-                        AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
-                        BeginTime = TimeSpan.FromSeconds(beginSeconds), EasingFunction = ease
-                    };
-                    var pulse = new DoubleAnimation(0.76, 1.0, new Duration(TimeSpan.FromSeconds(seconds * 0.85)))
-                    {
-                        AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
-                        BeginTime = TimeSpan.FromSeconds(beginSeconds), EasingFunction = ease
-                    };
-                    move.BeginAnimation(TranslateTransform.XProperty, animX);
-                    move.BeginAnimation(TranslateTransform.YProperty, animY);
-                    orb.BeginAnimation(UIElement.OpacityProperty, pulse);
-                };
-            }
-            return orb;
+            return new Border { Background = brush };
         }
 
         private Border WindowButtons()

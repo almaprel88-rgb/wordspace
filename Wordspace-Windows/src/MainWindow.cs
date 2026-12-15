@@ -9,7 +9,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shell;
 using System.Windows.Threading;
@@ -150,7 +149,6 @@ namespace Wordspace
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14),
                 Padding = new Thickness(18, 9, 18, 9), Margin = new Thickness(24, 4, 24, 6),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 22, ShadowDepth = 6, Opacity = 0.36 },
                 Child = notice, Visibility = Visibility.Collapsed
             };
             AutomationProperties.SetLiveSetting(notice, AutomationLiveSetting.Polite);
@@ -393,7 +391,6 @@ namespace Wordspace
             {
                 Background = Theme("Surface"), BorderBrush = Theme("Border"), BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(20), Padding = new Thickness(padding),
-                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 24, ShadowDepth = 6, Opacity = 0.24 },
                 Child = host
             };
         }
@@ -725,24 +722,16 @@ namespace Wordspace
                 pendingTurn = null;
             }
             currentPage = page;
-            body = new StackPanel { MaxWidth = maxWidth, Margin = new Thickness(25, 22, 25, 26), RenderTransformOrigin = new Point(0.5, 0) };
+            body = new StackPanel { MaxWidth = maxWidth, Margin = new Thickness(25, 22, 25, 26) };
             if (SystemParameters.ClientAreaAnimation)
             {
                 var panel = body;
-                var group = new TransformGroup();
-                var scale = new ScaleTransform(1, 1);
                 var slide = new TranslateTransform(0, 0);
-                group.Children.Add(scale);
-                group.Children.Add(slide);
-                panel.RenderTransform = group;
-                panel.Opacity = 0;
+                panel.RenderTransform = slide;
                 panel.Loaded += (sender, args) =>
                 {
-                    panel.Opacity = 1;
-                    panel.BeginAnimation(OpacityProperty, Ease(0, 1, 260));
-                    slide.BeginAnimation(TranslateTransform.YProperty, Ease(14, 0, 320));
-                    scale.BeginAnimation(ScaleTransform.ScaleXProperty, Ease(0.988, 1, 300));
-                    scale.BeginAnimation(ScaleTransform.ScaleYProperty, Ease(0.988, 1, 300));
+                    panel.BeginAnimation(OpacityProperty, Ease(0.35, 1, 200));
+                    slide.BeginAnimation(TranslateTransform.YProperty, Ease(10, 0, 230));
                 };
             }
             scroller.Content = body;
@@ -794,12 +783,7 @@ namespace Wordspace
                     topic.Words.Any(word => Matches(topicSearch, word.English, word.Russian))).ToArray();
                 countLabel.Text = "Найдено тем: " + match.Length + " из " + topics.Length;
                 tiles.Children.Clear();
-                for (int i = 0; i < match.Length; i++)
-                {
-                    var tile = TopicTile(match[i]);
-                    AnimateEntrance(tile, Math.Min(i * 26, 260), 12, 280);
-                    tiles.Children.Add(tile);
-                }
+                foreach (var topic in match) tiles.Children.Add(TopicTile(topic));
                 tiles.Visibility = match.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
                 empty.Visibility = match.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             };
@@ -1018,7 +1002,6 @@ namespace Wordspace
             {
                 Background = Theme("HeroGlass"), BorderBrush = Theme("Border"),
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(24),
-                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 34, ShadowDepth = 10, Opacity = 0.32 },
                 Child = heroGrid
             };
         }

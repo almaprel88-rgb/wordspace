@@ -63,7 +63,7 @@ function Publish-Version {
     $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
     try {
         if ($curl) {
-            & $curl.Source -sS --fail --max-time 90 -X PUT -T $exe `
+            & $curl.Source -sS --fail --connect-timeout 10 --max-time 35 -X PUT -T $exe `
                 -H 'Content-Type: application/octet-stream' `
                 -H "X-Version: $version" `
                 -H "X-SHA256: $hash" `
