@@ -10174,5 +10174,1277 @@ window.wordspaceTopics = [
                           "Выставка получила похвалу за точное отражение духа эпохи."
                       ]
                   ]
+    },
+    {
+        "id":  "pets_a1",
+        "title":  "Домашние питомцы",
+        "level":  "A1",
+        "theme":  "mint",
+        "icon":  "heart",
+        "description":  "Щенки, котята, уход за животными и прогулки.",
+        "words":  [
+                      [
+                          "puppy",
+                          "щенок",
+                          "Our new puppy loves playing in the park.",
+                          "Наш новый щенок любит играть в парке."
+                      ],
+                      [
+                          "kitten",
+                          "котёнок",
+                          "The tiny kitten fell asleep on my lap.",
+                          "Крошечный котёнок уснул у меня на коленях."
+                      ],
+                      [
+                          "hamster",
+                          "хомяк",
+                          "Her hamster runs on a wheel every night.",
+                          "Её хомяк бегает в колесе каждую ночь."
+                      ],
+                      [
+                          "parrot",
+                          "попугай",
+                          "The green parrot can say hello loudly.",
+                          "Зелёный попугай умеет громко говорить «привет»."
+                      ],
+                      [
+                          "goldfish",
+                          "золотая рыбка",
+                          "We keep two goldfish in a glass tank.",
+                          "Мы держим двух золотых рыбок в стеклянном аквариуме."
+                      ],
+                      [
+                          "leash",
+                          "поводок",
+                          "Always put your dog on a leash near the road.",
+                          "Всегда держи собаку на поводке возле дороги."
+                      ],
+                      [
+                          "collar",
+                          "ошейник",
+                          "The red collar has our phone number on it.",
+                          "На красном ошейнике указан наш номер телефона."
+                      ],
+                      [
+                          "paw",
+                          "лапа",
+                          "The dog lifted its paw to shake hands.",
+                          "Собака подняла лапу, чтобы поздороваться."
+                      ],
+                      [
+                          "whiskers",
+                          "усы (животного)",
+                          "A cat uses its whiskers to feel small spaces.",
+                          "Кошка использует усы, чтобы ощущать узкие пространства."
+                      ],
+                      [
+                          "fur",
+                          "шерсть",
+                          "This rabbit has very soft white fur.",
+                          "У этого кролика очень мягкая белая шерсть."
+                      ],
+                      [
+                          "cage",
+                          "клетка",
+                          "Please clean the bird cage every weekend.",
+                          "Пожалуйста, чисти клетку птицы каждые выходные."
+                      ],
+                      [
+                          "treat",
+                          "лакомство",
+                          "Give the dog a small treat when it sits.",
+                          "Дай собаке небольшое лакомство, когда она сядет."
+                      ],
+                      [
+                          "bark",
+                          "лаять",
+                          "The neighbor\u0027s dog started to bark at the mailman.",
+                          "Соседская собака начала лаять на почтальона."
+                      ],
+                      [
+                          "purr",
+                          "мурлыкать",
+                          "Cats purr softly when they feel safe and warm.",
+                          "Кошки тихо мурлычут, когда чувствуют себя в безопасности и тепле."
+                      ],
+                      [
+                          "vet",
+                          "ветеринар",
+                          "We took our cat to the vet for a checkup.",
+                          "Мы отвезли кошку к ветеринару на осмотр."
+                      ],
+                      [
+                          "cuddle",
+                          "обнимать / ласкаться",
+                          "My dog loves to cuddle on the sofa after dinner.",
+                          "Моя собака любит ласкаться на диване после ужина."
+                      ]
+                  ]
+    },
+    {
+        "id":  "school_a1",
+        "title":  "Школа и учёба",
+        "level":  "A1",
+        "theme":  "blue",
+        "icon":  "book",
+        "description":  "Школьные принадлежности, класс и перемена.",
+        "words":  [
+                      [
+                          "pencil case",
+                          "пенал",
+                          "Keep your pens neatly inside your pencil case.",
+                          "Храни ручки аккуратно внутри пенала."
+                      ],
+                      [
+                          "sharpener",
+                          "точилка",
+                          "May I borrow your sharpener for a second?",
+                          "Можно одолжить твою точилку на секунду?"
+                      ],
+                      [
+                          "highlighter",
+                          "текстовыделитель",
+                          "Mark the key dates with a yellow highlighter.",
+                          "Отметь ключевые даты жёлтым текстовыделителем."
+                      ],
+                      [
+                          "crayon",
+                          "восковой мелок",
+                          "The child drew a bright sun with a crayon.",
+                          "Ребёнок нарисовал яркое солнце восковым мелком."
+                      ],
+                      [
+                          "chalk",
+                          "мел",
+                          "The teacher wrote three math problems with chalk.",
+                          "Учитель написал три задачи по математике мелом."
+                      ],
+                      [
+                          "blackboard",
+                          "школьная доска",
+                          "Please copy the new words from the blackboard.",
+                          "Пожалуйста, спишите новые слова со школьной доски."
+                      ],
+                      [
+                          "classroom",
+                          "класс (комната)",
+                          "Our classroom has large sunny windows.",
+                          "В нашем классе большие солнечные окна."
+                      ],
+                      [
+                          "recess",
+                          "перемена",
+                          "Students played basketball outside during recess.",
+                          "Ученики играли в баскетбол на улице во время перемены."
+                      ],
+                      [
+                          "locker",
+                          "шкафчик",
+                          "I left my gym shoes inside my school locker.",
+                          "Я оставил кроссовки для физкультуры в школьном шкафчике."
+                      ],
+                      [
+                          "marker",
+                          "маркер",
+                          "Use a blue marker on the whiteboard.",
+                          "Используй синий маркер на белой доске."
+                      ],
+                      [
+                          "stapler",
+                          "степлер",
+                          "Attach the two pages together with a stapler.",
+                          "Скрепи две страницы вместе степлером."
+                      ],
+                      [
+                          "scissors",
+                          "ножницы",
+                          "Cut along the dotted line with scissors.",
+                          "Вырежи по пунктирной линии ножницами."
+                      ],
+                      [
+                          "globe",
+                          "глобус",
+                          "Spin the globe and point to a country.",
+                          "Покрути глобус и покажи на любую страну."
+                      ],
+                      [
+                          "atlas",
+                          "атлас",
+                          "We found the longest river in our atlas.",
+                          "Мы нашли самую длинную реку в нашем атласе."
+                      ],
+                      [
+                          "bell",
+                          "звонок",
+                          "When the bell rings, the lesson begins.",
+                          "Когда звенит звонок, начинается урок."
+                      ],
+                      [
+                          "diploma",
+                          "диплом",
+                          "She framed her diploma and hung it on the wall.",
+                          "Она вставила диплом в рамку и повесила на стену."
+                      ]
+                  ]
+    },
+    {
+        "id":  "camping_a2",
+        "title":  "Поход и кемпинг",
+        "level":  "A2",
+        "theme":  "mint",
+        "icon":  "globe",
+        "description":  "Палатка, костёр, снаряжение и ночёвка на природе.",
+        "words":  [
+                      [
+                          "tent",
+                          "палатка",
+                          "We pitched our tent beside a quiet lake.",
+                          "Мы поставили палатку возле тихого озера."
+                      ],
+                      [
+                          "campfire",
+                          "костёр",
+                          "Everyone gathered around the campfire to tell stories.",
+                          "Все собрались вокруг костра рассказывать истории."
+                      ],
+                      [
+                          "sleeping bag",
+                          "спальный мешок",
+                          "A warm sleeping bag is essential in the mountains.",
+                          "Тёплый спальный мешок необходим в горах."
+                      ],
+                      [
+                          "flashlight",
+                          "фонарик",
+                          "Take a flashlight if you walk outside at night.",
+                          "Возьми фонарик, если пойдёшь на улицу ночью."
+                      ],
+                      [
+                          "compass",
+                          "компас",
+                          "Check the compass before choosing the forest path.",
+                          "Сверься с компасом, прежде чем выбрать лесную тропу."
+                      ],
+                      [
+                          "hiker",
+                          "пеший турист",
+                          "A friendly hiker pointed us toward the waterfall.",
+                          "Дружелюбный турист показал нам дорогу к водопаду."
+                      ],
+                      [
+                          "trail",
+                          "тропа",
+                          "The mountain trail was steep but very scenic.",
+                          "Горная тропа была крутой, но очень живописной."
+                      ],
+                      [
+                          "lantern",
+                          "туристический фонарь",
+                          "We hung a bright lantern inside the tent.",
+                          "Мы повесили яркий фонарь внутри палатки."
+                      ],
+                      [
+                          "firewood",
+                          "дрова",
+                          "Let\u0027s collect dry firewood before it gets dark.",
+                          "Давай соберём сухие дрова, пока не стемнело."
+                      ],
+                      [
+                          "hammock",
+                          "гамак",
+                          "He tied a hammock between two tall pine trees.",
+                          "Он привязал гамак между двумя высокими соснами."
+                      ],
+                      [
+                          "thermos",
+                          "термос",
+                          "The tea stayed hot in the thermos all morning.",
+                          "Чай оставался горячим в термосе всё утро."
+                      ],
+                      [
+                          "canteen",
+                          "фляга",
+                          "Fill your canteen at the clear mountain spring.",
+                          "Наполни флягу в чистом горном роднике."
+                      ],
+                      [
+                          "bonfire",
+                          "большой костёр",
+                          "They lit a huge bonfire on the beach at sunset.",
+                          "Они разожгли большой костёр на пляже на закате."
+                      ],
+                      [
+                          "mosquito",
+                          "комар",
+                          "Bring spray to keep every mosquito away.",
+                          "Возьми спрей, чтобы отпугнуть всех комаров."
+                      ],
+                      [
+                          "bivouac",
+                          "бивуак / привал",
+                          "The climbers set up a quick bivouac on the ridge.",
+                          "Альпинисты устроили быстрый бивуак на гребне."
+                      ],
+                      [
+                          "whistle",
+                          "свисток",
+                          "Carry a safety whistle whenever you hike alone.",
+                          "Носи с собой спасательный свисток, когда идёшь в поход один."
+                      ]
+                  ]
+    },
+    {
+        "id":  "stage_a2",
+        "title":  "Кино и театр",
+        "level":  "A2",
+        "theme":  "pink",
+        "icon":  "sparkle",
+        "description":  "Премьеры, жанры, съёмки и зрительный зал.",
+        "words":  [
+                      [
+                          "premiere",
+                          "премьера",
+                          "Actors walked the red carpet at the premiere.",
+                          "Актёры прошли по красной дорожке на премьере."
+                      ],
+                      [
+                          "teaser",
+                          "тизер",
+                          "The short teaser made fans excited for the movie.",
+                          "Короткий тизер заинтриговал фанатов перед выходом фильма."
+                      ],
+                      [
+                          "popcorn",
+                          "попкорн",
+                          "We shared a large bucket of salted popcorn.",
+                          "Мы разделили большое ведро солёного попкорна."
+                      ],
+                      [
+                          "sequel",
+                          "продолжение (сиквел)",
+                          "The sequel was even better than the first film.",
+                          "Продолжение оказалось даже лучше первого фильма."
+                      ],
+                      [
+                          "screenplay",
+                          "сценарий",
+                          "The screenplay won an award for sharp dialogue.",
+                          "Сценарий получил награду за яркие диалоги."
+                      ],
+                      [
+                          "sitcom",
+                          "комедийный сериал",
+                          "We watch one episode of that sitcom every evening.",
+                          "Мы смотрим по одной серии этого комедийного сериала каждый вечер."
+                      ],
+                      [
+                          "cartoon",
+                          "мультфильм",
+                          "My little brother laughs at this funny cartoon.",
+                          "Мой младший брат смеётся над этим забавным мультфильмом."
+                      ],
+                      [
+                          "subtitle",
+                          "субтитр",
+                          "Turning on each English subtitle helps me learn faster.",
+                          "Включение английских субтитров помогает мне учиться быстрее."
+                      ],
+                      [
+                          "stunt",
+                          "трюк",
+                          "The actor performed the motorcycle stunt himself.",
+                          "Актёр выполнил трюк на мотоцикле сам."
+                      ],
+                      [
+                          "costume",
+                          "костюм",
+                          "Every historical costume was sewn by hand.",
+                          "Каждый исторический костюм был сшит вручную."
+                      ],
+                      [
+                          "spotlight",
+                          "прожектор / центр внимания",
+                          "The singer stepped directly into the bright spotlight.",
+                          "Певица вышла прямо в луч яркого прожектора."
+                      ],
+                      [
+                          "curtain",
+                          "занавес",
+                          "The heavy velvet curtain rose slowly on stage.",
+                          "Тяжёлый бархатный занавес медленно поднялся на сцене."
+                      ],
+                      [
+                          "ovation",
+                          "овация",
+                          "The play ended with a five-minute standing ovation.",
+                          "Спектакль завершился пятиминутной овацией стоя."
+                      ],
+                      [
+                          "cameo",
+                          "камео (короткая роль)",
+                          "Fans cheered when the author made a surprise cameo.",
+                          "Фанаты зааплодировали, когда автор появился в неожиданном камео."
+                      ],
+                      [
+                          "audition",
+                          "прослушивание / кастинг",
+                          "She felt nervous before her first theater audition.",
+                          "Она нервничала перед своим первым театральным прослушиванием."
+                      ],
+                      [
+                          "filmmaker",
+                          "кинорежиссёр / создатель фильмов",
+                          "The young filmmaker shot the whole film in three weeks.",
+                          "Молодой режиссёр снял весь фильм за три недели."
+                      ]
+                  ]
+    },
+    {
+        "id":  "fitness_b1",
+        "title":  "Фитнес и зал",
+        "level":  "B1",
+        "theme":  "peach",
+        "icon":  "bolt",
+        "description":  "Тренировки, инвентарь, выносливость и восстановление.",
+        "words":  [
+                      [
+                          "dumbbell",
+                          "гантель",
+                          "Hold a light dumbbell in each hand for shoulder raises.",
+                          "Держи по лёгкой гантели в каждой руке для подъёмов на плечи."
+                      ],
+                      [
+                          "treadmill",
+                          "беговая дорожка",
+                          "I ran five kilometers on the treadmill before work.",
+                          "Я пробежал пять километров на беговой дорожке перед работой."
+                      ],
+                      [
+                          "kettlebell",
+                          "гиря",
+                          "Kettlebell swings build strength across the whole body.",
+                          "Махи гирей развивают силу всего тела."
+                      ],
+                      [
+                          "barbell",
+                          "штанга",
+                          "Check the locks on the barbell before lifting.",
+                          "Проверь замки на штанге перед подъёмом."
+                      ],
+                      [
+                          "plank",
+                          "планка",
+                          "Try holding a steady plank for sixty seconds.",
+                          "Попробуй продержать ровную планку шестьдесят секунд."
+                      ],
+                      [
+                          "squat",
+                          "приседание",
+                          "Keep your knees aligned during every squat.",
+                          "Следи за положением коленей во время каждого приседания."
+                      ],
+                      [
+                          "lunge",
+                          "выпад",
+                          "Step forward into a deep lunge and keep balance.",
+                          "Сделай шаг вперёд в глубокий выпад и сохраняй равновесие."
+                      ],
+                      [
+                          "cardio",
+                          "кардиотренировка",
+                          "Twenty minutes of cardio boosts your energy.",
+                          "Двадцать минут кардио заряжают энергией."
+                      ],
+                      [
+                          "warmup",
+                          "разминка",
+                          "Never skip a five-minute warmup before heavy sets.",
+                          "Никогда не пропускай пятиминутную разминку перед тяжёлыми подходами."
+                      ],
+                      [
+                          "cooldown",
+                          "заминка",
+                          "A gentle cooldown helps your heart rate return to normal.",
+                          "Спокойная заминка помогает пульсу вернуться в норму."
+                      ],
+                      [
+                          "endurance",
+                          "выносливость",
+                          "Swimming regularly improves lung capacity and endurance.",
+                          "Регулярное плавание улучшает объём лёгких и выносливость."
+                      ],
+                      [
+                          "agility",
+                          "ловкость",
+                          "Ladder drills develop quick footwork and agility.",
+                          "Упражнения на координационной лестнице развивают быстроту ног и ловкость."
+                      ],
+                      [
+                          "flexibility",
+                          "гибкость",
+                          "Daily stretching gradually increases your flexibility.",
+                          "Ежедневная растяжка постепенно повышает твою гибкость."
+                      ],
+                      [
+                          "electrolyte",
+                          "электролит",
+                          "Drink water with an electrolyte mix after a hot run.",
+                          "Выпей воду с электролитами после пробежки в жару."
+                      ],
+                      [
+                          "soreness",
+                          "мышечная боль",
+                          "Mild soreness the next morning means your muscles worked.",
+                          "Лёгкая мышечная боль на следующее утро означает, что мышцы поработали."
+                      ],
+                      [
+                          "protein",
+                          "белок / протеин",
+                          "Eating enough protein supports muscle recovery.",
+                          "Достаточное количество белка помогает восстановлению мышц."
+                      ]
+                  ]
+    },
+    {
+        "id":  "photography_b1",
+        "title":  "Фотография",
+        "level":  "B1",
+        "theme":  "violet",
+        "icon":  "target",
+        "description":  "Камера, свет, композиция и обработка снимков.",
+        "words":  [
+                      [
+                          "aperture",
+                          "диафрагма",
+                          "A wide aperture softly blurs the background.",
+                          "Широкая диафрагма мягко размывает фон."
+                      ],
+                      [
+                          "shutter",
+                          "затвор",
+                          "Use a fast shutter speed to freeze moving water.",
+                          "Используй короткую выдержку затвора, чтобы «заморозить» движущуюся воду."
+                      ],
+                      [
+                          "tripod",
+                          "штатив",
+                          "Night city photos look sharpest on a sturdy tripod.",
+                          "Ночные городские фото получаются самыми чёткими на устойчивом штативе."
+                      ],
+                      [
+                          "telephoto",
+                          "телеобъектив",
+                          "Wildlife photographers rely on a long telephoto lens.",
+                          "Фотографы дикой природы полагаются на длинный телеобъектив."
+                      ],
+                      [
+                          "portrait",
+                          "портрет",
+                          "Natural window light flatters every portrait.",
+                          "Естественный свет из окна украшает любой портрет."
+                      ],
+                      [
+                          "bokeh",
+                          "боке (размытие фона)",
+                          "Street lights turned into dreamy golden bokeh.",
+                          "Уличные фонари превратились в сказочное золотое боке."
+                      ],
+                      [
+                          "exposure",
+                          "экспозиция",
+                          "Adjust the exposure so the clouds do not look washed out.",
+                          "Настрой экспозицию, чтобы облака не выглядели пересвеченными."
+                      ],
+                      [
+                          "viewfinder",
+                          "видоискатель",
+                          "Look through the viewfinder to frame the skyline carefully.",
+                          "Посмотри в видоискатель, чтобы аккуратно выстроить линию горизонта."
+                      ],
+                      [
+                          "megapixel",
+                          "мегапиксель",
+                          "A higher megapixel count allows larger crisp prints.",
+                          "Большее число мегапикселей позволяет делать крупные чёткие отпечатки."
+                      ],
+                      [
+                          "backlight",
+                          "контровой свет",
+                          "Golden sunset backlight made her hair glow.",
+                          "Золотой контровой свет заката заставил её волосы сиять."
+                      ],
+                      [
+                          "silhouette",
+                          "силуэт",
+                          "The lighthouse stood as a dark silhouette against the dusk.",
+                          "Маяк возвышался тёмным силуэтом на фоне сумерек."
+                      ],
+                      [
+                          "panorama",
+                          "панорама",
+                          "I stitched five shots into a sweeping mountain panorama.",
+                          "Я склеил пять кадров в широкую горную панораму."
+                      ],
+                      [
+                          "vignette",
+                          "виньетка",
+                          "A subtle dark vignette draws focus to the center.",
+                          "Лёгкая тёмная виньетка притягивает взгляд к центру кадра."
+                      ],
+                      [
+                          "retouch",
+                          "ретушировать",
+                          "She spent ten minutes learning how to retouch dust spots.",
+                          "Она потратила десять минут, чтобы научиться ретушировать пылинки."
+                      ],
+                      [
+                          "monochrome",
+                          "монохром / чёрно-белый",
+                          "Street scenes often feel timeless in monochrome.",
+                          "Уличные сцены часто выглядят вне времени в монохроме."
+                      ],
+                      [
+                          "snapshot",
+                          "быстрый снимок",
+                          "That candid snapshot captured their genuine laughter.",
+                          "Этот живой снимок поймал их искренний смех."
+                      ]
+                  ]
+    },
+    {
+        "id":  "cybersecurity_b2",
+        "title":  "Кибербезопасность",
+        "level":  "B2",
+        "theme":  "blue",
+        "icon":  "bolt",
+        "description":  "Защита данных, сетевые угрозы и аутентификация.",
+        "words":  [
+                      [
+                          "ransomware",
+                          "программа-вымогатель",
+                          "Offline backups protect companies from ransomware attacks.",
+                          "Автономные резервные копии защищают компании от атак программ-вымогателей."
+                      ],
+                      [
+                          "firewall",
+                          "брандмауэр / сетевой экран",
+                          "The firewall blocked hundreds of suspicious connections.",
+                          "Брандмауэр заблокировал сотни подозрительных подключений."
+                      ],
+                      [
+                          "malware",
+                          "вредоносное ПО",
+                          "Never open unknown attachments that might carry malware.",
+                          "Никогда не открывай неизвестные вложения, которые могут содержать вредоносное ПО."
+                      ],
+                      [
+                          "cipher",
+                          "шифр",
+                          "Modern messaging apps protect chats with a strong cipher.",
+                          "Современные мессенджеры защищают чаты надёжным шифром."
+                      ],
+                      [
+                          "intrusion",
+                          "вторжение (в сеть)",
+                          "Automated sensors alerted admins to the intrusion within seconds.",
+                          "Автоматические датчики предупредили администраторов о вторжении за секунды."
+                      ],
+                      [
+                          "token",
+                          "токен доступа",
+                          "Every API request must include a signed session token.",
+                          "Каждый запрос к API должен включать подписанный токен сессии."
+                      ],
+                      [
+                          "passphrase",
+                          "кодовая фраза",
+                          "A four-word passphrase is far harder to crack than a short word.",
+                          "Кодовая фраза из четырёх слов гораздо сложнее для взлома, чем короткое слово."
+                      ],
+                      [
+                          "spyware",
+                          "шпионское ПО",
+                          "Hidden spyware quietly recorded keystrokes on the infected PC.",
+                          "Скрытое шпионское ПО незаметно записывало нажатия клавиш на заражённом ПК."
+                      ],
+                      [
+                          "vulnerability",
+                          "уязвимость",
+                          "Engineers patched the critical vulnerability overnight.",
+                          "Инженеры закрыли критическую уязвимость за одну ночь."
+                      ],
+                      [
+                          "honeypot",
+                          "ловушка (honeypot)",
+                          "Security researchers deployed a honeypot to study attackers.",
+                          "Исследователи безопасности развернули ловушку для изучения злоумышленников."
+                      ],
+                      [
+                          "sandbox",
+                          "песочница (изолированная среда)",
+                          "Suspicious files always run inside a strict sandbox first.",
+                          "Подозрительные файлы всегда сначала запускаются в строгой песочнице."
+                      ],
+                      [
+                          "backdoor",
+                          "бэкдор (скрытый доступ)",
+                          "Auditors inspected the firmware to rule out any hidden backdoor.",
+                          "Аудиторы проверили прошивку, чтобы исключить скрытый бэкдор."
+                      ],
+                      [
+                          "spoofing",
+                          "подмена адреса (спуфинг)",
+                          "Email verification prevents domain spoofing by scammers.",
+                          "Проверка электронной почты предотвращает подмену домена мошенниками."
+                      ],
+                      [
+                          "botnet",
+                          "ботнет",
+                          "The massive botnet flooded the server with fake traffic.",
+                          "Огромный ботнет завалил сервер поддельным трафиком."
+                      ],
+                      [
+                          "quarantine",
+                          "карантин (антивируса)",
+                          "The antivirus moved the infected archive straight to quarantine.",
+                          "Антивирус сразу отправил заражённый архив в карантин."
+                      ],
+                      [
+                          "biometrics",
+                          "биометрия",
+                          "Unlocking the vault requires both a PIN and biometrics.",
+                          "Для открытия хранилища требуются и ПИН-код, и биометрия."
+                      ]
+                  ]
+    },
+    {
+        "id":  "astronomy_b2",
+        "title":  "Космос и астрономия",
+        "level":  "B2",
+        "theme":  "violet",
+        "icon":  "orbit",
+        "description":  "Галактики, орбиты, звёзды и космические миссии.",
+        "words":  [
+                      [
+                          "nebula",
+                          "туманность",
+                          "New stars are born inside glowing clouds of a nebula.",
+                          "Новые звёзды рождаются внутри светящихся облаков туманности."
+                      ],
+                      [
+                          "supernova",
+                          "сверхновая звезда",
+                          "A distant supernova shone brighter than its entire galaxy.",
+                          "Далёкая сверхновая сияла ярче всей своей галактики."
+                      ],
+                      [
+                          "exoplanet",
+                          "экзопланета",
+                          "Telescopes discovered an Earth-sized exoplanet in the habitable zone.",
+                          "Телескопы обнаружили экзопланету размером с Землю в обитаемой зоне."
+                      ],
+                      [
+                          "asteroid",
+                          "астероид",
+                          "The probe collected dust samples from a rocky asteroid.",
+                          "Зонд собрал образцы пыли с каменистого астероида."
+                      ],
+                      [
+                          "aurora",
+                          "полярное сияние",
+                          "Bright green bands of the aurora danced across the northern sky.",
+                          "Яркие зелёные ленты полярного сияния танцевали в северном небе."
+                      ],
+                      [
+                          "pulsar",
+                          "пульсар",
+                          "A rapidly spinning pulsar emits regular radio pulses.",
+                          "Быстро вращающийся пульсар испускает регулярные радиоимпульсы."
+                      ],
+                      [
+                          "quasar",
+                          "квазар",
+                          "That luminous quasar lies billions of light-years away.",
+                          "Этот яркий квазар находится в миллиардах световых лет от нас."
+                      ],
+                      [
+                          "solstice",
+                          "солнцестояние",
+                          "The summer solstice brings the longest day of the year.",
+                          "Летнее солнцестояние приносит самый длинный день в году."
+                      ],
+                      [
+                          "equinox",
+                          "равноденствие",
+                          "Day and night are nearly equal during the spring equinox.",
+                          "День и ночь почти равны во время весеннего равноденствия."
+                      ],
+                      [
+                          "apogee",
+                          "апогей (высшая точка орбиты)",
+                          "The satellite moves slowest as it passes its orbital apogee.",
+                          "Спутник движется медленнее всего, проходя апогей своей орбиты."
+                      ],
+                      [
+                          "perigee",
+                          "перигей (ближайшая точка)",
+                          "The moon looks noticeably larger near its perigee.",
+                          "Луна кажется заметно крупнее вблизи своего перигея."
+                      ],
+                      [
+                          "telemetry",
+                          "телеметрия",
+                          "Mission control monitored live telemetry throughout launch.",
+                          "Центр управления полётами отслеживал живую телеметрию на протяжении всего запуска."
+                      ],
+                      [
+                          "cosmonaut",
+                          "космонавт",
+                          "The cosmonaut stepped outside for a six-hour spacewalk.",
+                          "Космонавт вышел наружу для шестичасового выхода в открытый космос."
+                      ],
+                      [
+                          "observatory",
+                          "обсерватория",
+                          "The mountain observatory enjoys crystal-clear dark skies.",
+                          "Горная обсерватория славится кристально чистым тёмным небом."
+                      ],
+                      [
+                          "constellation",
+                          "созвездие",
+                          "Orion is an easy winter constellation to spot at night.",
+                          "Орион — зимнее созвездие, которое легко найти на ночном небе."
+                      ],
+                      [
+                          "meteorite",
+                          "метеорит",
+                          "Scientists studied an iron meteorite found in the desert.",
+                          "Учёные исследовали железный метеорит, найденный в пустыне."
+                      ]
+                  ]
+    },
+    {
+        "id":  "diplomacy_c1",
+        "title":  "Дипломатия и мир",
+        "level":  "C1",
+        "theme":  "blue",
+        "icon":  "globe",
+        "description":  "Международные переговоры, договоры и альянсы.",
+        "words":  [
+                      [
+                          "treaty",
+                          "международный договор",
+                          "Both capitals ratified the maritime treaty after lengthy talks.",
+                          "Обе столицы ратифицировали морской договор после долгих переговоров."
+                      ],
+                      [
+                          "envoy",
+                          "посланник / спецпредставитель",
+                          "A special envoy arrived early to lay the groundwork.",
+                          "Спецпредставитель прибыл заранее, чтобы подготовить почву."
+                      ],
+                      [
+                          "amnesty",
+                          "амнистия",
+                          "The agreement included a limited amnesty for nonviolent offenders.",
+                          "Соглашение включало ограниченную амнистию для совершивших ненасильственные правонарушения."
+                      ],
+                      [
+                          "summit",
+                          "саммит",
+                          "Leaders met at the annual summit to coordinate climate pledges.",
+                          "Лидеры встретились на ежегодном саммите для координации климатических обязательств."
+                      ],
+                      [
+                          "mediation",
+                          "посредничество",
+                          "Neutral mediation helped both sides resume constructive dialogue.",
+                          "Нейтральное посредничество помогло обеим сторонам возобновить конструктивный диалог."
+                      ],
+                      [
+                          "coalition",
+                          "коалиция",
+                          "A broad coalition backed the joint humanitarian corridor.",
+                          "Широкая коалиция поддержала совместный гуманитарный коридор."
+                      ],
+                      [
+                          "bilateral",
+                          "двусторонний",
+                          "They signed a bilateral agreement on scientific exchange.",
+                          "Они подписали двустороннее соглашение о научном обмене."
+                      ],
+                      [
+                          "ratification",
+                          "ратификация",
+                          "The accord enters into force immediately after parliamentary ratification.",
+                          "Соглашение вступает в силу сразу после парламентской ратификации."
+                      ],
+                      [
+                          "protocol",
+                          "протокол",
+                          "Diplomatic protocol governs even the seating order at state dinners.",
+                          "Дипломатический протокол регулирует даже рассадку на официальных ужинах."
+                      ],
+                      [
+                          "concordat",
+                          "конкордат / соглашение",
+                          "Delegations drafted a regional concordat on shared waterways.",
+                          "Делегации подготовили региональный конкордат об общих водных путях."
+                      ],
+                      [
+                          "armistice",
+                          "перемирие",
+                          "The armistice halted hostilities while permanent borders were negotiated.",
+                          "Перемирие остановило боевые действия на время переговоров о постоянных границах."
+                      ],
+                      [
+                          "consulate",
+                          "консульство",
+                          "Travelers can replace lost passports at the local consulate.",
+                          "Путешественники могут восстановить утерянные паспорта в местном консульстве."
+                      ],
+                      [
+                          "attache",
+                          "атташе",
+                          "The cultural attache organized a touring film festival.",
+                          "Атташе по культуре организовал выездной кинофестиваль."
+                      ],
+                      [
+                          "plenipotentiary",
+                          "полномочный представитель",
+                          "The plenipotentiary was authorized to sign the border pact directly.",
+                          "Полномочный представитель имел право напрямую подписать пограничный пакт."
+                      ],
+                      [
+                          "nonalignment",
+                          "неприсоединение",
+                          "Several nations reaffirmed a policy of strict nonalignment.",
+                          "Несколько государств подтвердили политику строгого неприсоединения."
+                      ],
+                      [
+                          "stalemate",
+                          "тупик / патовая ситуация",
+                          "Fresh trade incentives finally broke the months-long stalemate.",
+                          "Новые торговые стимулы наконец вывели переговоры из многомесячного тупика."
+                      ]
+                  ]
+    },
+    {
+        "id":  "neuroscience_c1",
+        "title":  "Нейронаука и мозг",
+        "level":  "C1",
+        "theme":  "pink",
+        "icon":  "sparkle",
+        "description":  "Память, нейронные связи, гормоны и восприятие.",
+        "words":  [
+                      [
+                          "synapse",
+                          "синапс",
+                          "Signals leap across a tiny synapse in fractions of a millisecond.",
+                          "Сигналы перескакивают через крошечный синапс за доли миллисекунды."
+                      ],
+                      [
+                          "cortex",
+                          "кора головного мозга",
+                          "The prefrontal cortex guides planning and impulse control.",
+                          "Префронтальная кора отвечает за планирование и контроль импульсов."
+                      ],
+                      [
+                          "plasticity",
+                          "нейропластичность",
+                          "Learning a new language sustains lifelong neural plasticity.",
+                          "Изучение нового языка поддерживает нейропластичность на протяжении всей жизни."
+                      ],
+                      [
+                          "dopamine",
+                          "дофамин",
+                          "Achieving a difficult milestone triggers a burst of dopamine.",
+                          "Достижение сложной цели вызывает всплеск дофамина."
+                      ],
+                      [
+                          "serotonin",
+                          "серотонин",
+                          "Morning sunlight supports healthy mood and serotonin balance.",
+                          "Утренний солнечный свет поддерживает здоровое настроение и баланс серотонина."
+                      ],
+                      [
+                          "amygdala",
+                          "миндалевидное тело",
+                          "The amygdala reacts rapidly to potential threats.",
+                          "Миндалевидное тело стремительно реагирует на потенциальные угрозы."
+                      ],
+                      [
+                          "hippocampus",
+                          "гиппокамп",
+                          "Deep sleep helps the hippocampus consolidate new vocabulary.",
+                          "Глубокий сон помогает гиппокампу закреплять новую лексику."
+                      ],
+                      [
+                          "myelin",
+                          "миелин",
+                          "A thick sheath of myelin speeds up nerve transmission.",
+                          "Плотная оболочка миелина ускоряет передачу нервных импульсов."
+                      ],
+                      [
+                          "axon",
+                          "аксон",
+                          "An electrical impulse travels down the long axon.",
+                          "Электрический импульс проходит вдоль длинного аксона."
+                      ],
+                      [
+                          "dendrite",
+                          "дендрит",
+                          "Each branching dendrite receives chemical messages from neighbors.",
+                          "Каждый ветвящийся дендрит принимает химические сигналы от соседей."
+                      ],
+                      [
+                          "circadian",
+                          "циркадный (суточный)",
+                          "Late-night screens disrupt your natural circadian rhythm.",
+                          "Ночные экраны нарушают естественный циркадный ритм."
+                      ],
+                      [
+                          "cognition",
+                          "познание / когнитивные функции",
+                          "Regular aerobic exercise sharpens memory and cognition.",
+                          "Регулярные аэробные нагрузки обостряют память и когнитивные функции."
+                      ],
+                      [
+                          "neurotransmitter",
+                          "нейромедиатор",
+                          "Each neurotransmitter plays a distinct role in brain signaling.",
+                          "Каждый нейромедиатор играет особую роль в передаче сигналов мозга."
+                      ],
+                      [
+                          "stimulus",
+                          "стимул / раздражитель",
+                          "The brain filters out any repetitive background stimulus.",
+                          "Мозг отфильтровывает любой повторяющийся фоновый раздражитель."
+                      ],
+                      [
+                          "homeostasis",
+                          "гомеостаз",
+                          "Internal sensors constantly maintain temperature and homeostasis.",
+                          "Внутренние рецепторы постоянно поддерживают температуру и гомеостаз."
+                      ],
+                      [
+                          "proprioception",
+                          "проприоцепция (ощущение тела)",
+                          "Proprioception lets you touch your nose with your eyes closed.",
+                          "Проприоцепция позволяет коснуться носа с закрытыми глазами."
+                      ]
+                  ]
+    },
+    {
+        "id":  "stylistics_c2",
+        "title":  "Риторика и стиль",
+        "level":  "C2",
+        "theme":  "yellow",
+        "icon":  "pencil",
+        "description":  "Выразительные приёмы, логика речи и литературные фигуры.",
+        "words":  [
+                      [
+                          "oxymoron",
+                          "оксюморон",
+                          "Calling the chaos a deafening silence is a classic oxymoron.",
+                          "Назвать хаос оглушительной тишиной — классический оксюморон."
+                      ],
+                      [
+                          "anaphora",
+                          "анафора (единоначатие)",
+                          "Repeating the opening phrase created stirring anaphora.",
+                          "Повтор начальной фразы создал выразительную анафору."
+                      ],
+                      [
+                          "syllogism",
+                          "силлогизм",
+                          "His argument looked neat as a syllogism, yet rested on a false premise.",
+                          "Его довод выглядел стройным силлогизмом, но опирался на ложную посылку."
+                      ],
+                      [
+                          "soliloquy",
+                          "монолог (внутренний)",
+                          "The actor delivered the famous soliloquy in near silence.",
+                          "Актёр произнёс знаменитый монолог почти в полной тишине."
+                      ],
+                      [
+                          "verbiage",
+                          "многословие / словесная вода",
+                          "Trim the bureaucratic verbiage so the core message stands out.",
+                          "Убери бюрократическое многословие, чтобы главная мысль стала ясной."
+                      ],
+                      [
+                          "tautology",
+                          "тавтология",
+                          "Saying \u0027free gift\u0027 is a textbook tautology.",
+                          "Выражение «бесплатный подарок» — хрестоматийная тавтология."
+                      ],
+                      [
+                          "maxim",
+                          "максима / афоризм",
+                          "She lived by the maxim that clarity beats cleverness.",
+                          "Она жила по максиме, что ясность важнее вычурности."
+                      ],
+                      [
+                          "synecdoche",
+                          "синекдоха",
+                          "Referring to sailors as \u0027all hands on deck\u0027 is synecdoche.",
+                          "Называть моряков «всеми руками на палубе» — это синекдоха."
+                      ],
+                      [
+                          "metonymy",
+                          "метонимия",
+                          "Using \u0027the crown\u0027 to mean the monarchy is metonymy.",
+                          "Использовать слово «корона» в значении монархии — метонимия."
+                      ],
+                      [
+                          "asyndeton",
+                          "бессоюзие (асиндетон)",
+                          "Dropping conjunctions creates brisk, urgent asyndeton.",
+                          "Пропуск союзов создаёт стремительное, напряжённое бессоюзие."
+                      ],
+                      [
+                          "chiasmus",
+                          "хиазм",
+                          "The memorable slogan relied on a balanced chiasmus.",
+                          "Запоминающийся слоган строился на сбалансированном хиазме."
+                      ],
+                      [
+                          "epigram",
+                          "эпиграмма / остроумное изречение",
+                          "He closed the essay with a dry, penetrating epigram.",
+                          "Он завершил эссе сухой и меткой эпиграммой."
+                      ],
+                      [
+                          "peroration",
+                          "заключительная часть речи",
+                          "Her stirring peroration brought the entire hall to its feet.",
+                          "Её вдохновляющее заключение подняло весь зал на ноги."
+                      ],
+                      [
+                          "bathos",
+                          "батос (резкий спад пафоса)",
+                          "The joke slid from grand tragedy into comic bathos.",
+                          "Шутка соскользнула от высокой трагедии к комическому снижению пафоса."
+                      ],
+                      [
+                          "zeugma",
+                          "зевгма",
+                          "Saying he lost his coat and his temper is witty zeugma.",
+                          "Сказать, что он потерял пальто и самообладание — остроумная зевгма."
+                      ],
+                      [
+                          "pleonasm",
+                          "плеоназм",
+                          "Avoid pleonasm like \u0027unexpected surprise\u0027 in crisp prose.",
+                          "Избегай плеоназмов вроде «неожиданный сюрприз» в точной прозе."
+                      ]
+                  ]
+    },
+    {
+        "id":  "jurisprudence_c2",
+        "title":  "Юриспруденция",
+        "level":  "C2",
+        "theme":  "violet",
+        "icon":  "briefcase",
+        "description":  "Судебная практика, договоры и правовые понятия.",
+        "words":  [
+                      [
+                          "subpoena",
+                          "судебная повестка",
+                          "The witness received a subpoena to testify next Monday.",
+                          "Свидетель получил судебную повестку для дачи показаний в следующий понедельник."
+                      ],
+                      [
+                          "affidavit",
+                          "письменное показание под присягой",
+                          "She signed a sworn affidavit confirming the timeline.",
+                          "Она подписала письменное показание под присягой, подтвердив хронологию."
+                      ],
+                      [
+                          "tort",
+                          "деликт / гражданское правонарушение",
+                          "Negligence leading to injury is a common category of tort.",
+                          "Халатность, приведшая к вреду, — распространённый вид деликта."
+                      ],
+                      [
+                          "estoppel",
+                          "эстоппель (лишение права возражения)",
+                          "The court applied estoppel to bar the contradictory claim.",
+                          "Суд применил эстоппель, чтобы отклонить противоречивое требование."
+                      ],
+                      [
+                          "injunction",
+                          "судебный запрет",
+                          "The judge granted a temporary injunction halting demolition.",
+                          "Судья вынес временный судебный запрет, остановив снос."
+                      ],
+                      [
+                          "precedent",
+                          "прецедент",
+                          "That landmark ruling set a binding precedent for lower courts.",
+                          "Это знаковое решение создало обязательный прецедент для нижестоящих судов."
+                      ],
+                      [
+                          "indemnity",
+                          "возмещение ущерба / гарантия",
+                          "The contract includes an indemnity clause covering third-party claims.",
+                          "Договор включает пункт о возмещении ущерба по искам третьих лиц."
+                      ],
+                      [
+                          "adjudication",
+                          "вынесение судебного решения",
+                          "Both firms submitted the boundary dispute for formal adjudication.",
+                          "Обе фирмы передали спор о границах на официальное судебное рассмотрение."
+                      ],
+                      [
+                          "acquittal",
+                          "оправдательный приговор",
+                          "New forensic evidence resulted in a unanimous acquittal.",
+                          "Новые криминалистические улики привели к единогласному оправдательному приговору."
+                      ],
+                      [
+                          "indictment",
+                          "обвинительное заключение",
+                          "The grand jury returned a formal indictment on Friday.",
+                          "Большое жюри вынесло официальное обвинительное заключение в пятницу."
+                      ],
+                      [
+                          "statutory",
+                          "установленный законом",
+                          "Employers must respect every statutory leave entitlement.",
+                          "Работодатели обязаны соблюдать все установленные законом права на отпуск."
+                      ],
+                      [
+                          "fiduciary",
+                          "фидуциарный / доверительный",
+                          "Directors owe a strict fiduciary duty to shareholders.",
+                          "Директора несут строгую фидуциарную обязанность перед акционерами."
+                      ],
+                      [
+                          "lien",
+                          "право удержания / залог",
+                          "The unpaid contractor filed a lien against the property.",
+                          "Подрядчик, не получивший оплату, наложил право удержания на объект."
+                      ],
+                      [
+                          "habeas corpus",
+                          "хабеас корпус (проверка законности ареста)",
+                          "Defense counsel filed a writ of habeas corpus immediately.",
+                          "Адвокат немедленно подал ходатайство о проверке законности задержания."
+                      ],
+                      [
+                          "restitution",
+                          "реституция / возмещение",
+                          "The verdict ordered full financial restitution to the victims.",
+                          "Приговор предписал полное финансовое возмещение потерпевшим."
+                      ],
+                      [
+                          "litigation",
+                          "судебное разбирательство",
+                          "Both firms preferred a swift settlement over costly litigation.",
+                          "Обе фирмы предпочли быстрое урегулирование дорогому судебному разбирательству."
+                      ]
+                  ]
     }
 ];
