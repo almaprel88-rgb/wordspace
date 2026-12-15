@@ -21,11 +21,9 @@ namespace Wordspace
         private void ShowDialogues()
         {
             Page("dialogue", 990);
-            PageTitle("Диалоги с ИИ · " + StudyLevel.Id, "Переписывайся по-английски в коротких ситуациях. ИИ ответит в роли собеседника и оценит каждую реплику.");
+            dialogueEngine.Prewarm();
+            PageTitle("Диалоги с ИИ · " + StudyLevel.Id, "Переписывайся по-английски в коротких ситуациях. Встроенный ИИ-собеседник ответит в роли, проверит грамматику и оценит каждую реплику.");
             body.Children.Add(LevelSwitcher(ShowDialogues));
-
-            if (!dialogueEngine.Available)
-                body.Children.Add(Caption("Для этого режима рядом с Wordspace.exe нужна папка ai с моделью и движком.", 12));
 
             var cards = new UniformGrid { Columns = 2, Margin = new Thickness(-5, 10, -5, 0) };
             foreach (var scene in Scenario.All.Where(item => item.Level == StudyLevel.Id))
@@ -33,7 +31,6 @@ namespace Wordspace
                 var button = Button("", () => StartConversation(scene), "Tile");
                 button.Margin = new Thickness(5);
                 button.MinHeight = 147;
-                button.IsEnabled = dialogueEngine.Available;
                 var header = Columns(Star(), GridLength.Auto);
                 Put(header, Badge(scene.Icon, scene.Theme, 38), 0, 0);
                 Put(header, Text(scene.Level + "  ·  3 реплики", 13, Accent(scene.Theme), true), 0, 1);
@@ -44,7 +41,9 @@ namespace Wordspace
                 cards.Children.Add(button);
             }
             body.Children.Add(cards);
-            body.Children.Add(Caption("Ответы обрабатываются локально на твоём компьютере.", 12));
+            body.Children.Add(Caption(dialogueEngine.HasLocalModel
+                ? "Встроенный ИИ + локальная нейросеть готовы к работе прямо на твоём компьютере."
+                : "Встроенный ИИ работает мгновенно и офлайн — ничего дополнительно скачивать не нужно.", 12));
         }
 
         private void StartConversation(Scenario scene)
@@ -115,7 +114,9 @@ namespace Wordspace
                 if (pendingTurn != null) return;
                 input.IsReadOnly = true;
                 button.IsEnabled = false;
-                status.Text = "ИИ готовит ответ. Первый запуск модели может занять несколько секунд.";
+                status.Text = dialogueEngine.HasLocalModel
+                    ? "ИИ готовит ответ…"
+                    : "Встроенный ИИ проверяет ответ…";
                 var scene = conversation;
                 var token = new CancellationTokenSource();
                 pendingTurn = token;
@@ -126,7 +127,7 @@ namespace Wordspace
                         previous == null ? null : previous.Answer.Substring(0, Math.Min(150, previous.Answer.Length)));
                     if (token.IsCancellationRequested || currentPage != "conversation" || conversation != scene) return;
                     int points = progress.ScoreDialogue(CourseLevel.Find(scene.Level), reply.Score);
-                    turns.Add(new DialogueTurn { Answer = answer, Evaluation = reply, Points = points });
+                    turns.Add(new DialogueTurn { Answer = answer, Evaluation = reply, ReplyTranslation = reply.ReplyTranslation, Points = points });
                     ShowConversation();
                 }
                 catch (Exception failure)

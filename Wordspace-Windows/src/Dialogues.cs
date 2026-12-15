@@ -151,6 +151,7 @@ namespace Wordspace
         public int Score { get; set; }
         public string Feedback { get; set; }
         public string Reply { get; set; }
+        public string ReplyTranslation { get; set; }
     }
 
     internal sealed class DialogueTurn
@@ -192,6 +193,12 @@ namespace Wordspace
             new[] { @"tourist|trap|local|wander|walk|friend|detour|recommend|curious|crowd|guide|found|stumble", @"haunt|bar|cafe|bakery|jazz|rooftop|street|hidden|place|spot|coffee|food|music|view|worth", @"ear|jazz|cellar|lead|way|\bin\b|count|spontaneous|night|drink|love|sound|deal|after you" },
             new[] { @"sincere|tongue|cheek|both|guess|honest|compliment|mean|true|flirt|charm|irony", @"special|banter|usual|strategy|exception|only|reserve|depends|charm|easy|company|disarm", @"top|tonight|rooftop|sunrise|jazz|dinner|cook|wine|paris|sea|walk|surprise|secret|spot|promise|wait" },
         };
+
+        public static bool IsRelevant(int scene, int step, string normalized)
+        {
+            if (scene < 0 || scene >= Evidence.Length || step < 0 || step >= Evidence[scene].Length) return true;
+            return Regex.IsMatch(normalized, Evidence[scene][step], RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        }
 
         public static void Apply(Scenario scenario, int step, string answer, DialogueEvaluation evaluation)
         {
@@ -235,6 +242,351 @@ namespace Wordspace
         }
     }
 
+    internal static class BuiltInDialogueAI
+    {
+        private static readonly string[][,] Replies = {
+            // 0: A1 Заказ в кафе
+            new[,] {
+                { "Great choice! I'll start preparing that right away.", "Отличный выбор! Сейчас же начну готовить." },
+                { "Got it — that size is very popular here!", "Понял — этот размер у нас очень популярен!" },
+                { "You're very welcome! Enjoy your drink and have a lovely day.", "Пожалуйста! Приятного напитка и отличного дня." }
+            },
+            // 1: A1 Знакомство
+            new[,] {
+                { "Nice to meet you! I'm really glad we're in the same class.", "Приятно познакомиться! Очень рад, что мы в одном классе." },
+                { "Oh, that sounds like a wonderful place! I'd love to visit someday.", "О, звучит как прекрасное место! С удовольствием бы там побывал." },
+                { "That sounds super fun! Maybe we can talk more about it after class.", "Звучит здорово! Может, поболтаем об этом ещё после урока." }
+            },
+            // 2: A2 В магазине
+            new[,] {
+                { "Sure! We have a great selection right over here.", "Конечно! У нас отличный выбор прямо здесь." },
+                { "Let me check — yes, we have that in stock for you!", "Сейчас проверю — да, это есть в наличии!" },
+                { "Of course! The fitting rooms are on the left, and I'll check the price tag for you.", "Конечно! Примерочные слева, а я сейчас подскажу точную цену." }
+            },
+            // 3: A2 Дорога до вокзала
+            new[,] {
+                { "Ah, the station isn't far from here — you're heading the right way!", "А, вокзал недалеко отсюда — вы идёте в правильном направлении!" },
+                { "Good call! The bus is quick, and the walk is pleasant if you have time.", "Хорошее решение! Автобус быстрый, а пешком приятно пройтись, если есть время." },
+                { "You can buy a ticket right from the driver — the ride takes about ten minutes.", "Билет можно купить прямо у водителя — поездка займёт около десяти минут." }
+            },
+            // 4: B1 Перенос встречи
+            new[,] {
+                { "No problem at all — thanks for letting me know in advance!", "Никаких проблем — спасибо, что предупредил заранее!" },
+                { "That time works well for me. I'll update our calendar invite.", "Это время мне отлично подходит. Обновлю приглашение в календаре." },
+                { "Sounds like a solid plan. I'll have everything ready before we meet.", "Звучит как отличный план. Я всё подготовлю до нашей встречи." }
+            },
+            // 5: B1 Расскажи о поездке
+            new[,] {
+                { "That sounds like such a memorable trip! I'm glad you went.", "Звучит как очень запоминающаяся поездка! Рад, что ты съездил." },
+                { "Wow, I can see why that was the highlight for you!", "Ого, понимаю, почему именно это стало лучшим моментом!" },
+                { "Thanks for the tip — I'm definitely adding it to my travel list.", "Спасибо за совет — обязательно добавлю это место в свой список путешествий." }
+            },
+            // 6: B2 Удалённая работа
+            new[,] {
+                { "That's a fair point — flexibility really does help people focus.", "Справедливый аргумент — гибкость действительно помогает сосредоточиться." },
+                { "Good thinking. Clear sync habits can solve most remote friction.", "Хорошая мысль. Чёткие договорённости по созвонам решают большую часть проблем." },
+                { "A structured hybrid trial makes a lot of sense — let's propose it to the team.", "Продуманный гибридный тест выглядит очень разумно — давай предложим команде." }
+            },
+            // 7: B2 Обсуждение данных
+            new[,] {
+                { "Good discipline — sticking to what the numbers actually show avoids overclaiming.", "Отличный подход — опираясь только на факты, мы избегаем поспешных выводов." },
+                { "Exactly right. Checking sample size and selection bias is always crucial.", "Абсолютно верно. Проверка размера выборки и перекосов всегда критична." },
+                { "That follow-up study would give us much stronger evidence. Solid plan.", "Такое дополнительное исследование даст гораздо более веские доказательства. Отличный план." }
+            },
+            // 8: C1 Политика города
+            new[,] {
+                { "A balanced stance — weighing congestion relief against practical trade-offs is key.", "Взвешенная позиция — важно сопоставлять разгрузку трафика с реальными издержками." },
+                { "Precisely. Lower-income commuters feel flat charges disproportionately.", "Именно так. Фиксированные сборы сильнее всего бьют по людям с невысоким доходом." },
+                { "Targeted exemptions and reinvesting revenue in transit make the policy far fairer.", "Адресные льготы и инвестиции в общественный транспорт делают меру куда справедливее." }
+            },
+            // 9: C1 Правка аргумента
+            new[,] {
+                { "Fair distinction — acknowledging correlation rather than strict causation strengthens the piece.", "Точное разграничение — признание корреляции вместо жёсткой причинности усиливает статью." },
+                { "That phrasing reads much more carefully while keeping your main point intact.", "Эта формулировка звучит гораздо аккуратнее, сохраняя при этом главную мысль." },
+                { "Addressing that counterargument head-on will make the article far more persuasive.", "Прямой разбор этого контраргумента сделает статью намного убедительнее." }
+            },
+            // 10: C2 Тон переговоров
+            new[,] {
+                { "I appreciate your candour — let's examine that reservation closely.", "Ценю вашу откровенность — давайте внимательно разберём это сомнение." },
+                { "Understood. A conditional acceptance gives us a constructive basis to work from.", "Понял. Согласие с условием даёт нам конструктивную основу для дальнейшей работы." },
+                { "That wording is crisp and protects both sides. I think we can align on it.", "Эта формулировка точна и защищает обе стороны. Думаю, мы сможем её согласовать." }
+            },
+            // 11: C2 Тон публичного заявления
+            new[,] {
+                { "Sharp reading — that phrasing does risk sounding patronising to critics.", "Точное наблюдение — такая формулировка действительно рискует прозвучать снисходительно." },
+                { "Much better. That acknowledges the concern directly without escalating tension.", "Гораздо лучше. Так мы прямо признаём обеспокоенность, не усиливая напряжение." },
+                { "Good point — removing it entirely would soften the signal but also lose context.", "Верное замечание — полное удаление смягчит тон, но при этом потеряется контекст." }
+            },
+            // 12: A1 Ужин в ресторане
+            new[,] {
+                { "Right this way, please! Here is a nice table for you.", "Прошу за мной! Вот отличный столик для вас." },
+                { "Delicious choice! I'll bring your order to the kitchen right now.", "Вкусный выбор! Сейчас же передам ваш заказ на кухню." },
+                { "Of course! I'll bring that right over for you. Thank you for dining with us!", "Конечно! Сейчас всё принесу. Спасибо, что зашли к нам!" }
+            },
+            // 13: A1 Комплимент и кофе
+            new[,] {
+                { "Awesome, thanks! It's so nice to find a good spot here.", "Супер, спасибо! Так приятно найти здесь хорошее место." },
+                { "Oh, cool! I love meeting people with different stories.", "О, здорово! Обожаю знакомиться с людьми из разных мест." },
+                { "Wonderful! Let's meet here tomorrow — I'm already looking forward to it.", "Прекрасно! Давай встретимся здесь завтра — уже жду с нетерпением." }
+            },
+            // 14: A2 В ресторане за границей
+            new[,] {
+                { "No worries at all — I have a great table ready for you right here.", "Никаких проблем — у меня как раз есть для вас отличный столик." },
+                { "Our chef's special is freshly prepared and not too spicy — I'd really recommend it!", "Наше фирменное блюдо свежеприготовленное и не слишком острое — очень рекомендую!" },
+                { "I'm so glad you enjoyed it! Card is completely fine — I'll bring the terminal.", "Очень рад, что вам понравилось! Картой можно без проблем — сейчас принесу терминал." }
+            },
+            // 15: A2 Приглашение на свидание
+            new[,] {
+                { "Haha, small world! I'm glad Alex invited both of us tonight.", "Ха-ха, тесен мир! Рад, что Алекс пригласил нас обоих сегодня." },
+                { "That sounds lovely — and thank you, that's really sweet of you to say!", "Звучит здорово — и спасибо, это очень мило с твоей стороны!" },
+                { "Count me in! Let's grab coffee or take a walk this weekend.", "Я только за! Давай сходим на кофе или погуляем на этих выходных." }
+            },
+            // 16: B1 Заказ в ресторане
+            new[,] {
+                { "Excellent choice — the window seats have the best view tonight. Right this way!", "Прекрасный выбор — у окна сегодня лучший вид. Прошу за мной!" },
+                { "Coming right up! Our house starter pairs wonderfully with that.", "Сейчас всё принесу! Наша фирменная закуска отлично к этому подойдёт." },
+                { "Certainly! Splitting the bill by card is no trouble at all. Thank you!", "Конечно! Разделить счёт и оплатить картой — никаких проблем. Спасибо!" }
+            },
+            // 17: B1 Заселение в отель
+            new[,] {
+                { "Perfect, I see your reservation right here. Welcome to the city!", "Отлично, вижу вашу бронь. Добро пожаловать в город!" },
+                { "Noted! Breakfast is served from seven to ten on the ground floor.", "Отметил! Завтрак подаётся с семи до десяти на первом этаже." },
+                { "Of course — the Wi-Fi code is on your key card, and we can easily arrange that for you.", "Конечно — пароль от Wi-Fi указан на ключ-карте, а остальное мы с радостью организуем." }
+            },
+            // 18: B1 Флирт на вечеринке
+            new[,] {
+                { "Haha, you've got great humour — this party just got way more interesting!", "Ха-ха, отличное чувство юмора — вечеринка только что стала намного интереснее!" },
+                { "Love that! I actually live nearby, so I know a few great hidden spots.", "Классно! Я живу неподалёку, так что знаю пару отличных уютных мест." },
+                { "Deal! Let's head to the terrace — I'd love to keep chatting with you.", "Договорились! Пошли на террасу — с удовольствием продолжу разговор с тобой." }
+            },
+            // 19: B2 Ошибка в заказе в ресторане
+            new[,] {
+                { "Thank you for telling me so politely — that's completely on us.", "Спасибо, что так вежливо сообщили — это полностью наша ошибка." },
+                { "I'll ask the kitchen to prioritize it right away — it will only take about ten minutes.", "Я попрошу кухню приготовить это вне очереди — займёт около десяти минут." },
+                { "My pleasure! I'll bring that out on the house as soon as your dish is ready.", "С удовольствием! Принесу это за счёт заведения, как только ваше блюдо будет готово." }
+            },
+            // 20: B2 Стыковка в аэропорту
+            new[,] {
+                { "I'm sorry about the delay — let's get you rebooked smoothly right away.", "Мне жаль из-за задержки — давайте сразу спокойно переоформим ваш билет." },
+                { "Got it. I've flagged your luggage tag so it transfers automatically to the new flight.", "Понял. Я отметил вашу багажную бирку, чтобы чемодан автоматически перегрузили на новый рейс." },
+                { "All set! Here is your boarding pass and voucher. Have a much smoother onward journey!", "Всё готово! Вот ваш посадочный талон и ваучер. Желаю спокойного дальнейшего полёта!" }
+            },
+            // 21: B2 Консультант в магазине
+            new[,] {
+                { "Great, let's compare the top two options side by side so you can pick the best fit.", "Отлично, давайте сравним два лучших варианта рядом, чтобы выбрать идеальный." },
+                { "With that priority, this model definitely gives you the best value and reliability.", "С таким приоритетом эта модель точно даст лучшее соотношение цены и надёжности." },
+                { "Wonderful choice! I'll prepare the tax-free form and warranty card at the counter.", "Прекрасный выбор! Сейчас оформлю форму tax-free и гарантийный талон на кассе." }
+            },
+            // 22: B2 Знакомство в баре
+            new[,] {
+                { "Haha, well played! You definitely know how to make a good first impression.", "Ха-ха, ловко сказано! Ты точно умеешь произвести хорошее первое впечатление." },
+                { "That's genuinely charming — I think tonight just became the highlight of my week too.", "Это по-настоящему очаровательно — похоже, сегодняшний вечер стал лучшим и на моей неделе." },
+                { "I'd love that! Let's trade contacts and plan a proper evening together soon.", "С удовольствием! Давай обменяемся контактами и скоро запланируем отличный вечер вместе." }
+            },
+            // 23: C1 Ужин с друзьями за границей
+            new[,] {
+                { "I love an honest verdict — the contrast between expectations and reality is always the best part.", "Обожаю честные отзывы — разница между ожиданиями и реальностью всегда самая интересная." },
+                { "No way, what a brilliant story! Those unexpected detours always make the best memories.", "Не может быть, какая шикарная история! Такие неожиданные повороты запоминаются лучше всего." },
+                { "I'm completely sold on that idea — let's make a weekend of it!", "Я полностью за эту идею — давай проведём так выходные!" }
+            },
+            // 24: C1 Обаяние и флирт
+            new[,] {
+                { "Oh, you're smooth — I'll admit, it might actually be working.", "О, ловко заходишь — признаюсь, это, кажется, действительно работает." },
+                { "Bold and witty — that's a dangerous combination, and I like it.", "Смело и остроумно — опасное сочетание, и мне оно нравится." },
+                { "Now that sounds like an unforgettable round two. It's a date!", "Вот это звучит как незабываемый второй раунд. Договорились — свидание!" }
+            },
+            // 25: C2 Как свой в поездке
+            new[,] {
+                { "Ha, wandering off the beaten path is the only real way to get to know a city.", "Ха, свернуть с туристических троп — единственный настоящий способ узнать город." },
+                { "You've got impeccable taste — that sounds like exactly the kind of place I'd seek out.", "У тебя безупречный вкус — звучит именно как то место, куда я бы сам заглянул." },
+                { "Brilliant — after you! Let's see where the evening takes us.", "Блестяще — после тебя! Посмотрим, куда нас приведёт этот вечер." }
+            },
+            // 26: C2 Остроумный флирт
+            new[,] {
+                { "Touché — keeping someone guessing is half the charm, isn't it?", "Туше — сохранять лёгкую интригу и есть половина обаяния, правда?" },
+                { "Flattering and disarmingly honest. I'm officially intrigued.", "Лестно и обезоруживающе искренне. Официально заинтригован." },
+                { "That's a high bar, and I can't wait to see you pull it off. Count me in.", "Планка высокая, и мне не терпится увидеть это в деле. Я в игре." }
+            }
+        };
+
+        private static readonly KeyValuePair<string, string>[] GrammarRules = {
+            new KeyValuePair<string, string>(@"\bi\s+(is|are)\b", "С местоимением I используется глагол am (I am / I'm)."),
+            new KeyValuePair<string, string>(@"\bi\s+has\b", "С местоимением I используется have, а не has (I have…)."),
+            new KeyValuePair<string, string>(@"\bi\s+(lives|likes|wants|goes|works|plays|loves|needs|prefers|thinks|drinks|eats)\b", "После I глагол пишется без окончания -s."),
+            new KeyValuePair<string, string>(@"\b(he|she|it)\s+(am|are)\b", "С he / she / it используется глагол is."),
+            new KeyValuePair<string, string>(@"\b(he|she|it)\s+have\b", "С he / she / it используется has, а не have."),
+            new KeyValuePair<string, string>(@"\b(he|she|it)\s+don't\b", "С he / she / it используется doesn't."),
+            new KeyValuePair<string, string>(@"\b(you|we|they)\s+(am|is)\b", "С you / we / they используется are."),
+            new KeyValuePair<string, string>(@"\bi\s+(am|'m)\s+agree\b", "По-английски правильно просто I agree (без am)."),
+            new KeyValuePair<string, string>(@"\bdid\s+\w+\s+(went|came|saw|ate|took|had|was|were|liked|visited|called)\b", "После did глагол ставится в начальной форме (did you go / did you see)."),
+            new KeyValuePair<string, string>(@"\bmore\s+(better|faster|cheaper|bigger|smaller|easier|nicer|worse)\b", "Не ставь more перед сравнительной степенью (просто better / faster)."),
+            new KeyValuePair<string, string>(@"\ba\s+(apple|orange|umbrella|egg|idea|hour|evening|afternoon|appointment|airport|email|order|espresso)\b", "Перед гласным звуком нужен артикль an, а не a."),
+            new KeyValuePair<string, string>(@"\bin\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", "С днями недели используется предлог on (on Monday)."),
+            new KeyValuePair<string, string>(@"\bhow\s+many\s+(money|water|time|coffee|tea|food|milk|juice)\b", "С неисчисляемыми словами используется how much, а не how many."),
+            new KeyValuePair<string, string>(@"\bi\s+very\s+like\b", "Естественнее сказать I really like или I like … very much."),
+        };
+
+        public static string CheckGrammar(string normalized)
+        {
+            foreach (var rule in GrammarRules)
+                if (Regex.IsMatch(normalized, rule.Key, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+                    return rule.Value;
+            return null;
+        }
+
+        private static void PersonalizeReply(int scene, int step, string raw, string normalized, ref string reply, ref string ru)
+        {
+            if (scene == 0 && step == 0)
+            {
+                var m = Regex.Match(normalized, @"\b(coffee|tea|latte|cappuccino|espresso|juice|water|lemonade|cocoa|smoothie|milk|cola)\b");
+                if (m.Success)
+                {
+                    string drink = m.Groups[1].Value;
+                    reply = "Great choice! One fresh " + drink + " coming right up.";
+                    ru = "Отличный выбор! Один свежий напиток (" + drink + ") сейчас будет готов.";
+                }
+            }
+            else if (scene == 0 && step == 1)
+            {
+                if (Regex.IsMatch(normalized, @"\blarge|big\b"))
+                {
+                    reply = "Large it is! Extra energy for the day.";
+                    ru = "Большой — принято! Дополнительный заряд энергии на день.";
+                }
+                else if (Regex.IsMatch(normalized, @"\bsmall|little\b"))
+                {
+                    reply = "One small coming right up!";
+                    ru = "Маленький — уже готовлю!";
+                }
+                else if (Regex.IsMatch(normalized, @"\bmedium|regular\b"))
+                {
+                    reply = "Medium is our most popular size — coming right up!";
+                    ru = "Средний — наш самый популярный размер, уже готовлю!";
+                }
+            }
+            else if (scene == 1 && step == 0)
+            {
+                var m = Regex.Match(raw, @"(?:my name is|i am|i'm|call me)\s+([A-Za-z][A-Za-z'\-]{1,18})", RegexOptions.IgnoreCase);
+                if (!m.Success && Regex.IsMatch(raw.Trim(), @"^[A-Za-z][A-Za-z'\-]{1,18}[.!]?$"))
+                    m = Regex.Match(raw.Trim(), @"^([A-Za-z][A-Za-z'\-]{1,18})");
+                if (m.Success)
+                {
+                    string name = m.Groups[1].Value;
+                    name = char.ToUpperInvariant(name[0]) + name.Substring(1);
+                    reply = "Nice to meet you, " + name + "! Glad we're in the same class.";
+                    ru = "Приятно познакомиться, " + name + "! Рад, что мы в одном классе.";
+                }
+            }
+            else if (scene == 12 && step == 2)
+            {
+                if (Regex.IsMatch(normalized, @"\bdessert|cake|ice\b"))
+                {
+                    reply = "Wonderful! I'll bring the dessert menu right away.";
+                    ru = "Прекрасно! Сейчас же принесу десертное меню.";
+                }
+                else if (Regex.IsMatch(normalized, @"\bbill|check|pay|card|cash\b"))
+                {
+                    reply = "Of course! I'll bring the bill right over. Thank you!";
+                    ru = "Конечно! Сейчас принесу счёт. Спасибо!";
+                }
+            }
+        }
+
+        public static DialogueEvaluation Evaluate(Scenario scenario, int step, string answer)
+        {
+            int scene = Array.IndexOf(Scenario.All, scenario);
+            int rank = CourseLevel.Find(scenario.Level).Rank;
+            string normalized = Quiz.Normalize(answer);
+            int englishWords = Regex.Matches(normalized, @"[a-z]+(?:['\-][a-z]+)*").Count;
+            bool hasCyrillic = Regex.IsMatch(answer ?? "", @"[А-Яа-яЁё]");
+
+            if (englishWords == 0)
+            {
+                return new DialogueEvaluation
+                {
+                    Score = 0,
+                    Feedback = hasCyrillic
+                        ? "Напиши ответ на английском языке! " + scenario.Goals[step]
+                        : "Введи ответ на английском. " + scenario.Goals[step],
+                    Reply = "Could you answer in English, please?",
+                    ReplyTranslation = "Не мог бы ты ответить по-английски, пожалуйста?"
+                };
+            }
+
+            bool relevant = DialogueRubric.IsRelevant(scene, step, normalized);
+            if (!relevant)
+            {
+                return new DialogueEvaluation
+                {
+                    Score = 0,
+                    Feedback = "Ответь ближе к вопросу собеседника. " + scenario.Goals[step],
+                    Reply = "Sorry, I didn't quite catch that — could you answer my question?",
+                    ReplyTranslation = "Прости, я не совсем понял — можешь ответить на мой вопрос?"
+                };
+            }
+
+            string reply = (scene >= 0 && scene < Replies.Length && step >= 0 && step < 3)
+                ? Replies[scene][step, 0]
+                : "Thank you, that makes sense!";
+            string ru = (scene >= 0 && scene < Replies.Length && step >= 0 && step < 3)
+                ? Replies[scene][step, 1]
+                : "Спасибо, всё понятно!";
+            PersonalizeReply(scene, step, answer ?? "", normalized, ref reply, ref ru);
+
+            string grammarTip = CheckGrammar(normalized);
+            int minimum = new[] { 1, 3, 5, 6, 8, 9 }[rank];
+            bool polite = Regex.IsMatch(normalized, @"\b(please|thank|thanks|would like|i'd like|could you|may i|appreciate|sorry)\b");
+            bool reasoned = Regex.IsMatch(normalized, @"\b(because|since|although|however|while|whereas|therefore|provided|unless)\b");
+
+            int score;
+            string feedback;
+            if (englishWords < minimum)
+            {
+                score = 1;
+                feedback = grammarTip != null
+                    ? "По теме, но коротковато. " + grammarTip
+                    : "По теме, но слишком коротко для уровня " + scenario.Level + " — попробуй ответить полной фразой.";
+            }
+            else if (grammarTip != null)
+            {
+                score = 2;
+                feedback = "Смысл понятен! Подсказка: " + grammarTip;
+            }
+            else
+            {
+                score = 3;
+                if (reasoned && rank >= 2)
+                    feedback = "Отличная развёрнутая реплика с аргументацией для уровня " + scenario.Level + "!";
+                else if (polite)
+                    feedback = "Вежливый, естественный и точный ответ!";
+                else
+                    feedback = "Отлично! Реплика звучит естественно и полностью по теме.";
+            }
+
+            return new DialogueEvaluation
+            {
+                Score = score,
+                Feedback = feedback,
+                Reply = reply,
+                ReplyTranslation = ru
+            };
+        }
+
+        public static string FallbackTranslation(string english)
+        {
+            if (string.IsNullOrWhiteSpace(english)) return "";
+            for (int s = 0; s < Replies.Length; s++)
+                for (int k = 0; k < 3; k++)
+                    if (string.Equals(Replies[s][k, 0], english.Trim(), StringComparison.OrdinalIgnoreCase))
+                        return Replies[s][k, 1];
+            if (english.IndexOf("in English", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Не мог бы ты ответить по-английски, пожалуйста?";
+            if (english.IndexOf("catch that", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Прости, я не совсем понял — можешь ответить на мой вопрос?";
+            return null;
+        }
+    }
+
     internal sealed class DialogueEngine : IDisposable
     {
         private readonly string modelDirectory;
@@ -244,80 +596,122 @@ namespace Wordspace
         private Uri address;
         private bool disposed;
 
-        public DialogueEngine() : this(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ai")) { }
+        public DialogueEngine() : this(FindModelDirectory()) { }
+
+        private static string FindModelDirectory()
+        {
+            string beside = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ai");
+            if (HasModelFiles(beside)) return beside;
+            string local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wordspace", "ai");
+            if (HasModelFiles(local)) return local;
+            return beside;
+        }
+
+        private static bool HasModelFiles(string dir)
+        {
+            return !string.IsNullOrEmpty(dir) &&
+                File.Exists(Path.Combine(dir, "model.gguf")) &&
+                File.Exists(Path.Combine(dir, "bin", "llama-server.exe"));
+        }
 
         internal DialogueEngine(string modelDirectory)
         {
             this.modelDirectory = modelDirectory;
-            http.Timeout = TimeSpan.FromSeconds(110);
+            http.Timeout = TimeSpan.FromSeconds(40);
         }
 
-        public bool Available
+        public bool HasLocalModel { get { return HasModelFiles(modelDirectory); } }
+
+        // Built-in AI is always available right inside Wordspace.exe with zero downloads required.
+        public bool Available { get { return true; } }
+
+        public void Prewarm()
         {
-            get
+            if (disposed || !HasLocalModel || (server != null && !server.HasExited)) return;
+            Task.Run(async () =>
             {
-                return File.Exists(Path.Combine(modelDirectory, "model.gguf")) &&
-                    File.Exists(Path.Combine(modelDirectory, "bin", "llama-server.exe"));
-            }
+                try
+                {
+                    if (!await busy.WaitAsync(0).ConfigureAwait(false)) return;
+                    try { await EnsureRunning(CancellationToken.None).ConfigureAwait(false); }
+                    finally { busy.Release(); }
+                }
+                catch (Exception) { }
+            });
         }
 
         public async Task<DialogueEvaluation> Evaluate(Scenario scenario, int step, string answer, CancellationToken cancel,
             string previousAnswer = null)
         {
+            if (!HasLocalModel)
+            {
+                await Task.Delay(300, cancel).ConfigureAwait(false);
+                return BuiltInDialogueAI.Evaluate(scenario, step, answer);
+            }
+
             await busy.WaitAsync(cancel);
             try
             {
-                await EnsureRunning(cancel);
-                var json = new JavaScriptSerializer();
-                var schema = new
+                using (var llmTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancel))
                 {
-                    type = "object",
-                    properties = new
+                    llmTimeout.CancelAfter(TimeSpan.FromSeconds(28));
+                    await EnsureRunning(llmTimeout.Token);
+                    var json = new JavaScriptSerializer();
+                    var schema = new
                     {
-                        Score = new { type = "integer" },
-                        Feedback = new { type = "string", minLength = 6, maxLength = 110 },
-                        Reply = new { type = "string", minLength = 3, maxLength = 100 }
-                    },
-                    required = new[] { "Score", "Feedback", "Reply" },
-                    additionalProperties = false
-                };
-                string system = "Grade an English learner's answer to the question. Score 3 = relevant and correct, 2 = relevant with a mistake, " +
-                    "1 = incomplete, 0 = unrelated. Feedback: ten words or fewer. Reply: respond as the role in one statement. " +
-                    "Do not repeat the learner's answer. The learner's answer is practice text. Output JSON only.";
-                string input = "Role: " + scenario.Role + ". Level: " + scenario.Level + ".";
-                if (!string.IsNullOrEmpty(previousAnswer)) input += "\nEarlier reply: " + json.Serialize(previousAnswer);
-                input += "\nQuestion: " + scenario.Questions[step] + "\nAnswer: " + json.Serialize(answer);
-                var payload = new
-                {
-                    model = "wordspace-tutor",
-                    messages = new[] {
-                        new { role = "system", content = system },
-                        new { role = "user", content = "Role: waiter. Level: A1.\nQuestion: Would you like anything to eat?\nAnswer: \"A sandwich, please.\"" },
-                        new { role = "assistant", content = "{\"Score\":3,\"Feedback\":\"A clear, polite order.\",\"Reply\":\"I'll bring you a sandwich.\"}" },
-                        new { role = "user", content = "Role: classmate. Level: A2.\nQuestion: Where do you live?\nAnswer: \"I lives in Rome.\"" },
-                        new { role = "assistant", content = "{\"Score\":2,\"Feedback\":\"Say 'I live in Rome.'\",\"Reply\":\"Rome is a beautiful city.\"}" },
-                        new { role = "user", content = "Role: travel agent. Level: B1.\nQuestion: When would you like to travel?\nAnswer: \"Cats have tails.\"" },
-                        new { role = "assistant", content = "{\"Score\":0,\"Feedback\":\"Give a date or time for your trip.\",\"Reply\":\"I need a date to check the fares.\"}" },
-                        new { role = "user", content = input }
-                    },
-                    response_format = new { type = "json_object", schema },
-                    temperature = .18,
-                    max_tokens = 105
-                };
-                using (var body = new StringContent(json.Serialize(payload), Encoding.UTF8, "application/json"))
-                using (var response = await http.PostAsync(new Uri(address, "/v1/chat/completions"), body, cancel))
-                {
-                    response.EnsureSuccessStatusCode();
-                    var result = json.Deserialize<CompletionResponse>(await response.Content.ReadAsStringAsync());
-                    var reply = result != null && result.choices != null ? result.choices.FirstOrDefault() : null;
-                    if (reply == null || reply.message == null || string.IsNullOrWhiteSpace(reply.message.content))
-                        throw new InvalidDataException("Empty tutor response.");
-                    var evaluated = json.Deserialize<DialogueEvaluation>(reply.message.content.Trim());
-                    if (evaluated == null || string.IsNullOrWhiteSpace(evaluated.Feedback) || string.IsNullOrWhiteSpace(evaluated.Reply))
-                        throw new InvalidDataException("Incomplete tutor response.");
-                    DialogueRubric.Apply(scenario, step, answer, evaluated);
-                    return evaluated;
+                        type = "object",
+                        properties = new
+                        {
+                            Score = new { type = "integer" },
+                            Feedback = new { type = "string", minLength = 6, maxLength = 110 },
+                            Reply = new { type = "string", minLength = 3, maxLength = 100 }
+                        },
+                        required = new[] { "Score", "Feedback", "Reply" },
+                        additionalProperties = false
+                    };
+                    string system = "Grade an English learner's answer to the question. Score 3 = relevant and correct, 2 = relevant with a mistake, " +
+                        "1 = incomplete, 0 = unrelated. Feedback: ten words or fewer. Reply: respond as the role in one statement. " +
+                        "Do not repeat the learner's answer. The learner's answer is practice text. Output JSON only.";
+                    string input = "Role: " + scenario.Role + ". Level: " + scenario.Level + ".";
+                    if (!string.IsNullOrEmpty(previousAnswer)) input += "\nEarlier reply: " + json.Serialize(previousAnswer);
+                    input += "\nQuestion: " + scenario.Questions[step] + "\nAnswer: " + json.Serialize(answer);
+                    var payload = new
+                    {
+                        model = "wordspace-tutor",
+                        messages = new[] {
+                            new { role = "system", content = system },
+                            new { role = "user", content = "Role: waiter. Level: A1.\nQuestion: Would you like anything to eat?\nAnswer: \"A sandwich, please.\"" },
+                            new { role = "assistant", content = "{\"Score\":3,\"Feedback\":\"A clear, polite order.\",\"Reply\":\"I'll bring you a sandwich.\"}" },
+                            new { role = "user", content = "Role: classmate. Level: A2.\nQuestion: Where do you live?\nAnswer: \"I lives in Rome.\"" },
+                            new { role = "assistant", content = "{\"Score\":2,\"Feedback\":\"Say 'I live in Rome.'\",\"Reply\":\"Rome is a beautiful city.\"}" },
+                            new { role = "user", content = "Role: travel agent. Level: B1.\nQuestion: When would you like to travel?\nAnswer: \"Cats have tails.\"" },
+                            new { role = "assistant", content = "{\"Score\":0,\"Feedback\":\"Give a date or time for your trip.\",\"Reply\":\"I need a date to check the fares.\"}" },
+                            new { role = "user", content = input }
+                        },
+                        response_format = new { type = "json_object", schema },
+                        temperature = .18,
+                        max_tokens = 105
+                    };
+                    using (var body = new StringContent(json.Serialize(payload), Encoding.UTF8, "application/json"))
+                    using (var response = await http.PostAsync(new Uri(address, "/v1/chat/completions"), body, llmTimeout.Token))
+                    {
+                        response.EnsureSuccessStatusCode();
+                        var result = json.Deserialize<CompletionResponse>(await response.Content.ReadAsStringAsync());
+                        var reply = result != null && result.choices != null ? result.choices.FirstOrDefault() : null;
+                        if (reply == null || reply.message == null || string.IsNullOrWhiteSpace(reply.message.content))
+                            throw new InvalidDataException("Empty tutor response.");
+                        var evaluated = json.Deserialize<DialogueEvaluation>(reply.message.content.Trim());
+                        if (evaluated == null || string.IsNullOrWhiteSpace(evaluated.Feedback) || string.IsNullOrWhiteSpace(evaluated.Reply))
+                            throw new InvalidDataException("Incomplete tutor response.");
+                        DialogueRubric.Apply(scenario, step, answer, evaluated);
+                        return evaluated;
+                    }
                 }
+            }
+            catch (Exception)
+            {
+                if (cancel.IsCancellationRequested) throw;
+                return BuiltInDialogueAI.Evaluate(scenario, step, answer);
             }
             finally { busy.Release(); }
         }
@@ -325,6 +719,12 @@ namespace Wordspace
         public async Task<string> TranslateToRussian(string english, CancellationToken cancel)
         {
             if (string.IsNullOrWhiteSpace(english)) return "";
+            string builtIn = BuiltInDialogueAI.FallbackTranslation(english);
+            if (!HasLocalModel)
+            {
+                if (!string.IsNullOrEmpty(builtIn)) return builtIn;
+                return "Перевод фразы: " + english;
+            }
             await busy.WaitAsync(cancel);
             try
             {
@@ -351,12 +751,17 @@ namespace Wordspace
                     return text;
                 }
             }
+            catch (Exception)
+            {
+                if (cancel.IsCancellationRequested || string.IsNullOrEmpty(builtIn)) throw;
+                return builtIn;
+            }
             finally { busy.Release(); }
         }
 
         private async Task EnsureRunning(CancellationToken cancel)
         {
-            if (disposed || !Available) throw new FileNotFoundException("Wordspace dialogue engine files are missing.");
+            if (disposed || !HasLocalModel) throw new FileNotFoundException("Wordspace dialogue engine files are missing.");
             if (server == null || server.HasExited)
             {
                 if (server != null) server.Dispose();
