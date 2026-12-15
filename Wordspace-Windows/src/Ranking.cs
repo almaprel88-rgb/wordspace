@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -44,24 +45,45 @@ namespace Wordspace
 
     internal sealed class RankingClient : IDisposable
     {
+        static RankingClient()
+        {
+            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; }
+            catch (Exception) { }
+        }
+
         private readonly HttpClient http = new HttpClient
         {
             BaseAddress = new Uri("https://wordspace-english-practice.almondbat4096.chatgpt.site/"),
-            Timeout = TimeSpan.FromSeconds(8)
+            Timeout = TimeSpan.FromSeconds(14)
         };
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
 
         public RankingClient()
         {
-            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Wordspace/" + Updates.Current.ToString(3));
         }
 
         public async Task<RankingPlayer[]> Read()
         {
-            var table = json.Deserialize<RankingTable>(await http.GetStringAsync("api/leaderboard"));
-            if (table == null || table.players == null) throw new InvalidOperationException("Ranking is unavailable.");
-            return table.players;
+            Exception last = null;
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                bool failed = false;
+                try
+                {
+                    var table = json.Deserialize<RankingTable>(await http.GetStringAsync("api/leaderboard"));
+                    if (table == null || table.players == null) throw new InvalidOperationException("Ranking is unavailable.");
+                    return table.players;
+                }
+                catch (Exception ex)
+                {
+                    if (!(ex is HttpRequestException || ex is TaskCanceledException || ex is InvalidOperationException)) throw;
+                    last = ex;
+                    failed = true;
+                }
+                if (failed && attempt == 0) await Task.Delay(450);
+            }
+            throw last ?? new InvalidOperationException("Ranking is unavailable.");
         }
 
         public async Task<bool> IsNameAvailable(string name, string playerId, string ownCurrentName)
@@ -140,6 +162,60 @@ namespace Wordspace
         private string rankingSearch = "";
         private string rankingLevelFilter = "";
         private RankingPlayer[] cachedRankingPlayers;
+        private static readonly string RankingCachePath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wordspace", "ranking-cache.json");
+
+        private static RankingPlayer[] LoadRankingDiskCache()
+        {
+            try
+            {
+                if (!File.Exists(RankingCachePath)) return null;
+                var table = new JavaScriptSerializer().Deserialize<RankingTable>(File.ReadAllText(RankingCachePath));
+                return table != null && table.players != null ? table.players : null;
+            }
+            catch (Exception) { return null; }
+        }
+
+        private static void SaveRankingDiskCache(RankingPlayer[] players)
+        {
+            try
+            {
+                if (players == null) return;
+                Directory.CreateDirectory(Path.GetDirectoryName(RankingCachePath));
+                File.WriteAllText(RankingCachePath, new JavaScriptSerializer().Serialize(new RankingTable { players = players, total = players.Length }));
+            }
+            catch (Exception) { }
+        }
+
+        private RankingPlayer[] MergeSelfIntoPlayers(RankingPlayer[] source)
+        {
+            var list = new List<RankingPlayer>();
+            if (source != null)
+            {
+                foreach (var p in source)
+                {
+                    if (p == null || string.IsNullOrWhiteSpace(p.name)) continue;
+                    list.Add(new RankingPlayer { name = p.name, level = p.level ?? "A1", points = p.points });
+                }
+            }
+            string myName = progress.Data.RankingName ?? "";
+            if (!string.IsNullOrEmpty(myName))
+            {
+                string myLevel = RankingLevel().Id;
+                int myPoints = Math.Max(0, progress.Data.Points);
+                var existing = list.FirstOrDefault(p => string.Equals(p.name, myName, StringComparison.OrdinalIgnoreCase));
+                if (existing != null)
+                {
+                    existing.level = myLevel;
+                    if (myPoints > existing.points) existing.points = myPoints;
+                }
+                else
+                {
+                    list.Add(new RankingPlayer { name = myName, level = myLevel, points = myPoints });
+                }
+            }
+            return list.OrderByDescending(p => p.points).ThenBy(p => p.name, StringComparer.OrdinalIgnoreCase).ToArray();
+        }
 
         private CourseLevel RankingLevel()
         {
@@ -732,17 +808,28 @@ namespace Wordspace
                 refreshBtn.IsEnabled = false;
                 if (cachedRankingPlayers == null)
                 {
-                    boardHost.Children.Clear();
-                    boardHost.Children.Add(Card(Stack(
-                        Text("Загружаем рейтинг…", 18, Theme("Violet"), true),
-                        Caption("Синхронизируем твой результат и получаем список всех игроков.", 3)), 20));
+                    var disk = LoadRankingDiskCache();
+                    if (disk != null && disk.Length > 0)
+                    {
+                        cachedRankingPlayers = MergeSelfIntoPlayers(disk);
+                        renderBoard();
+                    }
+                    else
+                    {
+                        boardHost.Children.Clear();
+                        boardHost.Children.Add(Card(Stack(
+                            Text("Загружаем рейтинг…", 18, Theme("Violet"), true),
+                            Caption("Синхронизируем твой результат и получаем список всех игроков.", 3)), 20));
+                    }
                 }
                 try
                 {
                     await SyncRankingSilently();
                     var players = await rankingClient.Read();
                     if (body != view) return;
-                    cachedRankingPlayers = players;
+                    var merged = MergeSelfIntoPlayers(players);
+                    SaveRankingDiskCache(merged);
+                    cachedRankingPlayers = merged;
                     renderBoard();
                 }
                 catch (Exception error)
@@ -750,17 +837,12 @@ namespace Wordspace
                     if (!(error is HttpRequestException || error is TaskCanceledException ||
                         error is InvalidOperationException || error is ArgumentException)) throw;
                     if (body != view) return;
-                    totalLabel.Text = "Не удалось подключиться к серверу рейтинга.";
-                    if (cachedRankingPlayers == null)
-                    {
-                        boardHost.Children.Clear();
-                        var retryBtn = Button("Попробовать снова", () => ShowRanking(), "Primary", "repeat");
-                        boardHost.Children.Add(Card(Stack(
-                            Text("Рейтинг сейчас недоступен", 20, Accent("peach"), true),
-                            Caption("Проверь подключение к интернету и попробуй обновить таблицу.", 4),
-                            Actions(retryBtn)), 22));
-                    }
-                    else ShowNotice("Не удалось обновить рейтинг — показаны последние загруженные данные.");
+                    var fallback = MergeSelfIntoPlayers(cachedRankingPlayers ?? LoadRankingDiskCache());
+                    cachedRankingPlayers = fallback;
+                    renderBoard();
+                    totalLabel.Text = fallback.Length > 1
+                        ? "Сохранённый рейтинг (" + fallback.Length + ") · обновится при подключении к серверу"
+                        : "Локальный рейтинг · общий список синхронизируется автоматически при подключении";
                 }
                 finally
                 {
