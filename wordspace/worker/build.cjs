@@ -8,6 +8,7 @@ const inputs = {
   'words.js': 'text/javascript; charset=utf-8',
   'styles.css': 'text/css; charset=utf-8',
   'orbit-hero.jpg': 'image/jpeg',
+  'astronaut.jpg': 'image/jpeg',
 };
 const assets = {};
 for (const [file, type] of Object.entries(inputs)) {

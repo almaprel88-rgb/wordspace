@@ -150,10 +150,57 @@ namespace Wordspace
             AutomationProperties.SetLiveSetting(notice, AutomationLiveSetting.Polite);
             Put(shellRoot, noticeBar, 2, 0);
             shellRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var updates = Button("Wordspace " + Updates.Current.ToString(3) + " · Что нового", () =>
+            string readyUpdateVersion = null;
+            bool checkingUpdates = false;
+            Button updates = null;
+            Action<string> markUpdateReady = version =>
             {
-                try { System.Diagnostics.Process.Start("https://wordspace-english-practice.almondbat4096.chatgpt.site/windows"); }
-                catch (System.ComponentModel.Win32Exception) { ShowNotice("Не удалось открыть браузер."); }
+                readyUpdateVersion = version;
+                updates.Content = "Обновить до " + version + " · Перезапустить";
+                updates.Foreground = Theme("Mint");
+                AutomationProperties.SetName(updates, updates.Content.ToString());
+            };
+            updates = Button("Wordspace " + Updates.Current.ToString(3) + " · Проверить обновления", async () =>
+            {
+                if (readyUpdateVersion != null)
+                {
+                    if (!Updates.CanOverwriteCurrent())
+                    {
+                        ShowNotice("Нет прав на обновление в этой папке. Перенеси Wordspace.exe из архива или Program Files в обычную папку (например, на Рабочий стол).");
+                        return;
+                    }
+                    if (Updates.StartPending())
+                    {
+                        Close();
+                        return;
+                    }
+                    readyUpdateVersion = null;
+                }
+                if (checkingUpdates) return;
+                checkingUpdates = true;
+                updates.Content = "Проверяем обновления…";
+                try
+                {
+                    var res = await Updates.CheckAndDownload();
+                    if (res.Status == UpdateStatus.Ready && !string.IsNullOrEmpty(res.Version))
+                    {
+                        markUpdateReady(res.Version);
+                        ShowNotice("Версия " + res.Version + " загружена! Нажми кнопку обновления внизу справа, чтобы перезапустить и установить.");
+                    }
+                    else if (res.Status == UpdateStatus.UpToDate)
+                    {
+                        updates.Content = "Wordspace " + Updates.Current.ToString(3) + " · Актуальная версия";
+                        AutomationProperties.SetName(updates, updates.Content.ToString());
+                        ShowNotice("У тебя уже установлена последняя версия Wordspace (" + Updates.Current.ToString(3) + ").");
+                    }
+                    else
+                    {
+                        updates.Content = "Wordspace " + Updates.Current.ToString(3) + " · Проверить обновления";
+                        AutomationProperties.SetName(updates, updates.Content.ToString());
+                        ShowNotice("Не удалось проверить обновления. Проверь подключение к интернету и попробуй снова.");
+                    }
+                }
+                finally { checkingUpdates = false; }
             }, "Nav");
             updates.HorizontalAlignment = HorizontalAlignment.Right;
             Put(shellRoot, updates, 3, 0);
@@ -181,10 +228,10 @@ namespace Wordspace
                 if (!string.IsNullOrEmpty(progress.Data.RankingName)) ScheduleRankingSync(400);
                 if (!string.IsNullOrEmpty(progress.Data.RankingName) && StudyLevel != null && !progress.Data.GuideCompleted)
                     ShowAstronautGuide(0);
-                var ready = await Updates.Download();
-                if (ready == null) return;
-                updates.Content = "Версия " + ready + " готова · Установится при следующем запуске";
-                AutomationProperties.SetName(updates, updates.Content.ToString());
+                var res = await Updates.CheckAndDownload();
+                if (res.Status != UpdateStatus.Ready || string.IsNullOrEmpty(res.Version)) return;
+                markUpdateReady(res.Version);
+                ShowNotice("Доступна версия Wordspace " + res.Version + " — нажми кнопку внизу справа, чтобы перезапустить и обновиться.");
             };
             Content = shellRoot;
 

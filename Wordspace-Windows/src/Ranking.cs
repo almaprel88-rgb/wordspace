@@ -47,13 +47,14 @@ namespace Wordspace
         private readonly HttpClient http = new HttpClient
         {
             BaseAddress = new Uri("https://wordspace-english-practice.almondbat4096.chatgpt.site/"),
-            Timeout = TimeSpan.FromSeconds(15)
+            Timeout = TimeSpan.FromSeconds(8)
         };
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
 
         public RankingClient()
         {
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Wordspace/" + Updates.Current.ToString(3));
         }
 
         public async Task<RankingPlayer[]> Read()
@@ -493,11 +494,17 @@ namespace Wordspace
                     if (!(error is HttpRequestException || error is TaskCanceledException ||
                         error is InvalidOperationException || error is ArgumentException)) throw;
                     if (body != view) return;
+                    if (!isRename)
+                    {
+                        progress.SetRankingName(alias);
+                        ShowNotice("Ник «" + alias + "» сохранён локально — в общий рейтинг он добавится автоматически при подключении.");
+                        finishEntry();
+                        return;
+                    }
                     status.Text = "Сервер рейтинга сейчас недоступен — не удалось проверить уникальность ника. Проверь интернет и попробуй снова.";
                     status.Foreground = Accent("peach");
                     submit.IsEnabled = true;
                     input.IsEnabled = true;
-                    if (!isRename) offlineBtn.Visibility = Visibility.Visible;
                 }
             };
 

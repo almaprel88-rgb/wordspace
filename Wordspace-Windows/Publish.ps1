@@ -1,8 +1,9 @@
-param([switch]$Watch)
+﻿param([switch]$Watch)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $base = 'https://wordspace-english-practice.almondbat4096.chatgpt.site/windows'
+$ghRepo = 'almaprel88-rgb/wordspace'
 $src = Join-Path $PSScriptRoot 'src'
 $stateDir = Join-Path $env:LOCALAPPDATA 'Wordspace\Publisher'
 [void][IO.Directory]::CreateDirectory($stateDir)
@@ -19,9 +20,25 @@ function Get-SourceStamp {
     ($items | Sort-Object Name | ForEach-Object { $_.Name + ':' + $_.Length + ':' + $_.LastWriteTimeUtc.Ticks }) -join '|'
 }
 
+function Get-LatestPublishedVersion {
+    $best = [version]'0.0.0.0'
+    try {
+        $v = [version]((Invoke-RestMethod "$base/version" -TimeoutSec 20).Trim())
+        if ($v -gt $best) { $best = $v }
+    } catch { }
+    try {
+        $rel = Invoke-RestMethod "https://github.com/$ghRepo/releases/latest/download/release.json" -TimeoutSec 20
+        if ($rel -and $rel.version) {
+            $v = [version]$rel.version
+            if ($v -gt $best) { $best = $v }
+        }
+    } catch { }
+    return $best
+}
+
 function Publish-Version {
     $snapshot = Get-SourceStamp
-    $previous = [Version]((Invoke-RestMethod "$base/version" -TimeoutSec 30).Trim())
+    $previous = Get-LatestPublishedVersion
     $floor = [version]([regex]::Match([IO.File]::ReadAllText((Join-Path $src 'Version.cs')), '\d+\.\d+\.\d+\.\d+').Value)
     $version = if ($previous -lt $floor) { $floor } else { [version]::new($previous.Major,$previous.Minor,($previous.Build+1),0) }
     $env:WORDSPACE_VERSION_SOURCE = Join-Path $work 'Version.cs'
@@ -36,9 +53,42 @@ function Publish-Version {
     try { $hash = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
     finally { $stream.Dispose(); $sha.Dispose() }
     $message = [string]$version + [char]10 + $size + [char]10 + $hash
-    $signature = $key.SignData([Text.Encoding]::UTF8.GetBytes($message),'SHA256')
-    $headers = @{'X-Version'=[string]$version; 'X-SHA256'=$hash; 'X-Signature'=[Convert]::ToBase64String($signature)}
-    $null = Invoke-WebRequest "$base/upload" -UseBasicParsing -Method Put -InFile $exe -ContentType 'application/octet-stream' -Headers $headers -TimeoutSec 600
+    $signature = [Convert]::ToBase64String($key.SignData([Text.Encoding]::UTF8.GetBytes($message),'SHA256'))
+
+    $manifestPath = Join-Path $work 'release.json'
+    $manifestJson = '{"version":"' + $version + '","hash":"' + $hash + '","size":' + $size + ',"signature":"' + $signature + '"}'
+    [IO.File]::WriteAllText($manifestPath, $manifestJson, [Text.UTF8Encoding]::new($false))
+
+    $publishedAnywhere = $false
+    $headers = @{'X-Version'=[string]$version; 'X-SHA256'=$hash; 'X-Signature'=$signature}
+    try {
+        $null = Invoke-WebRequest "$base/upload" -UseBasicParsing -Method Put -InFile $exe -ContentType 'application/octet-stream' -Headers $headers -TimeoutSec 600
+        $publishedAnywhere = $true
+        Write-Output ("Uploaded to chatgpt.site: Wordspace {0}" -f $version)
+    } catch {
+        Write-Warning ("chatgpt.site upload skipped/failed: {0}" -f $_)
+    }
+
+    $gh = Get-Command gh -ErrorAction SilentlyContinue
+    if ($gh) {
+        $tag = "v$version"
+        $notes = "Wordspace $version для Windows (автообновление + прямая загрузка без VPN)."
+        & $gh.Source release create $tag $exe $manifestPath --repo $ghRepo --title "Wordspace $version" --notes $notes --latest 2>$null
+        if ($LASTEXITCODE -ne 0) {
+            & $gh.Source release upload $tag $exe $manifestPath --repo $ghRepo --clobber
+            if ($LASTEXITCODE -eq 0) {
+                & $gh.Source release edit $tag --repo $ghRepo --latest
+            }
+        }
+        if ($LASTEXITCODE -eq 0) {
+            $publishedAnywhere = $true
+            Write-Output ("Published to GitHub Releases: {0}" -f $tag)
+        } else {
+            Write-Warning ("GitHub release upload failed for {0}" -f $tag)
+        }
+    }
+
+    if (!$publishedAnywhere) { throw 'Failed to publish to both chatgpt.site and GitHub Releases' }
     Write-Output ("Published Wordspace {0}, SHA256 {1}" -f $version,$hash)
     [IO.File]::WriteAllText($stateFile,$snapshot)
     $installed = Join-Path $PSScriptRoot 'Wordspace.exe'
@@ -73,10 +123,9 @@ try {
     } finally { $mutex.ReleaseMutex(); $mutex.Dispose() }
 } finally {
     $key.Dispose()
-    foreach ($name in @('Version.cs','Wordspace.exe')) {
+    foreach ($name in @('Version.cs','Wordspace.exe','release.json')) {
         $file = Join-Path $work $name
         if ([IO.File]::Exists($file)) { [IO.File]::Delete($file) }
     }
     if (![IO.Directory]::GetFileSystemEntries($work).Length) { [IO.Directory]::Delete($work) }
 }
-

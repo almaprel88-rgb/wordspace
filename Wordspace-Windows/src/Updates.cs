@@ -1,24 +1,48 @@
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
+using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
 namespace Wordspace
 {
+    internal enum UpdateStatus
+    {
+        UpToDate,
+        Ready,
+        NetworkError,
+        WriteError
+    }
+
+    internal sealed class UpdateCheckResult
+    {
+        public UpdateStatus Status { get; set; }
+        public string Version { get; set; }
+    }
+
     internal static class Updates
     {
         internal const string Site = "https://wordspace-english-practice.almondbat4096.chatgpt.site/windows";
+        internal const string GitHubReleases = "https://github.com/almaprel88-rgb/wordspace/releases/latest/download";
         private const string PublicKey = "<RSAKeyValue><Modulus>w9vmpXdNvP7L71oqSC8+iYbk2TYtPEw3l47/KUrRRZA6bOPxu6YIcbmPUEi9+XgzgvQRY1BsOPYxC/PAYvWXdcbwhvmxveJF20JK1q4x2Nfka7dM5BYW92atdoRZOCpu7ULgPT/UgtsumzOqDmt2bGKVWvcas9J5gp3z50WKphu9RWcl68dmxZ73r55I4l1oVir6Q1LLc5lRul03IHKv6wY2qSyMTOLrlQpH30O5vnfoHWV6k6RWVBaUfUpPYZ1CkY4sde3B4qc0zuoX/dpsWRQRa2brrKgsuj77LratNfow0RE0DIENL0FrsspiuvAnhvHwv2E2LdxutctfJiG4CPAl3eszqHx0rocYHlhXoIqB1zAh6MeET4qg1akg4DtYzJmcmtRl7CEDN54m8ottvkQIlRZDRO3gctpqvCO4EoszDHBl4whaM/pxqzSoPy9jWbrpglOdvoRGPQ5H//WKZG4kDCVUGif7ROdvVkzBd9b/qrHm5I2F0Bws7t5yP89p</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
         private static readonly string Cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wordspace", "updates");
         private static readonly string ManifestFile = Path.Combine(Cache, "ready.json");
         internal static Version Current { get { return Assembly.GetExecutingAssembly().GetName().Version; } }
+
+        static Updates()
+        {
+            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; }
+            catch (Exception) { }
+        }
 
         public sealed class Release
         {
@@ -28,23 +52,62 @@ namespace Wordspace
             public string signature { get; set; }
         }
 
-        private static Release Verify(string json)
+        private sealed class Mirror
         {
+            public string ManifestUrl;
+            public Func<Release, string> BinaryUrl;
+            public bool AllowRedirect;
+        }
+
+        private static readonly Mirror[] Mirrors =
+        {
+            new Mirror
+            {
+                ManifestUrl = GitHubReleases + "/release.json",
+                BinaryUrl = r => GitHubReleases + "/Wordspace.exe",
+                AllowRedirect = true
+            },
+            new Mirror
+            {
+                ManifestUrl = Site + "/release.json",
+                BinaryUrl = r => Site + "/files/" + r.hash,
+                AllowRedirect = false
+            }
+        };
+
+        private static bool TryVerifyManifest(string json, out Release release, out bool isNewer)
+        {
+            release = null;
+            isNewer = false;
+            if (string.IsNullOrWhiteSpace(json) || json.TrimStart()[0] != '{') return false;
             var r = new JavaScriptSerializer().Deserialize<Release>(json);
             Version v;
-            if (r == null || !Version.TryParse(r.version, out v) || v <= Current ||
-                r.size <= 0 || r.size > 64 * 1024 * 1024 || !Regex.IsMatch(r.hash ?? "", @"\A[a-f0-9]{64}\z")) return null;
+            if (r == null || !Version.TryParse(r.version, out v) ||
+                r.size <= 0 || r.size > 64 * 1024 * 1024 ||
+                !Regex.IsMatch(r.hash ?? "", @"\A[a-f0-9]{64}\z") ||
+                string.IsNullOrEmpty(r.signature)) return false;
             using (var rsa = new RSACryptoServiceProvider(new CspParameters(24)))
             {
                 rsa.PersistKeyInCsp = false;
                 rsa.FromXmlString(PublicKey);
-                var payload = Encoding.UTF8.GetBytes(r.version + "\n" + r.size.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n" + r.hash);
-                return rsa.VerifyData(payload, "SHA256", Convert.FromBase64String(r.signature)) ? r : null;
+                var payload = Encoding.UTF8.GetBytes(r.version + "\n" + r.size.ToString(CultureInfo.InvariantCulture) + "\n" + r.hash);
+                if (!rsa.VerifyData(payload, "SHA256", Convert.FromBase64String(r.signature))) return false;
             }
+            release = r;
+            isNewer = v > Current;
+            return true;
+        }
+
+        private static Release Verify(string json)
+        {
+            Release r;
+            bool isNewer;
+            return TryVerifyManifest(json, out r, out isNewer) && isNewer ? r : null;
         }
 
         private static bool Matches(string path, Release r)
         {
+            if (!File.Exists(path)) return false;
             using (var stream = File.OpenRead(path))
             using (var hash = SHA256.Create())
             {
@@ -63,46 +126,139 @@ namespace Wordspace
                 e is FormatException || e is InvalidOperationException || e is Win32Exception || e is BadImageFormatException;
         }
 
-        internal static async Task<string> Download()
+        private static HttpClient CreateClient(bool allowRedirect, TimeSpan timeout)
         {
+            var handler = new HttpClientHandler { AllowAutoRedirect = allowRedirect };
+            var client = new HttpClient(handler) { Timeout = timeout };
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Wordspace/" + Current.ToString(3));
+            return client;
+        }
+
+        internal static bool CanOverwriteCurrent()
+        {
+            string probe = null;
+            try
+            {
+                string dir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+                if (string.IsNullOrEmpty(dir)) return false;
+                probe = Path.Combine(dir, ".wordspace-probe-" + Guid.NewGuid().ToString("N") + ".tmp");
+                File.WriteAllText(probe, "");
+                return true;
+            }
+            catch (Exception) { return false; }
+            finally { if (probe != null) TryDelete(probe); }
+        }
+
+        internal static async Task<UpdateCheckResult> CheckAndDownload()
+        {
+            bool anyValidManifest = false;
+            Release bestRelease = null;
+            string bestJson = null;
+            Mirror bestMirror = null;
+            Version bestVersion = Current;
+
+            foreach (var mirror in Mirrors)
+            {
+                try
+                {
+                    using (var client = CreateClient(mirror.AllowRedirect, TimeSpan.FromSeconds(mirror.AllowRedirect ? 10 : 6)))
+                    {
+                        client.MaxResponseContentBufferSize = 64 * 1024;
+                        var json = await client.GetStringAsync(mirror.ManifestUrl).ConfigureAwait(false);
+                        Release r;
+                        bool isNewer;
+                        if (!TryVerifyManifest(json, out r, out isNewer)) continue;
+                        anyValidManifest = true;
+                        Version v;
+                        if (isNewer && Version.TryParse(r.version, out v) && v > bestVersion)
+                        {
+                            bestVersion = v;
+                            bestRelease = r;
+                            bestJson = json;
+                            bestMirror = mirror;
+                            break;
+                        }
+                    }
+                }
+                catch (Exception e) { if (!Recoverable(e)) throw; }
+            }
+
+            if (bestRelease == null)
+            {
+                try
+                {
+                    if (File.Exists(ManifestFile))
+                    {
+                        var cachedJson = File.ReadAllText(ManifestFile);
+                        var cached = Verify(cachedJson);
+                        if (cached != null && Matches(FileFor(cached), cached))
+                            return new UpdateCheckResult { Status = UpdateStatus.Ready, Version = cached.version };
+                    }
+                }
+                catch (Exception e) { if (!Recoverable(e)) throw; }
+                return new UpdateCheckResult { Status = anyValidManifest ? UpdateStatus.UpToDate : UpdateStatus.NetworkError };
+            }
+
             string temp = null;
             try
             {
-                using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(8) })
+                Directory.CreateDirectory(Cache);
+                string target = FileFor(bestRelease);
+                if (!Matches(target, bestRelease))
                 {
-                    client.MaxResponseContentBufferSize = 64 * 1024;
-                    var json = await client.GetStringAsync(Site + "/release.json").ConfigureAwait(false);
-                    var r = Verify(json);
-                    if (r == null) return null;
-                    Directory.CreateDirectory(Cache);
-                    string target = FileFor(r);
-                    if (!File.Exists(target) || !Matches(target, r))
+                    bool downloaded = false;
+                    var ordered = new[] { bestMirror, Mirrors[0], Mirrors[1] };
+                    foreach (var m in ordered)
                     {
-                        temp = Path.Combine(Cache, Guid.NewGuid().ToString("N") + ".part");
-                        using (var response = await client.GetAsync(Site + "/files/" + r.hash, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
-                        using (var stream = await response.EnsureSuccessStatusCode().Content.ReadAsStreamAsync().ConfigureAwait(false))
-                        using (var file = File.Create(temp))
+                        if (m == null) continue;
+                        try
                         {
-                            var buffer = new byte[81920];
-                            int n;
-                            while ((n = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+                            temp = Path.Combine(Cache, Guid.NewGuid().ToString("N") + ".part");
+                            using (var client = CreateClient(m.AllowRedirect, TimeSpan.FromMinutes(4)))
+                            using (var response = await client.GetAsync(m.BinaryUrl(bestRelease), HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                            using (var stream = await response.EnsureSuccessStatusCode().Content.ReadAsStreamAsync().ConfigureAwait(false))
+                            using (var file = File.Create(temp))
                             {
-                                if (file.Length + n > r.size) return null;
-                                await file.WriteAsync(buffer, 0, n).ConfigureAwait(false);
+                                var buffer = new byte[81920];
+                                int n;
+                                bool oversize = false;
+                                while ((n = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+                                {
+                                    if (file.Length + n > bestRelease.size) { oversize = true; break; }
+                                    await file.WriteAsync(buffer, 0, n).ConfigureAwait(false);
+                                }
+                                if (oversize) { TryDelete(temp); temp = null; continue; }
                             }
+                            if (!Matches(temp, bestRelease)) { TryDelete(temp); temp = null; continue; }
+                            if (File.Exists(target)) File.Replace(temp, target, null); else File.Move(temp, target);
+                            temp = null;
+                            downloaded = true;
+                            break;
                         }
-                        if (!Matches(temp, r)) return null;
-                        if (File.Exists(target)) File.Replace(temp, target, null); else File.Move(temp, target);
-                        temp = null;
+                        catch (Exception e)
+                        {
+                            if (!Recoverable(e)) throw;
+                            if (temp != null) { TryDelete(temp); temp = null; }
+                        }
                     }
-                    temp = Path.Combine(Cache, Guid.NewGuid().ToString("N") + ".tmp");
-                    File.WriteAllText(temp, json);
-                    if (File.Exists(ManifestFile)) File.Replace(temp, ManifestFile, null); else File.Move(temp, ManifestFile);
-                    return r.version;
+                    if (!downloaded) return new UpdateCheckResult { Status = UpdateStatus.NetworkError };
                 }
+
+                temp = Path.Combine(Cache, Guid.NewGuid().ToString("N") + ".tmp");
+                File.WriteAllText(temp, bestJson);
+                if (File.Exists(ManifestFile)) File.Replace(temp, ManifestFile, null); else File.Move(temp, ManifestFile);
+                temp = null;
+                return new UpdateCheckResult { Status = UpdateStatus.Ready, Version = bestRelease.version };
             }
-            catch (Exception e) { if (!Recoverable(e)) throw; return null; }
+            catch (UnauthorizedAccessException) { return new UpdateCheckResult { Status = UpdateStatus.WriteError }; }
+            catch (Exception e) { if (!Recoverable(e)) throw; return new UpdateCheckResult { Status = UpdateStatus.NetworkError }; }
             finally { if (temp != null) TryDelete(temp); }
+        }
+
+        internal static async Task<string> Download()
+        {
+            var result = await CheckAndDownload().ConfigureAwait(false);
+            return result.Status == UpdateStatus.Ready ? result.Version : null;
         }
 
         internal static bool StartPending()
@@ -141,10 +297,19 @@ namespace Wordspace
                 try { using (var parent = Process.GetProcessById(id)) if (!parent.WaitForExit(20000)) return; }
                 catch (ArgumentException) { }
                 restart = true;
-                temp = Path.Combine(Path.GetDirectoryName(target), ".wordspace-" + Guid.NewGuid().ToString("N") + ".tmp");
-                File.Copy(Assembly.GetExecutingAssembly().Location, temp);
-                File.Replace(temp, target, null);
-                temp = null;
+                for (int attempt = 0; attempt < 6; attempt++)
+                {
+                    try
+                    {
+                        temp = Path.Combine(Path.GetDirectoryName(target), ".wordspace-" + Guid.NewGuid().ToString("N") + ".tmp");
+                        File.Copy(Assembly.GetExecutingAssembly().Location, temp);
+                        File.Replace(temp, target, null);
+                        temp = null;
+                        break;
+                    }
+                    catch (IOException) { if (temp != null) { TryDelete(temp); temp = null; } Thread.Sleep(350); }
+                    catch (UnauthorizedAccessException) { if (temp != null) { TryDelete(temp); temp = null; } Thread.Sleep(350); }
+                }
             }
             catch (Exception e) { if (!Recoverable(e)) throw; }
             finally { if (temp != null) TryDelete(temp); }

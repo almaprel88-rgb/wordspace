@@ -375,7 +375,7 @@ namespace Wordspace
                     Arguments = "-m ../model.gguf --alias wordspace-tutor --host 127.0.0.1 --port " + port +
                         " --no-ui --ctx-size 1024 --parallel 1 --n-gpu-layers 0 --no-warmup --cache-ram 0 --threads " +
                         Math.Min(6, Math.Max(2, Environment.ProcessorCount / 2)),
-                    UseShellExecute = false, CreateNoWindow = true,
+                    UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden,
                     RedirectStandardError = true, RedirectStandardOutput = true
                 };
                 launch.EnvironmentVariables["LLAMA_API_KEY"] = key;
