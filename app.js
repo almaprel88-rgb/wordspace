@@ -2113,13 +2113,56 @@ function renderRankingContent() {
       : '<div class="panel empty"><p>Игроки по такому запросу не найдены.</p></div>');
 }
 
+const RANKING_CACHE_KEY = 'wordspace.ranking.cache.v1';
+
+function loadSavedRankingCache() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RANKING_CACHE_KEY) || 'null');
+    return Array.isArray(raw) ? raw : [];
+  } catch { return []; }
+}
+
+function saveRankingCache(players) {
+  try {
+    if (Array.isArray(players) && players.length) {
+      localStorage.setItem(RANKING_CACHE_KEY, JSON.stringify(players.slice(0, 500)));
+    }
+  } catch { /* ignore */ }
+}
+
+function mergeSelfIntoRanking(source) {
+  const list = Array.isArray(source)
+    ? source.filter(p => p && p.name).map(p => ({ name: String(p.name), level: p.level || 'A1', points: Math.max(0, Number(p.points) || 0) }))
+    : [];
+  const myName = progress.rankingName || '';
+  if (myName) {
+    const myLvl = levelMap.has(progress.level) ? progress.level : 'A1';
+    const myPts = Math.max(0, Math.floor(progress.xp || 0));
+    const low = myName.toLocaleLowerCase();
+    const existing = list.find(p => p.name.toLocaleLowerCase() === low);
+    if (existing) {
+      existing.level = myLvl;
+      if (myPts > existing.points) existing.points = myPts;
+    } else {
+      list.push({ name: myName, level: myLvl, points: myPts });
+    }
+  }
+  return list.sort((a, b) => (b.points - a.points) || a.name.localeCompare(b.name));
+}
+
 async function loadRankingData() {
   const btn = content.querySelector('#ranking-refresh');
   const boardEl = content.querySelector('#ranking-board');
   const totalEl = content.querySelector('#ranking-total');
   if (btn) btn.disabled = true;
-  if (!rankingCache && boardEl) {
-    boardEl.innerHTML = '<div class="panel empty"><h3>Загружаем рейтинг…</h3><p>Синхронизируем твой результат и получаем список всех игроков.</p></div>';
+  if (!rankingCache) {
+    const saved = loadSavedRankingCache();
+    if (saved.length) {
+      rankingCache = mergeSelfIntoRanking(saved);
+      renderRankingContent();
+    } else if (boardEl) {
+      boardEl.innerHTML = '<div class="panel empty"><h3>Загружаем рейтинг…</h3><p>Синхронизируем твой результат и получаем список всех игроков.</p></div>';
+    }
   }
   try {
     if (progress.rankingName) {
@@ -2127,16 +2170,19 @@ async function loadRankingData() {
     }
     const players = await fetchLeaderboard();
     if (activeRoute !== 'ranking') return;
-    rankingCache = players;
+    const merged = mergeSelfIntoRanking(players);
+    saveRankingCache(merged);
+    rankingCache = merged;
     renderRankingContent();
   } catch {
     if (activeRoute !== 'ranking') return;
-    if (totalEl) totalEl.textContent = 'Не удалось подключиться к серверу рейтинга.';
-    if (!rankingCache && boardEl) {
-      boardEl.innerHTML = `<div class="panel empty"><h3>Рейтинг сейчас недоступен</h3><p>Проверь интернет-соединение и попробуй обновить таблицу.</p>
-        <div class="session-actions"><button type="button" class="button primary" data-action="refresh-ranking">${icon('repeat')}Попробовать снова</button></div></div>`;
-    } else {
-      announce('Не удалось обновить рейтинг — показаны последние загруженные данные.');
+    const fallback = mergeSelfIntoRanking(rankingCache || loadSavedRankingCache());
+    rankingCache = fallback;
+    renderRankingContent();
+    if (totalEl) {
+      totalEl.textContent = fallback.length > 1
+        ? `Сохранённый рейтинг (${fallback.length}) · обновится при подключении к серверу`
+        : 'Локальный рейтинг · общий список синхронизируется автоматически при подключении';
     }
   } finally {
     if (btn) btn.disabled = false;
@@ -2637,10 +2683,22 @@ content.addEventListener('submit', async event => {
         if (submitBtn) submitBtn.disabled = false;
         if (input) { input.disabled = false; input.focus(); input.select(); }
       } else {
+        if (!isRename) {
+          progress.rankingName = alias;
+          rankingCache = null;
+          persist();
+          announce(`Ник «${alias}» сохранён локально — в общий рейтинг он добавится автоматически при подключении.`);
+          const dest = pendingRouteAfterNick || '#overview';
+          pendingRouteAfterNick = '';
+          activeRoute = '';
+          if (window.location.hash !== dest) window.location.hash = dest;
+          else renderRoute({ focus: true });
+          if (!progress.guideDone) window.setTimeout(() => showAstronautGuide(0), 250);
+          return;
+        }
         if (statusEl) { statusEl.className = 'nick-status warn'; statusEl.textContent = 'Сервер рейтинга сейчас недоступен — не удалось проверить уникальность ника.'; }
         if (submitBtn) submitBtn.disabled = false;
         if (input) input.disabled = false;
-        if (!isRename && offlineBtn) offlineBtn.hidden = false;
       }
     }
     return;
