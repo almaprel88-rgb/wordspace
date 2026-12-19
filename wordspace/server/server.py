@@ -17,7 +17,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DIST_DIR = os.path.join(BASE_DIR, "dist")
 RELEASES_DIR = os.path.join(BASE_DIR, "releases")
 DB_PATH = os.path.join(BASE_DIR, "wordspace.db")
-SITE_VERSION = "2.21.4"
+SITE_VERSION = "2.21.5"
 
 LEVELS = {"A1", "A2", "B1", "B2", "C1", "C2"}
 NAME_RE = re.compile(r"^[\w \-]{2,24}$", re.UNICODE)
