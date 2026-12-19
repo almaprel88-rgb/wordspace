@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.20.0';
+const SITE_VERSION = '2.21.1';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -1907,18 +1907,41 @@ function applyBuilderHint() {
   renderQuiz();
 }
 
-const avatarNames = ['Инициалы', 'Луна', 'Спектр', 'Оракул', 'Ронин', 'Импульс', 'Затмение',
-  'Аметист', 'Карантин', 'Фараон', 'Андроид', 'Пепел', 'Сингулярность'];
-const avatarCosts = [0, 25, 100, 300, 600, 1200, 2500, 100, 200, 350, 500, 800, 1200];
+const avatarSheets = ['avatars.png', 'cosmic.png', 'voyager.png'];
+const avatarNames = [
+  'Инициалы',
+  'Луна', 'Спектр', 'Оракул', 'Ронин', 'Импульс', 'Затмение',
+  'Аметист', 'Карантин', 'Фараон', 'Андроид', 'Пепел', 'Сингулярность',
+  'Сатурн', 'Гея', 'Кратер', 'Комета', 'Скафандр', 'Туманность',
+  'Гелиос', 'Звездолёт', 'Бабочка', 'Орбиталь', 'Двойная звезда', 'Горизонт событий',
+  'Одиссей', 'Небесный кит', 'Красное затмение', 'Монолит', 'Аврора', 'Цитадель',
+  'Метеорит', 'Притяжение', 'Клён и Луна', 'Титан', 'Квазар', 'Вихрь',
+];
+const avatarCosts = [
+  0,
+  25, 100, 300, 600, 1200, 2500,
+  100, 200, 350, 500, 800, 1200,
+  0, 50, 150, 450, 900, 1800,
+  75, 150, 300, 450, 700, 1000,
+  0, 75, 250, 750, 1500, 3000,
+  125, 250, 400, 650, 950, 1500,
+];
+const milestoneAvatarIds = [13, 25, 1, 14, 26, 2, 15, 27, 3, 16, 4, 28, 17, 5, 29, 18, 6, 30];
+const shopAvatarIds = [7, 8, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 31, 32, 33, 34, 35, 36];
+const shopBits = new Map(shopAvatarIds.map((id, idx) => [id, 1 << (idx + 7)]));
+const shopAvatarOrder = [...shopAvatarIds].sort((a, b) => avatarCosts[a] - avatarCosts[b] || a - b);
 const earnedCups = () => Math.max(progress.xp || 0, progress.collection?.earned || 0);
 const freeCups = () => Math.max(0, earnedCups() - (progress.collection?.spent || 0));
 const myAvatar = () => progress.collection?.selected || 0;
 
 function avatarHtml(id, name, cls) {
-  if (!Number.isInteger(id) || id < 1 || id > 12)
+  if (!Number.isInteger(id) || id < 1 || id >= avatarNames.length)
     return `<span class="${cls}">${esc(nickInitials(name))}</span>`;
-  const position = ((id - 1) % 4 * 100 / 3) + '% ' + Math.floor((id - 1) / 4) * 50 + '%';
-  return `<span class="${cls}" role="img" aria-label="${avatarNames[id]}" style="background: url(avatars.png) ${position} / 400% 300%"></span>`;
+  const idx = id - 1;
+  const sheet = avatarSheets[Math.floor(idx / 12)] || avatarSheets[0];
+  const cell = idx % 12;
+  const position = (cell % 4 * 100 / 3) + '% ' + Math.floor(cell / 4) * 50 + '%';
+  return `<span class="${cls} cosmic-portrait" role="img" aria-label="${avatarNames[id]}" style="background: url(${sheet}) ${position} / 400% 300%"></span>`;
 }
 
 function saveCollection(wallet) {
@@ -1939,11 +1962,11 @@ function showAvatars() {
   const tile = id => {
     const price = avatarCosts[id];
     const selected = id === myAvatar();
-    const shop = id > 6;
-    const owned = shop ? Boolean(progress.collection?.owned & (1 << id)) : earnedCups() >= price;
+    const shop = shopBits.has(id);
+    const owned = shop ? Boolean((progress.collection?.owned || 0) & shopBits.get(id)) : earnedCups() >= price;
     const disabled = selected || (!owned && (!shop || available < price));
-    const label = selected ? 'Выбрано' : owned ? 'Выбрать' : shop ? 'Купить · ' + price + ' 🏆' : 'От ' + price + ' 🏆';
-    return `<button class="panel avatar-tile${selected ? ' chosen' : ''}" data-action="pick-avatar" data-id="${id}" type="button" ${disabled ? 'disabled' : ''}>
+    const label = selected ? 'Выбрано' : owned ? 'Выбрать' : shop ? 'Купить · ' + price + ' 🏆' : price ? 'От ' + price + ' 🏆' : 'Бесплатно';
+    return `<button class="panel avatar-tile${selected ? ' chosen' : ''}${owned ? ' owned' : ''}" data-action="pick-avatar" data-id="${id}" type="button" ${disabled ? 'disabled' : ''}>
       ${avatarHtml(id, progress.rankingName, 'rank-avatar')}
       <strong>${avatarNames[id]}</strong><span>${label}</span>
       ${!owned && !shop ? meter(earnedCups(), price, avatarNames[id]) : ''}
@@ -1955,16 +1978,17 @@ function showAvatars() {
       <div><h2>Аватарки</h2><p>Заработано за всё время · ${earnedCups()} 🏆</p><p>Доступно для покупок · ${available} 🏆</p></div>
       <button class="button secondary small" data-action="pick-avatar" data-id="0" ${myAvatar() ? '' : 'disabled'}>Инициалы</button>
     </section>
-    <h2>За достижения</h2><p>Открываются навсегда. Кубки не списываются.</p>
-    <div class="avatar-grid">${[1,2,3,4,5,6].map(tile).join('')}</div>
-    <h2>Магазин</h2><p>Только за кубки. Покупки не меняют место в рейтинге.</p>
-    <div class="avatar-grid">${[7,8,9,10,11,12].map(tile).join('')}</div>`;
+    <h2>За достижения (${milestoneAvatarIds.length})</h2><p>Открываются навсегда по мере набора очков. Кубки не списываются.</p>
+    <div class="avatar-grid">${milestoneAvatarIds.map(tile).join('')}</div>
+    <h2>Магазин за кубки (${shopAvatarOrder.length})</h2><p>Покупаются за накопленные кубки и не меняют место в рейтинге.</p>
+    <div class="avatar-grid">${shopAvatarOrder.map(tile).join('')}</div>`;
 }
 
 let changingAvatar = false;
 async function pickAvatar(id) {
   if (changingAvatar) return;
-  const buy = id > 6 && !(progress.collection?.owned & (1 << id));
+  const bit = shopBits.get(id);
+  const buy = Boolean(bit) && !((progress.collection?.owned || 0) & bit);
   if (buy && !window.confirm(`Купить «${avatarNames[id]}» за ${avatarCosts[id]} кубков и установить в профиль?`)) return;
   changingAvatar = true;
   try {
@@ -3052,6 +3076,51 @@ window.addEventListener('storage', event => {
 });
 
 let manualUpdateBusy = false;
+let availableSiteVersion = '';
+
+function showSiteUpdateButton(newVersion) {
+  availableSiteVersion = newVersion || '';
+  const btn = document.getElementById('site-update-btn');
+  if (!btn) return;
+  btn.hidden = false;
+  btn.classList.add('has-update');
+  const label = btn.querySelector('span:last-child');
+  if (label) label.textContent = newVersion ? `Обновить · ${newVersion}` : 'Обновить';
+}
+
+async function checkSiteVersion() {
+  try {
+    const res = await fetch(`${rankingApiBase}/api/version?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data && data.version && data.version !== SITE_VERSION) {
+      showSiteUpdateButton(data.version);
+      return data.version;
+    }
+  } catch { /* ignore */ }
+  return null;
+}
+
+async function reportSiteVisit() {
+  try {
+    const utm = new URLSearchParams(window.location.search).get('utm_source') || '';
+    const screenRes = window.screen ? `${window.screen.width}x${window.screen.height}` : '';
+    await fetch(`${rankingApiBase}/api/visit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        referrer: document.referrer || '',
+        pageUrl: window.location.href,
+        screen: screenRes,
+        utmSource: utm,
+        playerId: progress.rankingId || '',
+        playerName: progress.rankingName || '',
+      }),
+    });
+  } catch { /* ignore */ }
+}
+
 async function performManualSiteUpdate() {
   if (manualUpdateBusy) return;
   manualUpdateBusy = true;
@@ -3061,21 +3130,21 @@ async function performManualSiteUpdate() {
     if (progress.rankingName) {
       try { await publishRankingScore(progress.rankingName, false); } catch { /* ignore */ }
     }
-    const res = await fetch(`${rankingApiBase}/api/version?t=${Date.now()}`, { cache: 'no-store' });
-    const data = res.ok ? await res.json() : null;
+    const latest = await checkSiteVersion();
     if ('caches' in window) {
       try {
         const keys = await caches.keys();
         await Promise.all(keys.map(k => caches.delete(k)));
       } catch { /* ignore */ }
     }
-    if (data && data.version && data.version !== SITE_VERSION) {
-      toast(`Найдена версия ${data.version} — обновляем сайт…`);
+    const targetVersion = latest || availableSiteVersion;
+    if (targetVersion && targetVersion !== SITE_VERSION) {
+      toast(`Обновляем сайт до версии ${targetVersion}…`);
       window.setTimeout(() => {
         const u = new URL(window.location.href);
-        u.searchParams.set('v', data.version + '-' + Date.now());
+        u.searchParams.set('v', targetVersion + '-' + Date.now());
         window.location.replace(u.toString());
-      }, 450);
+      }, 350);
       return;
     }
     if (activeRoute === 'ranking') await loadRankingData();
@@ -3089,6 +3158,14 @@ async function performManualSiteUpdate() {
 }
 
 document.getElementById('site-update-btn')?.addEventListener('click', performManualSiteUpdate);
+window.setTimeout(() => {
+  checkSiteVersion();
+  reportSiteVisit();
+}, 400);
+window.setInterval(checkSiteVersion, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkSiteVersion();
+});
 
 for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = iconDrawing(element.dataset.icon);
 if (audioAvailable) window.speechSynthesis.getVoices();
