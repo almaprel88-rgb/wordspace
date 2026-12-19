@@ -33,7 +33,7 @@ namespace Wordspace
     {
         internal const string Site = "https://wordspace.185-70-184-64.sslip.io/windows";
         internal const string GitHubReleases = "https://github.com/almaprel88-rgb/wordspace/releases/latest/download";
-        private const string PublicKey = "<RSAKeyValue><Modulus>qM9yARs+o4EJyuUH12vJOkFWquKcuomfpXMYfWBrq8BMR7KgmO6Op4AZUv1yBzsL9f3ImJtjFle825D1+3+e9qVKy35Y2fm3vdXiJeTfmOc6yO+4wAStT23jdVus1e4ofX4BcQ9xk97LPp4aF7hHIf/1JxYRxm5L12qxKttE3kO6TYDxRb1udHFv0qqW2tnsghnxAt/1rZ5JnejYpiqS48pvyV1vLCXYaxIwDR0iICqrEs/bFoCGo3fcLwJGv9mSwQaL86Rzq9cuwrEy+Maa18N4Uhy/9bsM/J93rLdEWFYeDHQjKp6VDItM/iecr8hKZjp2k9/BPP2+RsspVA+E+Q==</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
+        private const string PublicKey = "<RSAKeyValue><Modulus>w9vmpXdNvP7L71oqSC8+iYbk2TYtPEw3l47/KUrRRZA6bOPxu6YIcbmPUEi9+XgzgvQRY1BsOPYxC/PAYvWXdcbwhvmxveJF20JK1q4x2Nfka7dM5BYW92atdoRZOCpu7ULgPT/UgtsumzOqDmt2bGKVWvcas9J5gp3z50WKphu9RWcl68dmxZ73r55I4l1oVir6Q1LLc5lRul03IHKv6wY2qSyMTOLrlQpH30O5vnfoHWV6k6RWVBaUfUpPYZ1CkY4sde3B4qc0zuoX/dpsWRQRa2brrKgsuj77LratNfow0RE0DIENL0FrsspiuvAnhvHwv2E2LdxutctfJiG4CPAl3eszqHx0rocYHlhXoIqB1zAh6MeET4qg1akg4DtYzJmcmtRl7CEDN54m8ottvkQIlRZDRO3gctpqvCO4EoszDHBl4whaM/pxqzSoPy9jWbrpglOdvoRGPQ5H//WKZG4kDCVUGif7ROdvVkzBd9b/qrHm5I2F0Bws7t5yP89p</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
         private static readonly string Cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wordspace", "updates");
         private static readonly string ManifestFile = Path.Combine(Cache, "ready.json");
         internal static Version Current { get { return Assembly.GetExecutingAssembly().GetName().Version; } }
