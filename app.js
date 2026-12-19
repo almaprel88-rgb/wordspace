@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.21.1';
+const SITE_VERSION = '2.21.2';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -3081,11 +3081,20 @@ let availableSiteVersion = '';
 function showSiteUpdateButton(newVersion) {
   availableSiteVersion = newVersion || '';
   const btn = document.getElementById('site-update-btn');
-  if (!btn) return;
-  btn.hidden = false;
-  btn.classList.add('has-update');
-  const label = btn.querySelector('span:last-child');
-  if (label) label.textContent = newVersion ? `Обновить · ${newVersion}` : 'Обновить';
+  if (btn) {
+    btn.hidden = false;
+    btn.classList.add('has-update');
+    const label = btn.querySelector('span:last-child');
+    if (label) label.textContent = newVersion ? `Обновить · ${newVersion}` : 'Обновить';
+  }
+  const overlay = document.getElementById('site-update-overlay');
+  if (overlay) {
+    overlay.hidden = false;
+    const badge = document.getElementById('update-overlay-badge');
+    const title = document.getElementById('update-overlay-title');
+    if (badge) badge.textContent = newVersion ? `Версия ${newVersion}` : 'Новая версия';
+    if (title) title.textContent = newVersion ? `Вышло обновление ${newVersion}` : 'Вышло обновление сайта';
+  }
 }
 
 async function checkSiteVersion() {
@@ -3125,7 +3134,14 @@ async function performManualSiteUpdate() {
   if (manualUpdateBusy) return;
   manualUpdateBusy = true;
   const btn = document.getElementById('site-update-btn');
+  const modalBtn = document.getElementById('site-update-modal-btn');
   if (btn) btn.classList.add('is-updating');
+  if (modalBtn) {
+    modalBtn.classList.add('is-updating');
+    modalBtn.disabled = true;
+    const span = modalBtn.querySelector('span:last-child');
+    if (span) span.textContent = 'Обновляем сайт…';
+  }
   try {
     if (progress.rankingName) {
       try { await publishRankingScore(progress.rankingName, false); } catch { /* ignore */ }
@@ -3154,10 +3170,17 @@ async function performManualSiteUpdate() {
   } finally {
     manualUpdateBusy = false;
     if (btn) btn.classList.remove('is-updating');
+    if (modalBtn) {
+      modalBtn.classList.remove('is-updating');
+      modalBtn.disabled = false;
+      const span = modalBtn.querySelector('span:last-child');
+      if (span) span.textContent = 'Обновить сайт';
+    }
   }
 }
 
 document.getElementById('site-update-btn')?.addEventListener('click', performManualSiteUpdate);
+document.getElementById('site-update-modal-btn')?.addEventListener('click', performManualSiteUpdate);
 window.setTimeout(() => {
   checkSiteVersion();
   reportSiteVisit();

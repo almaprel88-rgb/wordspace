@@ -48,6 +48,15 @@
   </aside>
   <main class="shell" id="content" tabindex="-1"></main>
   <div class="toast" id="toast" role="status" hidden></div>
+  <div class="update-overlay" id="site-update-overlay" role="dialog" aria-modal="true" aria-labelledby="update-overlay-title" hidden>
+    <div class="update-modal panel">
+      <div class="update-modal-icon" data-icon="orbit"></div>
+      <span class="pill-badge" id="update-overlay-badge">Новая версия</span>
+      <h2 id="update-overlay-title">Вышло обновление сайта</h2>
+      <p>Нажми кнопку ниже, чтобы загрузить актуальную версию Wordspace без перезапуска тренировки вручную.</p>
+      <button type="button" class="button primary update-modal-btn" id="site-update-modal-btn"><span data-icon="repeat"></span><span>Обновить сайт</span></button>
+    </div>
+  </div>
   <noscript><p class="shell">Включи JavaScript в браузере, чтобы открыть карточки и тренировки.</p></noscript>
 </body>
 </html>
