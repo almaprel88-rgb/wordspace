@@ -143,13 +143,17 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.17.8';
+const SITE_VERSION = '2.18.0';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
 
+function emptyProfile() {
+  return { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: false, theme: 'violet', dailyGoal: 12, speechRate: .88, rankingId: '', rankingToken: '', rankingName: '', nicknameChanges: 0, guideDone: false };
+}
+
 function loadProgress() {
-  const empty = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: false, theme: 'violet', dailyGoal: 12, speechRate: .88, rankingId: '', rankingToken: '', rankingName: '', nicknameChanges: 0, guideDone: false };
+  const empty = emptyProfile();
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (saved && typeof saved === 'object') {
@@ -532,7 +536,7 @@ async function publishRankingScore(alias, checkUnique = true) {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${progress.rankingToken}`,
     },
-    body: JSON.stringify({ name: alias, level: lvl, points: Math.max(0, Math.floor(progress.xp || 0)) }),
+    body: JSON.stringify({ name: alias, level: lvl, rename: checkUnique, points: Math.max(0, Math.floor(progress.xp || 0)) }),
   });
   if (res.status === 409) {
     const err = new Error('name_taken');
@@ -912,6 +916,7 @@ function overview() {
           </div>
           <a class="text-link" href="#dictionary">${icon('book')}Все слова · ${words.length}</a>
         </div>
+        ${!progress.accountEmail ? '<button class="button secondary small" data-action="link-email">Привязать почту к профилю</button>' : ''}
         ${levelSwitcherHtml(curLevel, 'set-level')}
         ${levelProgressionBannerHtml(curLevel, lvlTopics)}
         <div class="topic-search"><input id="topic-search" type="search" placeholder="Поиск по темам и словам уровня ${curLevel}…" value="${esc(filters.topicSearch)}" autocomplete="off"></div>
@@ -1971,6 +1976,137 @@ function showProgress() {
     </div>`;
 }
 
+const accountErrors = {
+  bad_credentials: 'Проверь почту и пароль. Если аккаунта ещё нет, выбери «Создать аккаунт».',
+  invalid_email: 'Укажи адрес электронной почты полностью.',
+  invalid_password: 'Используй от 12 до 128 символов.',
+  name_taken: 'Этот ник уже занят. Выбери другой.',
+  invalid_name: 'Ник должен начинаться с буквы или цифры. Допустимы пробел, дефис и _.',
+  unavailable: 'Не удалось создать аккаунт. Попробуй войти или укажи другую почту.',
+  slow_down: 'Слишком много попыток. Попробуй снова через пять минут.',
+  link_failed: 'Не удалось подтвердить профиль. Проверь синхронизацию рейтинга.',
+};
+
+async function accountRequest(action, data = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (action === 'link' || action === 'logout') headers.Authorization = 'Bearer ' + progress.rankingToken;
+  const response = await fetch(rankingApiBase + '/api/account/' + action, {
+    method: 'POST', headers, body: JSON.stringify(data), redirect: 'error', cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+
+function archiveAccount() {
+  const { rankingToken, accountEmail, expires, ...local } = progress;
+  localStorage.setItem(storageKey + '.' + local.rankingId, JSON.stringify(local));
+}
+
+function switchAccount(next) {
+  localStorage.setItem(storageKey, JSON.stringify(next));
+  window.clearTimeout(rankingSyncTimer);
+  window.location.replace(window.location.pathname + window.location.search + '#overview');
+  window.location.reload();
+}
+
+async function signOut(button) {
+  button.disabled = true;
+  try {
+    archiveAccount();
+    await accountRequest('logout').catch(() => {});
+    switchAccount({});
+  } catch {
+    button.disabled = false;
+    announce('Не удалось сохранить профиль на устройстве.');
+  }
+}
+
+function showAccount(mode = 'login') {
+  const link = mode === 'link';
+  const create = mode === 'register';
+  const title = link ? 'Привязать почту' : create ? 'Создать аккаунт' : 'Войти в Wordspace';
+  content.innerHTML = `<div class="nickname-shell">
+    <section class="panel nickname-card">
+      <div class="hero-label eyebrow">${icon('user')} Профиль игрока</div>
+      <h1>${title}</h1>
+      <p class="nickname-desc">${link ? 'Сохраним ник «' + esc(progress.rankingName) + '», очки и уроки на этом устройстве.'
+        : create ? 'Сначала укажи почту и пароль, затем выбери ник. Письма не отправляются. Сохрани пароль, восстановление пока недоступно.'
+        : 'Ник и очки загрузятся из аккаунта. Пройденные уроки хранятся на этом устройстве.'}</p>
+      <form class="nick-form account-form">
+        <div class="credentials">
+          <label>Электронная почта<input type="email" name="email" autocomplete="username" maxlength="254" required placeholder="name@example.com"></label>
+          <label>Пароль<input name="password" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" minlength="12" maxlength="128" required placeholder="От 12 символов"></label>
+          ${mode === 'login' ? '' : '<label>Повтори пароль<input name="repeat" type="password" autocomplete="new-password" maxlength="128" required></label>'}
+        </div>
+        <label hidden>Ник в рейтинге<input name="alias" maxlength="24" minlength="2" autocomplete="nickname" placeholder="От 2 до 24 символов"></label>
+        <p class="nick-status error" role="alert"></p>
+        <div class="session-actions">
+          <button type="submit" class="button primary">${create ? 'Далее' : link ? 'Привязать почту' : 'Войти'}</button>
+          <button type="button" class="button secondary">${link ? 'Назад' : create ? 'Уже есть аккаунт' : 'Создать аккаунт'}</button>
+        </div>
+      </form>
+    </section></div>`;
+  const form = content.querySelector('.account-form');
+  const { email, password, repeat, alias } = form.elements;
+  const [submit, other] = form.querySelectorAll('button');
+  const status = form.querySelector('[role=alert]');
+  other.onclick = () => {
+    if (alias.required) {
+      alias.required = false;
+      alias.parentElement.hidden = true;
+      form.querySelector('.credentials').hidden = false;
+      submit.textContent = 'Далее';
+      other.textContent = 'Уже есть аккаунт';
+      status.textContent = '';
+    } else if (link) { activeRoute = ""; renderRoute(); }
+    else showAccount(create ? 'login' : 'register');
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    if (repeat && password.value !== repeat.value) {
+      status.textContent = 'Пароли не совпадают.';
+      return;
+    }
+    status.textContent = '';
+    if (create && !alias.required) {
+      alias.required = true;
+      form.querySelector('.credentials').hidden = true;
+      alias.parentElement.hidden = false;
+      submit.textContent = 'Создать аккаунт';
+      other.textContent = 'Назад';
+      alias.focus();
+      return;
+    }
+    submit.disabled = other.disabled = true;
+    try {
+      if (link) await publishRankingScore(progress.rankingName, false);
+      const result = await accountRequest(mode, { email: email.value.trim(), password: password.value,
+        name: alias.value.trim(), playerId: link ? progress.rankingId : undefined });
+      if (!form.isConnected) return;
+      const local = link ? progress : JSON.parse(localStorage.getItem(storageKey + '.' + result.playerId) || '{}');
+      switchAccount({ ...emptyProfile(), ...local, rankingId: result.playerId, rankingToken: result.token,
+        rankingName: result.name, xp: Math.max(local.xp || 0, result.points), level: local.level || result.level,
+        accountEmail: email.value.trim().toLowerCase(), expires: result.expires });
+    } catch (error) {
+      status.textContent = accountErrors[error.message] || 'Не удалось войти. Проверь подключение и разрешение на сохранение данных.';
+      if (error.message === 'unavailable' || error.message === 'invalid_email' || error.message === 'invalid_password') {
+        if (alias.required) {
+          alias.required = false;
+          alias.parentElement.hidden = true;
+          form.querySelector('.credentials').hidden = false;
+          submit.textContent = 'Далее';
+          other.textContent = 'Уже есть аккаунт';
+        }
+      }
+      submit.disabled = other.disabled = false;
+    }
+  };
+  email.focus();
+}
+
 function showNicknameSetup(isRename = false) {
   const curLevel = levelMap.has(progress.level) ? progress.level : 'A1';
   const lvlMeta = levelMap.get(curLevel);
@@ -2219,7 +2355,7 @@ async function loadRankingData() {
 function showRanking() {
   if (!progress.rankingName) {
     pendingRouteAfterNick = '#ranking';
-    showNicknameSetup(false);
+    showAccount();
     return;
   }
   content.innerHTML = `
@@ -2331,6 +2467,8 @@ function showSettings() {
           <p>Космо пролетит по всем вкладкам сайта, подсветит нужные кнопки и расскажет, где что находится.</p>
           <button type="button" class="button primary" data-action="open-guide">${icon('orbit')}Посмотреть гайд Космо</button>
           <div class="settings-cosmo-divider"></div>
+          ${progress.accountEmail ? `<p>${esc(progress.accountEmail)}</p><button class="button secondary small" data-action="logout">Выйти из аккаунта</button>`
+            : '<button class="button primary small" data-action="link-email">Привязать почту к профилю</button>'}
           <button type="button" class="button secondary small" data-action="rename-nick">${icon('user')}${progress.rankingName ? `Сменить ник · ${esc(progress.rankingName)}` : 'Выбрать ник'}</button>
           <button type="button" class="button danger small" data-action="reset-progress">Сбросить локальный прогресс</button>
         </section>
@@ -2358,7 +2496,7 @@ function renderRoute({ focus = true } = {}) {
   }
   if (!progress.rankingName) {
     pendingRouteAfterNick = `#${next}`;
-    showNicknameSetup(false);
+    showAccount();
     if (focus) {
       window.scrollTo(0, 0);
       content.focus({ preventScroll: true });
@@ -2475,7 +2613,7 @@ content.addEventListener('click', event => {
         const keepRankToken = progress.rankingToken;
         const keepRankName = progress.rankingName;
         const keepRenames = progress.nicknameChanges || 0;
-        progress = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate, rankingId: keepRankId, rankingToken: keepRankToken, rankingName: keepRankName, nicknameChanges: keepRenames, guideDone: true };
+        progress = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate, accountEmail: progress.accountEmail, expires: progress.expires, rankingId: keepRankId, rankingToken: keepRankToken, rankingName: keepRankName, nicknameChanges: keepRenames, guideDone: true };
         persist();
         announce('Локальный прогресс очищен.');
         showSettings();
@@ -2567,22 +2705,12 @@ content.addEventListener('click', event => {
       }
       renderRankingContent();
       break;
-    case 'nick-offline': {
-      const inp = content.querySelector('#nick-input');
-      const alias = cleanNickname(inp?.value);
-      if (!isValidNickname(alias)) return;
-      ensureRankingIdentity();
-      progress.rankingName = alias;
-      persist();
-      announce(`Ник «${alias}» сохранён локально и отправится в рейтинг при подключении.`);
-      const dest = pendingRouteAfterNick || '#overview';
-      pendingRouteAfterNick = '';
-      activeRoute = '';
-      if (window.location.hash !== dest) window.location.hash = dest;
-      else renderRoute({ focus: true });
-      if (!progress.guideDone) window.setTimeout(() => showAstronautGuide(0), 250);
+    case 'link-email':
+      showAccount('link');
       break;
-    }
+    case 'logout':
+      signOut(button);
+      break;
     case 'start-level-exam':
       startLevelExam(button.dataset.level);
       break;
@@ -2816,7 +2944,12 @@ document.querySelector('.skip-link').addEventListener('click', event => {
 });
 window.addEventListener('storage', event => {
   if (event.key !== storageKey) return;
-  progress = loadProgress();
+  const fresh = loadProgress();
+  if (fresh.rankingToken !== progress.rankingToken) {
+    window.location.reload();
+    return;
+  }
+  progress = fresh;
   applyTheme(progress.theme);
   updateHeader();
   if (!session) {
@@ -2866,6 +2999,13 @@ document.getElementById('site-update-btn')?.addEventListener('click', performMan
 
 for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = iconDrawing(element.dataset.icon);
 if (audioAvailable) window.speechSynthesis.getVoices();
+if (progress.accountEmail && progress.expires <= Date.now() / 1000) {
+  try {
+    archiveAccount();
+    localStorage.removeItem(storageKey);
+    progress = loadProgress();
+  } catch { announce('Недостаточно места для сохранения профиля.'); }
+}
 applyTheme(progress.theme);
 updateHeader();
 if (progress.rankingName) scheduleRankingSync(500);

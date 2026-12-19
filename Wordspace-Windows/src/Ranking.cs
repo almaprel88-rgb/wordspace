@@ -43,7 +43,7 @@ namespace Wordspace
         public NicknameTakenException() : base("Nickname is already taken.") { }
     }
 
-    internal sealed class RankingClient : IDisposable
+    internal sealed partial class RankingClient : IDisposable
     {
         static RankingClient()
         {
@@ -51,7 +51,7 @@ namespace Wordspace
             catch (Exception) { }
         }
 
-        private readonly HttpClient http = new HttpClient
+        private readonly HttpClient http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
         {
             BaseAddress = new Uri("https://wordspace.185-70-184-64.sslip.io/"),
             Timeout = TimeSpan.FromSeconds(14)
@@ -123,7 +123,7 @@ namespace Wordspace
             int safePoints = Math.Max(0, data.Points);
             using (var request = Create(HttpMethod.Put, data))
             {
-                request.Content = new StringContent(json.Serialize(new { name, level = levelId, points = safePoints }),
+                request.Content = new StringContent(json.Serialize(new { name, level = levelId, points = safePoints, rename = checkUniqueness }),
                     Encoding.UTF8, "application/json");
                 using (var reply = await http.SendAsync(request))
                 {
@@ -616,7 +616,7 @@ namespace Wordspace
         {
             if (string.IsNullOrEmpty(progress.Data.RankingName))
             {
-                ShowNicknameSetup(ShowRanking, false);
+                ShowAccount();
                 return;
             }
 

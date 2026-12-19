@@ -188,6 +188,8 @@ namespace Wordspace
         public PlacementResult Placement { get; set; }
         public int Points { get; set; }
         public int DialogueReplies { get; set; }
+        public string AccountEmail { get; set; }
+        public long SessionExpires { get; set; }
         public string RankingId { get; set; }
         public string RankingToken { get; set; }
         public string RankingName { get; set; }
@@ -217,14 +219,14 @@ namespace Wordspace
         }
     }
 
-    internal sealed class LearningProgress
+    internal sealed partial class LearningProgress
     {
         private static readonly int[] Intervals = { 0, 1, 3, 7, 14, 30 };
 
         private readonly string filePath;
         private readonly Func<DateTime> clock;
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
-        public readonly ProgressData Data;
+        public ProgressData Data { get; private set; }
         public const int DailyGoal = 12;
         public const int RenameCostPoints = 100;
         public bool Saved { get; private set; }

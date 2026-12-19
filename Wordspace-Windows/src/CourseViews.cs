@@ -576,7 +576,15 @@ namespace Wordspace
             var testShortcut = Button("Пройти тест уровня заново", ShowPlacementIntro, "Action", "target");
             testShortcut.HorizontalAlignment = HorizontalAlignment.Stretch;
 
-            var cosmoCard = Card(Stack(cosmoThumb, guideTitle, guideDesc, guideBtn, profileDivider, renameShortcut, testShortcut), 20);
+            var account = Stack();
+            if (string.IsNullOrEmpty(progress.Data.AccountEmail))
+                account.Children.Add(Button("Привязать почту к профилю", () => ShowAccount("link"), "Primary", "user"));
+            else
+            {
+                account.Children.Add(Caption(progress.Data.AccountEmail, 4));
+                account.Children.Add(Button("Выйти из аккаунта", SignOut, "Action"));
+            }
+            var cosmoCard = Card(Stack(cosmoThumb, guideTitle, guideDesc, guideBtn, profileDivider, account, renameShortcut, testShortcut), 20);
             cosmoCard.Background = Theme("SurfaceElevated");
             cosmoCard.BorderBrush = Theme("Violet");
 

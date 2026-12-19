@@ -25,7 +25,7 @@ if not "%~1"=="" set "output=%~f1"
     /resource:"%src%\pronunciation.zip",Wordspace.audio ^
     /resource:"%src%\placement-audio.zip",Wordspace.placementAudio ^
     /win32icon:"%src%\wordspace.ico" ^
-    "%src%\App.cs" "%src%\Learning.cs" "%src%\MainWindow.cs" "%src%\StudyViews.cs" ^
+    "%src%\Accounts.cs" "%src%\App.cs" "%src%\Learning.cs" "%src%\MainWindow.cs" "%src%\StudyViews.cs" ^
     "%src%\CourseViews.cs" "%src%\Dialogues.cs" "%src%\DialogueViews.cs" "%src%\Ranking.cs" ^
     "%src%\GlassWindow.cs" "%src%\Placement.cs" "%src%\PlacementViews.cs" "%src%\Updates.cs" "%WORDSPACE_VERSION_SOURCE%"
 

@@ -49,6 +49,11 @@ namespace Wordspace
                 app.Resources.MergedDictionaries.Add(LoadTheme());
                 string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wordspace");
                 var progress = new LearningProgress(Path.Combine(folder, "progress.json"), () => DateTime.Now);
+                if (progress.SessionExpired)
+                {
+                    try { progress = progress.LeaveAccount(); }
+                    catch (IOException) { MessageBox.Show("Не удалось сохранить профиль перед повторным входом."); return; }
+                }
                 app.Run(new MainWindow(new Catalog(), progress));
             }
         }

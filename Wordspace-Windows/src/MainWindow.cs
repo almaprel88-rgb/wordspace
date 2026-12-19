@@ -265,7 +265,7 @@ namespace Wordspace
         {
             if (string.IsNullOrEmpty(progress.Data.RankingName))
             {
-                ShowNicknameSetup(show, false);
+                ShowAccount();
                 return;
             }
             if (show == ShowRanking)
@@ -791,7 +791,13 @@ namespace Wordspace
             var all = Button("Словарь · " + catalog.Words.Length, OpenDictionary, "Nav", "book");
             all.VerticalAlignment = VerticalAlignment.Bottom;
             Put(title, all, 0, 1);
-            Put(board, Stack(title, LevelSwitcher(ShowOverview), LevelProgressionBanner(topics), results), 0, 0);
+            var route = Stack(title);
+            if (string.IsNullOrEmpty(progress.Data.AccountEmail))
+                route.Children.Add(Button("Привязать почту к профилю", () => ShowAccount("link"), "Action", "user"));
+            route.Children.Add(LevelSwitcher(ShowOverview));
+            route.Children.Add(LevelProgressionBanner(topics));
+            route.Children.Add(results);
+            Put(board, route, 0, 0);
 
             var dailyGoal = DailyGoalCard();
             var goal = PointsCard();
