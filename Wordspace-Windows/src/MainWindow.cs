@@ -154,60 +154,69 @@ namespace Wordspace
             AutomationProperties.SetLiveSetting(notice, AutomationLiveSetting.Polite);
             Put(shellRoot, noticeBar, 2, 0);
             shellRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            string readyUpdateVersion = null;
             bool checkingUpdates = false;
             Button updates = null;
-            Action<string> markUpdateReady = version =>
+            updates = Button("↻ Обновить", async () =>
             {
-                readyUpdateVersion = version;
-                updates.Content = "Обновить до " + version + " · Перезапустить";
-                updates.Foreground = Theme("Mint");
-                AutomationProperties.SetName(updates, updates.Content.ToString());
-            };
-            updates = Button("Wordspace " + Updates.Current.ToString(3) + " · Проверить обновления", async () =>
-            {
-                if (readyUpdateVersion != null)
-                {
-                    if (!Updates.CanOverwriteCurrent())
-                    {
-                        ShowNotice("Нет прав на обновление в этой папке. Перенеси Wordspace.exe из архива или Program Files в обычную папку (например, на Рабочий стол).");
-                        return;
-                    }
-                    if (Updates.StartPending())
-                    {
-                        Close();
-                        return;
-                    }
-                    readyUpdateVersion = null;
-                }
                 if (checkingUpdates) return;
                 checkingUpdates = true;
-                updates.Content = "Проверяем обновления…";
+                updates.IsEnabled = false;
+                updates.Content = "Обновляем…";
                 try
                 {
                     var res = await Updates.CheckAndDownload();
                     if (res.Status == UpdateStatus.Ready && !string.IsNullOrEmpty(res.Version))
                     {
-                        markUpdateReady(res.Version);
-                        ShowNotice("Версия " + res.Version + " загружена! Нажми кнопку обновления внизу справа, чтобы перезапустить и установить.");
+                        if (!Updates.CanOverwriteCurrent())
+                        {
+                            updates.Content = "↻ Обновить";
+                            ShowNotice("Найдена версия " + res.Version + ", но нет прав на запись в эту папку. Перенеси Wordspace.exe на Рабочий стол.");
+                            return;
+                        }
+                        ShowNotice("Обновляем Wordspace до версии " + res.Version + "…");
+                        if (Updates.StartPending())
+                        {
+                            Close();
+                            return;
+                        }
                     }
                     else if (res.Status == UpdateStatus.UpToDate)
                     {
-                        updates.Content = "Wordspace " + Updates.Current.ToString(3) + " · Актуальная версия";
+                        if (!string.IsNullOrEmpty(progress.Data.RankingName)) await SyncRankingSilently();
+                        updates.Content = "↻ Обновить · v" + Updates.Current.ToString(3);
                         AutomationProperties.SetName(updates, updates.Content.ToString());
-                        ShowNotice("У тебя уже установлена последняя версия Wordspace (" + Updates.Current.ToString(3) + ").");
+                        ShowNotice("Установлена актуальная версия Wordspace (" + Updates.Current.ToString(3) + ").");
                     }
                     else
                     {
-                        updates.Content = "Wordspace " + Updates.Current.ToString(3) + " · Проверить обновления";
+                        updates.Content = "↻ Обновить";
                         AutomationProperties.SetName(updates, updates.Content.ToString());
-                        ShowNotice("Не удалось проверить обновления. Проверь подключение к интернету и попробуй снова.");
+                        ShowNotice("Не удалось связаться с сервером обновлений. Проверь интернет и попробуй снова.");
                     }
                 }
-                finally { checkingUpdates = false; }
-            }, "Nav");
-            updates.HorizontalAlignment = HorizontalAlignment.Right;
-            Put(shellRoot, updates, 3, 0);
+                finally
+                {
+                    checkingUpdates = false;
+                    updates.IsEnabled = true;
+                }
+            }, "Action");
+            updates.Padding = new Thickness(14, 6, 14, 6);
+            updates.MinHeight = 32;
+            updates.FontSize = 12.5;
+            updates.Foreground = Theme("Mint");
+
+            var footerBar = Columns(Star(), GridLength.Auto);
+            footerBar.Margin = new Thickness(24, 2, 24, 10);
+            var serverDot = new System.Windows.Shapes.Ellipse
+            {
+                Width = 8, Height = 8, Fill = Theme("Mint"), VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+            var versionMeta = Row(serverDot, Caption("Wordspace " + Updates.Current.ToString(3) + " · Сервер подключён", 0));
+            versionMeta.VerticalAlignment = VerticalAlignment.Center;
+            Put(footerBar, versionMeta, 0, 0);
+            Put(footerBar, updates, 0, 1);
+            Put(shellRoot, footerBar, 3, 0);
 
             achievementHost = new Border
             {
@@ -227,15 +236,11 @@ namespace Wordspace
             Panel.SetZIndex(overlayHost, 50);
             shellRoot.Children.Add(overlayHost);
 
-            Loaded += async (sender, args) =>
+            Loaded += (sender, args) =>
             {
                 if (!string.IsNullOrEmpty(progress.Data.RankingName)) ScheduleRankingSync(400);
                 if (!string.IsNullOrEmpty(progress.Data.RankingName) && StudyLevel != null && !progress.Data.GuideCompleted)
                     ShowAstronautGuide(0);
-                var res = await Updates.CheckAndDownload();
-                if (res.Status != UpdateStatus.Ready || string.IsNullOrEmpty(res.Version)) return;
-                markUpdateReady(res.Version);
-                ShowNotice("Доступна версия Wordspace " + res.Version + " — нажми кнопку внизу справа, чтобы перезапустить и обновиться.");
             };
             Content = shellRoot;
 
@@ -765,7 +770,7 @@ namespace Wordspace
             results.Children.Add(empty);
             Action refresh = () =>
             {
-                var match = topics.Where(topic => Matches(topicSearch, topic.Title, topic.Description) ||
+                var match = topics.Where(topic => Matches(topicSearch, topic.Title, topic.Description, topic.Link.root) ||
                     topic.Words.Any(word => Matches(topicSearch, word.English, word.Russian))).ToArray();
                 countLabel.Text = "Найдено тем: " + match.Length + " из " + topics.Length;
                 tiles.Children.Clear();
@@ -781,7 +786,8 @@ namespace Wordspace
             int completedTopicCount = topics.Count(topic => progress.Data.CompletedTopics.Contains(topic.Id) || topic.Words.All(progress.HasSeen));
             Put(title, Stack(Text("Твой маршрут · " + StudyLevel.Id, 24, null, true),
                 Caption("Пройдено уроков: " + completedTopicCount +
-                    " из " + topics.Length + "  ·  Закреплено слов: " + words.Count(progress.IsMastered) + " из " + words.Length, 3)), 0, 0);
+                    " из " + topics.Length + "  ·  Закреплено слов: " + words.Count(progress.IsMastered) + " из " + words.Length, 3),
+                    Caption("Чтобы закрепить слово, ответь верно 3 раза подряд в тренировках или 1 раз без подсказок на итоговой.", 3)), 0, 0);
             var all = Button("Словарь · " + catalog.Words.Length, OpenDictionary, "Nav", "book");
             all.VerticalAlignment = VerticalAlignment.Bottom;
             Put(title, all, 0, 1);
@@ -876,8 +882,8 @@ namespace Wordspace
             {
                 string head = "Все темы " + levelId + " пройдены! Сдай итоговую контрольную";
                 string sub = nextLevel != null
-                    ? "Кратко повтори материал всего уровня (" + levelTopics.Length + " заданий) и набери от " + Quiz.ExamPassPercent + "%, чтобы открыть переход на " + nextLevel.Id + "."
-                    : "Кратко повтори материал уровня C2 (" + levelTopics.Length + " заданий) и набери от " + Quiz.ExamPassPercent + "% для завершения курса.";
+                    ? "Кратко повтори материал всего уровня (" + levelTopics.Length * Quiz.ExamPerTopic + " задания) и набери от " + Quiz.ExamPassPercent + "%, чтобы открыть переход на " + nextLevel.Id + "."
+                    : "Кратко повтори материал уровня C2 (" + levelTopics.Length * Quiz.ExamPerTopic + " задания) и набери от " + Quiz.ExamPassPercent + "% для завершения курса.";
                 var row = Columns(GridLength.Auto, new GridLength(12), Star(), new GridLength(10), GridLength.Auto);
                 Put(row, Badge("trophy", "yellow", 42), 0, 0);
                 Put(row, Stack(Text(head, 16, Accent("yellow"), true), Caption(sub, 3)), 0, 2);
@@ -1020,7 +1026,10 @@ namespace Wordspace
             foot.Margin = new Thickness(0, 11, 0, 0);
             Put(foot, Meter(seen, topic.Words.Length, Accent(topic.Theme), topic.Title, 5), 0, 0);
             Put(foot, Text(seen + " / " + topic.Words.Length, 12, Theme("Muted"), true), 0, 2);
-            tile.Content = Stack(header, name, Caption(topic.Description, 3), foot);
+            var content = Stack(header, name, Caption(topic.Description, 3));
+            if (topic.Link.previous != null) content.Children.Add(Caption("Повторение A1 · " + topic.Link.root, 4));
+            content.Children.Add(foot);
+            tile.Content = content;
             AutomationProperties.SetName(tile, topic.Title + ", " + seen + " из " + topic.Words.Length + " пройдено");
             return tile;
         }

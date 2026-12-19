@@ -414,6 +414,25 @@ svg { width: 1.2rem; height: 1.2rem; display: block; flex-shrink: 0; }
 }
 
 .header-stats { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.update-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--mint); font-size: .84rem; font-weight: 700; white-space: nowrap;
+  padding: 7px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-secondary) 14%, rgba(20, 22, 38, .65));
+  border: 1px solid color-mix(in srgb, var(--accent-secondary) 36%, transparent);
+  box-shadow: var(--glass-rim);
+  transition: transform .16s var(--ease-spring), background .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.update-pill svg { width: 15px; height: 15px; }
+.update-pill:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--accent-secondary) 24%, rgba(20, 22, 38, .75));
+  border-color: var(--accent-secondary);
+  box-shadow: var(--glass-rim), 0 8px 20px rgba(0, 0, 0, .25);
+}
+.update-pill:active { transform: translateY(0); }
+@keyframes spin360 { to { transform: rotate(360deg); } }
+.update-pill.is-updating svg { animation: spin360 .75s linear infinite; }
 .header-ranking {
   display: inline-flex; align-items: center; gap: 6px;
   color: var(--yellow); font-size: .86rem; font-weight: 700;
@@ -576,6 +595,7 @@ main.shell > * { animation: pageEnter .38s var(--ease-spring) both; }
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-rim), var(--glass-shadow);
   border-radius: var(--radius);
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
 .topic {
   border: 1px solid var(--border);

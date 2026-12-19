@@ -10,6 +10,15 @@ using System.Web.Script.Serialization;
 
 namespace Wordspace
 {
+    internal sealed class TopicLink
+    {
+        public string word { get; set; }
+        public string en { get; set; }
+        public string ru { get; set; }
+        public string root { get; set; }
+        public string previous { get; set; }
+    }
+
     internal sealed class TopicData
     {
         public string id { get; set; }
@@ -18,6 +27,7 @@ namespace Wordspace
         public string theme { get; set; }
         public string icon { get; set; }
         public string description { get; set; }
+        public TopicLink link { get; set; }
         public string[][] words { get; set; }
     }
 
@@ -29,6 +39,7 @@ namespace Wordspace
         public readonly string Theme;
         public readonly string Icon;
         public readonly string Description;
+        public readonly TopicLink Link;
         public readonly Word[] Words;
 
         public Topic(TopicData data)
@@ -39,6 +50,7 @@ namespace Wordspace
             Theme = data.theme;
             Icon = data.icon;
             Description = data.description;
+            Link = data.link;
             Words = data.words.Select(entry => new Word(this, entry)).ToArray();
         }
     }
@@ -465,11 +477,12 @@ namespace Wordspace
             return next;
         }
 
-        public int Answer(Word word, bool correct, int streakBonus = 0, int hintsUsed = 0)
+        public int Answer(Word word, bool correct, int streakBonus = 0, int hintsUsed = 0, bool exam = false)
         {
             WordProgress past;
             Data.Words.TryGetValue(word.Id, out past);
             int level = correct ? Math.Min(Math.Max(0, past == null ? 0 : past.Level) + 1, Intervals.Length - 1) : 0;
+            if (exam && correct && hintsUsed == 0) level = Math.Max(3, level);
             Data.Words[word.Id] = new WordProgress
             {
                 Level = level,
@@ -502,10 +515,11 @@ namespace Wordspace
 
         public bool PrepareRankingIdentity()
         {
-            if (string.IsNullOrEmpty(Data.RankingId) || string.IsNullOrEmpty(Data.RankingToken))
+            if (string.IsNullOrEmpty(Data.RankingId) || !Regex.IsMatch(Data.RankingId, @"\A[0-9a-f]{32}\z") ||
+                string.IsNullOrEmpty(Data.RankingToken) || !Regex.IsMatch(Data.RankingToken, @"\A[0-9a-f]{64}\z"))
             {
-                Data.RankingId = Guid.NewGuid().ToString("N");
-                Data.RankingToken = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
+                Data.RankingId = Guid.NewGuid().ToString("N").ToLowerInvariant();
+                Data.RankingToken = (Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N")).ToLowerInvariant();
             }
             Save();
             return Saved;
@@ -644,7 +658,7 @@ namespace Wordspace
             new Format(Mode.Sprint, "Спринт дня · 5 слов", "Быстрая разминка на 5 заданий: блиц, сборка слова, аудирование и перевод.", "flame", "peach"),
             new Format(Mode.Favorites, "Избранные слова", "Тренируй только те слова, которые ты отметил звёздочкой ★.", "star", "yellow"),
             new Format(Mode.Mixed, "Смешанная контрольная", "До 16 интерактивных заданий: сборка слов, конструктор фраз, блиц, перевод и письмо.", "bolt", "violet"),
-            new Format(Mode.LevelExam, "Итоговая контрольная уровня", "Краткое повторение всех тем уровня: по одному заданию из каждой темы.", "trophy", "yellow")
+            new Format(Mode.LevelExam, "Итоговая контрольная уровня", "Краткое повторение всех тем уровня: по два слова и одной общей фразе на тему.", "trophy", "yellow")
         };
     }
 
@@ -658,6 +672,9 @@ namespace Wordspace
         public readonly Word[] MatchChoices;
         public readonly string[] ScrambleTokens;
         public readonly string[] ScrambleAnswer;
+        public readonly bool Linked;
+        public string Example { get { return Linked ? Word.Topic.Link.en : Word.Example; } }
+        public string Translation { get { return Linked ? Word.Topic.Link.ru : Word.ExampleTranslation; } }
         public readonly string[] SentenceTokens;
         public readonly string[] SentenceAnswer;
         public readonly Word BlitzShown;
@@ -667,7 +684,7 @@ namespace Wordspace
             Word[] matchWords = null, Word[] matchChoices = null,
             string[] scrambleTokens = null, string[] scrambleAnswer = null,
             string[] sentenceTokens = null, string[] sentenceAnswer = null,
-            Word blitzShown = null, bool blitzIsTrue = false)
+            Word blitzShown = null, bool blitzIsTrue = false, bool linked = false)
         {
             Word = word;
             Format = format;
@@ -681,6 +698,7 @@ namespace Wordspace
             SentenceAnswer = sentenceAnswer;
             BlitzShown = blitzShown;
             BlitzIsTrue = blitzIsTrue;
+            Linked = linked;
         }
     }
 
@@ -691,6 +709,7 @@ namespace Wordspace
         public readonly Mode Mode;
         public readonly Topic Topic;
         public readonly string ExamLevelId;
+        public const int ExamPerTopic = 3;
         public const int ExamPassPercent = 75;
         public readonly Question[] Questions;
         public readonly List<Word> Mistakes = new List<Word>();
@@ -743,13 +762,15 @@ namespace Wordspace
                 var sampled = new List<Word>();
                 foreach (var group in byTopic)
                 {
-                    var groupWords = group.ToArray();
-                    var priority = groupWords.Where(word => progress.IsDifficult(word) || progress.Status(word) == WordStatus.Due).ToArray();
-                    if (priority.Length == 0) priority = groupWords.Where(word => !progress.IsMastered(word)).ToArray();
-                    var pickFrom = priority.Length > 0 ? priority : groupWords;
-                    sampled.Add(pickFrom[random.Next(pickFrom.Length)]);
+                    var anchor = group.Single(w => w.English == group.Key.Link.word);
+                    var picks = Shuffle(group.Where(w => w != anchor), random)
+                        .OrderByDescending(w => progress.IsDifficult(w) || progress.Status(w) == WordStatus.Due)
+                        .ThenBy(w => progress.IsMastered(w))
+                        .Take(ExamPerTopic - 1);
+                    sampled.AddRange(picks);
+                    sampled.Add(anchor);
                 }
-                eligible = sampled;
+                eligible = Shuffle(sampled, random);
             }
             else if (mode == Mode.Favorites)
             {
@@ -799,6 +820,7 @@ namespace Wordspace
                 Mode.Context, Mode.Dictation, Mode.GapWriting,
                 Mode.Scramble, Mode.SentenceBuilder, Mode.TrueFalse
             }, random);
+            bool useLinks = retry == null && (IsLevelExam || (mode == Mode.Mixed && topic != null));
             var queueArray = queue.ToArray();
             int maxCount = mode == Mode.Sprint ? 5 : mode == Mode.LevelExam ? Math.Max(16, queueArray.Length) : 16;
             Questions = queueArray.Take(maxCount).Select((word, index) =>
@@ -807,7 +829,9 @@ namespace Wordspace
                 bool mixed = mode == Mode.Mixed || mode == Mode.Review || mode == Mode.Sprint || mode == Mode.Favorites || mode == Mode.LevelExam;
                 var format = mixed ? mixedFormats[index % mixedFormats.Length] : mode;
                 if (gap == null && (format == Mode.Context || format == Mode.GapWriting)) format = Mode.ToEnglish;
-                var sentenceAnswer = SentenceParts(word.Example);
+                bool linked = useLinks && word.English == word.Topic.Link.word;
+                if (linked) format = Mode.SentenceBuilder;
+                var sentenceAnswer = SentenceParts(linked ? word.Topic.Link.en : word.Example);
                 if (format == Mode.SentenceBuilder && sentenceAnswer.Length < 3) format = Mode.Scramble;
 
                 var distractorPool = word.Topic.Words.Where(other => other != word).ToArray();
@@ -836,7 +860,7 @@ namespace Wordspace
                 }
 
                 return new Question(word, format, options, gap, null, null,
-                    scrambleTokens, scrambleAnswer, sentenceTokens, sentenceAnswer, blitzShown, blitzIsTrue);
+                    scrambleTokens, scrambleAnswer, sentenceTokens, sentenceAnswer, blitzShown, blitzIsTrue, linked);
             }).ToArray();
         }
 
@@ -972,7 +996,7 @@ namespace Wordspace
                 Streak = 0;
                 RecordMistake(answer);
             }
-            LastPoints = progress.Answer(answer, correct, correct ? StreakBonus() : 0);
+            LastPoints = progress.Answer(answer, correct, correct ? StreakBonus() : 0, 0, IsLevelExam);
             Points += LastPoints;
             return true;
         }
@@ -1091,7 +1115,7 @@ namespace Wordspace
             {
                 var normalized = Normalize(written ?? "");
                 if (normalized.Length == 0) return false;
-                correct = normalized == Normalize(answer.Example);
+                correct = normalized == Normalize(Current.Example);
                 match = correct ? AnswerMatch.Exact : AnswerMatch.None;
             }
             else if (Current.Format == Mode.Scramble)
@@ -1132,7 +1156,7 @@ namespace Wordspace
                 Streak = 0;
                 RecordMistake(answer);
             }
-            LastPoints = progress.Answer(answer, correct, correct ? StreakBonus() : 0, LastHintsUsed);
+            LastPoints = progress.Answer(answer, correct, correct ? StreakBonus() : 0, LastHintsUsed, IsLevelExam);
             Points += LastPoints;
             return true;
         }

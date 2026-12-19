@@ -2,24 +2,24 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <SolidColorBrush x:Key="Background" Color="#0C0D18"/>
   <LinearGradientBrush x:Key="Surface" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#742C2848" Offset="0"/>
-    <GradientStop Color="#5C1E2038" Offset=".52"/>
-    <GradientStop Color="#6A17192C" Offset="1"/>
+    <GradientStop Color="#7E312D52" Offset="0"/>
+    <GradientStop Color="#6420223C" Offset=".52"/>
+    <GradientStop Color="#72191C32" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="SurfaceElevated" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#923A325C" Offset="0"/>
-    <GradientStop Color="#78262444" Offset=".55"/>
-    <GradientStop Color="#841D223A" Offset="1"/>
+    <GradientStop Color="#9A3F3666" Offset="0"/>
+    <GradientStop Color="#8229274A" Offset=".55"/>
+    <GradientStop Color="#8E1F2540" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="HeroGlass" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#AA3A2B5E" Offset="0"/>
-    <GradientStop Color="#8E242042" Offset=".5"/>
-    <GradientStop Color="#981B2642" Offset="1"/>
+    <GradientStop Color="#B642326B" Offset="0"/>
+    <GradientStop Color="#9628234A" Offset=".5"/>
+    <GradientStop Color="#A21E2A48" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="Border" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#8CE2D2FF" Offset="0"/>
-    <GradientStop Color="#36626296" Offset=".5"/>
-    <GradientStop Color="#727098C8" Offset="1"/>
+    <GradientStop Color="#9CE8DAFF" Offset="0"/>
+    <GradientStop Color="#426A6AA2" Offset=".5"/>
+    <GradientStop Color="#8278A2D4" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="WindowGlass" StartPoint="0,0" EndPoint=".85,1">
     <GradientStop Color="#8A282244" Offset="0"/>
@@ -97,6 +97,7 @@
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Violet}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SurfaceElevated}"/>
               <Trigger.EnterActions>
                 <BeginStoryboard>
                   <Storyboard>
@@ -157,6 +158,7 @@
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
         <Setter Property="Background" Value="{DynamicResource PrimaryGlassHover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
       </Trigger>
     </Style.Triggers>
   </Style>

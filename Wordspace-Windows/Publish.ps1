@@ -1,8 +1,8 @@
-﻿param([switch]$Watch)
+param([switch]$Watch)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$base = 'https://wordspace-english-practice.almondbat4096.chatgpt.site/windows'
+$base = 'https://wordspace.185-70-184-64.sslip.io/windows'
 $ghRepo = 'almaprel88-rgb/wordspace'
 $src = Join-Path $PSScriptRoot 'src'
 $stateDir = Join-Path $env:LOCALAPPDATA 'Wordspace\Publisher'

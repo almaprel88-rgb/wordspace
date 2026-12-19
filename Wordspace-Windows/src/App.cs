@@ -45,7 +45,6 @@ namespace Wordspace
                     return;
                 }
 
-                if (args.Length == 0 && Updates.StartPending()) return;
                 var app = new Application();
                 app.Resources.MergedDictionaries.Add(LoadTheme());
                 string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wordspace");

@@ -90,6 +90,10 @@ namespace Wordspace
                     {
                         if (!progress.IsFavorite(word)) return false;
                     }
+                    else if (statusFilter == 4)
+                    {
+                        if (!progress.IsMastered(word)) return false;
+                    }
                     else if (statusFilter != 0 && (int)progress.Status(word) != statusFilter - 1) return false;
                     if (normalized.Length == 0) return true;
                     var en = Quiz.Normalize(word.English);
@@ -173,6 +177,8 @@ namespace Wordspace
             var translation = Text(word.Russian, 15);
             var st = progress.Status(word);
             string stLabel = st == WordStatus.Mastered ? "Закреплено" : st == WordStatus.Due ? "Повторить" : st == WordStatus.Seen ? "Изучается" : "Новое";
+            if (st == WordStatus.Seen || st == WordStatus.Due)
+                stLabel += progress.IsMastered(word) ? " · закреплено" : " · " + progress.Data.Words[word.Id].Level + "/3";
             string stTheme = st == WordStatus.Mastered ? "mint" : st == WordStatus.Due ? "pink" : st == WordStatus.Seen ? "blue" : "violet";
             var statusChip = new Border
             {
@@ -326,6 +332,23 @@ namespace Wordspace
                 }
                 body.Children.Add(Card(Stack(Badge(levelReadyForExam ? "trophy" : "check", levelReadyForExam ? "yellow" : "mint"), finished,
                     Caption(summary), actions), 24));
+                if (!lesson.IsSingleCard)
+                {
+                    var link = lessonTopic.Link;
+                    var previous = catalog.Topics.FirstOrDefault(t => t.Id == link.previous);
+                    var review = Stack();
+                    if (previous != null) review.Children.Add(Text("От A1 до " + lessonTopic.Level + " · " + link.root, 17, Accent("mint"), true));
+                    if (previous != null)
+                    {
+                        review.Children.Add(Caption(previous.Level + " · " + previous.Title, 8));
+                        review.Children.Add(Text(previous.Link.en, 16, null, true));
+                        review.Children.Add(Caption(previous.Link.ru, 2));
+                    }
+                    review.Children.Add(Caption(lessonTopic.Level + " · " + lessonTopic.Title, 8));
+                    review.Children.Add(Text(link.en, 17, null, true));
+                    review.Children.Add(Caption(link.ru, 2));
+                    body.Children.Add(Card(review, 20));
+                }
                 if (focusMain) Focus(mainFocus);
                 return;
             }
@@ -509,8 +532,8 @@ namespace Wordspace
                     : passed && nextLvl != null
                     ? "Экзамен успешно сдан! Теперь можно перейти на уровень " + nextLvl.Id + " или пройти повторение ещё раз."
                     : nextLvl != null
-                    ? "Краткое повторение всего материала уровня (" + levelTopics.Length + " заданий). Сдай от " + Quiz.ExamPassPercent + "%, чтобы открыть переход на " + nextLvl.Id + "."
-                    : "Краткое повторение всего материала уровня C2 (" + levelTopics.Length + " заданий). Порог зачёта — " + Quiz.ExamPassPercent + "%.";
+                    ? "Краткое повторение всего материала уровня (" + levelTopics.Length * Quiz.ExamPerTopic + " задания). Сдай от " + Quiz.ExamPassPercent + "%, чтобы открыть переход на " + nextLvl.Id + "."
+                    : "Краткое повторение всего материала уровня C2 (" + levelTopics.Length * Quiz.ExamPerTopic + " задания). Порог зачёта — " + Quiz.ExamPassPercent + "%.";
                 Put(examRow, Stack(Text(examTitle, 18, passed ? Theme("Mint") : Accent("yellow"), true), Caption(examDesc, 2)), 0, 2);
                 if (allDone)
                 {
@@ -590,7 +613,8 @@ namespace Wordspace
             var levelTopics = catalog.Topics.Where(t => t.Level == level.Id).ToArray();
             var grammarList = GrammarEntry.All.Where(g => g.Level == level.Id).ToArray();
             bool passedBefore = progress.IsLevelExamPassed(level.Id);
-            int passRequired = (int)Math.Ceiling(levelTopics.Length * (Quiz.ExamPassPercent / 100.0));
+            int total = levelTopics.Length * Quiz.ExamPerTopic;
+            int passRequired = (int)Math.Ceiling(total * (Quiz.ExamPassPercent / 100.0));
             int bonus = level.LessonPoints * 3;
             Action goBack = back ?? ShowOverview;
 
@@ -612,12 +636,9 @@ namespace Wordspace
             };
             var heading = Text("Краткое повторение перед контрольной", 30, null, true);
             heading.Margin = new Thickness(0, 10, 0, 0);
-            string goalText = nextLevel != null
-                ? "В работе " + levelTopics.Length + " заданий — по одному из каждой темы уровня " + level.Id +
-                  " в разных форматах. Набери минимум " + passRequired + " из " + levelTopics.Length +
-                  " (" + Quiz.ExamPassPercent + "%), чтобы открыть кнопку перехода на уровень " + nextLevel.Id + "."
-                : "В финальной работе " + levelTopics.Length + " заданий — по одному из каждой темы уровня C2. " +
-                  "Порог зачёта: " + passRequired + " из " + levelTopics.Length + " (" + Quiz.ExamPassPercent + "%).";
+            string goalText = total + " задания. По два слова из каждой темы и " + levelTopics.Length +
+                " предложений со словами из разных тем. Для зачёта нужно " + passRequired + " из " + total +
+                " (" + Quiz.ExamPassPercent + "%). Правильный ответ без подсказок закрепляет ключевое слово задания.";
             string bonusNote = passedBefore
                 ? "Экзамен уровня " + level.Id + " уже сдан ✓ — можешь повторить материал и закрепить результат."
                 : "Бонус за первую успешную сдачу: +" + PointsText(bonus) + ".";
@@ -777,7 +798,7 @@ namespace Wordspace
             var stack = Stack(Text(topInstruction, 13, Theme("Violet"), true), questionText);
             if (context)
             {
-                var translation = Caption(question.Word.ExampleTranslation, 0);
+                var translation = Caption(question.Translation, 0);
                 translation.Margin = new Thickness(0, 0, 0, 9);
                 stack.Children.Add(translation);
             }
@@ -1058,7 +1079,8 @@ namespace Wordspace
             string topicSuffix = quiz.IsLevelExam ? "  ·  " + question.Word.Topic.Title.ToUpperInvariant() : "";
             var stack = Stack(
                 Text("КОНСТРУКТОР ФРАЗ  ·  СОБЕРИ ПРЕДЛОЖЕНИЕ" + topicSuffix, 13, Accent("blue"), true),
-                Text(question.Word.ExampleTranslation, 23, null, true));
+                Text(question.Translation, 23, null, true));
+            if (question.Linked) stack.Children.Add(Caption("Тема A1 · " + question.Word.Topic.Link.root, 4));
             var hintLine = Caption("Ключевое слово: " + question.Word.Russian, 5);
             hintLine.Margin = new Thickness(0, 5, 0, 12);
             stack.Children.Add(hintLine);
@@ -1305,7 +1327,7 @@ namespace Wordspace
             if (!correct)
             {
                 headline = quiz.TimedOut ? "Время вышло" : "Правильный ответ";
-                detail = question.Format == Mode.SentenceBuilder ? question.Word.Example : meaning;
+                detail = question.Format == Mode.SentenceBuilder ? question.Example : meaning;
                 feedbackBg = Color("#482E3C");
             }
             else if (quiz.Match == AnswerMatch.Close)
@@ -1324,14 +1346,16 @@ namespace Wordspace
             {
                 string streakNote = quiz.Streak >= 3 && quiz.LastHintsUsed == 0 ? " · Серия x" + quiz.Streak : "";
                 headline = "Правильно · +" + PointsText(quiz.LastPoints) + streakNote + hintSuffix;
-                detail = question.Format == Mode.SentenceBuilder ? question.Word.Example : meaning;
+                detail = question.Format == Mode.SentenceBuilder ? question.Example : meaning;
                 feedbackBg = Color("#244238");
             }
 
             var fbContent = Stack(Text(headline, 16, null, true), Caption(detail, 3));
             if (question.Format != Mode.SentenceBuilder)
                 fbContent.Children.Add(Caption("Пример: " + question.Word.Example, 4));
-            var audioRow = Row(Sound(question.Word), ExampleSound(question.Word));
+            var audioRow = Row(Sound(question.Word), question.Linked
+                ? Button("Озвучить пример", () => voice.SpeakText(question.Example), "Action", "volume")
+                : ExampleSound(question.Word));
             audioRow.Margin = new Thickness(0, 8, 0, 0);
             ((FrameworkElement)audioRow.Children[0]).Margin = new Thickness(0, 0, 6, 0);
             fbContent.Children.Add(audioRow);
@@ -1448,12 +1472,15 @@ namespace Wordspace
             int totalPoints = quiz.Points + bonus;
             string bonusInfo = bonus > 0 ? " (включая +" + PointsText(bonus) + " за сдачу экзамена)" : "";
 
+            var levelWords = catalog.Words.Where(w => w.Topic.Level == levelId).ToArray();
+            string mastery = "Закреплено среди проверенных слов: " + quiz.Questions.Count(q => progress.IsMastered(q.Word)) +
+                " из " + quiz.Questions.Length + ". Всего на " + levelId + ": " + levelWords.Count(progress.IsMastered) + " из " + levelWords.Length + ".";
             if (quiz.ExamPassed)
             {
                 var heading = Text("Итоговая контрольная " + levelId + " сдана!", 26, Theme("Mint"), true);
                 heading.Margin = new Thickness(0, 8, 0, 0);
                 var results = Stack(Badge("trophy", "mint", 48), heading,
-                    Caption("Результат: " + quiz.Score + " из " + quiz.Questions.Length + " (" + quiz.ScorePercent + "%) · +" + PointsText(totalPoints) + bonusInfo + streakInfo));
+                    Caption("Результат: " + quiz.Score + " из " + quiz.Questions.Length + " (" + quiz.ScorePercent + "%) · +" + PointsText(totalPoints) + bonusInfo + streakInfo), Caption(mastery));
                 string congrats = nextLevel != null
                     ? "Отличная работа! Весь материал уровня " + levelId + " успешно повторен. Теперь открыт переход на уровень " + nextLevel.Id + " («" + nextLevel.Title + "»)."
                     : "Потрясающе! Ты прошёл все темы и сдал финальную контрольную максимального уровня C2!";
@@ -1496,7 +1523,7 @@ namespace Wordspace
             string failNote = "Результат: " + quiz.Score + " из " + quiz.Questions.Length + " (" + quiz.ScorePercent + "%). " +
                 "Для зачёта и открытия перехода" + (nextLevel != null ? " на уровень " + nextLevel.Id : "") +
                 " нужно минимум " + quiz.ExamPassRequired + " из " + quiz.Questions.Length + " (" + Quiz.ExamPassPercent + "%).";
-            var failStack = Stack(Badge("repeat", "peach", 48), failHeading, Caption(failNote));
+            var failStack = Stack(Badge("repeat", "peach", 48), failHeading, Caption(failNote), Caption(mastery));
             if (quiz.Mistakes.Count > 0)
             {
                 var mistakes = Text("Ошибки в контрольной", 16, Theme("Violet"), true);

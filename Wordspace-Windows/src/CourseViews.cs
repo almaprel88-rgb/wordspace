@@ -653,7 +653,7 @@ namespace Wordspace
                 if (unlocked)
                 {
                     Put(head, Text(lvl.Id + " · " + lvl.Title, 14, Accent(lvl.Theme), true), 0, 0);
-                    Put(head, Text(seen + "/" + lvlWords.Length, 12, Theme("Muted")), 0, 1);
+                    Put(head, Text("Пройдено " + seen + "/" + lvlWords.Length, 12, Theme("Muted")), 0, 1);
                     var meter = Meter(seen, Math.Max(1, lvlWords.Length), Accent(lvl.Theme), lvl.Id, 6);
                     meter.Margin = new Thickness(0, 7, 0, 0);
                     var tile = Button("", () =>

@@ -53,7 +53,7 @@ namespace Wordspace
 
         private readonly HttpClient http = new HttpClient
         {
-            BaseAddress = new Uri("https://wordspace-english-practice.almondbat4096.chatgpt.site/"),
+            BaseAddress = new Uri("https://wordspace.185-70-184-64.sslip.io/"),
             Timeout = TimeSpan.FromSeconds(14)
         };
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
@@ -120,9 +120,10 @@ namespace Wordspace
                 if (!free) throw new NicknameTakenException();
             }
             string levelId = level != null ? level.Id : "A1";
+            int safePoints = Math.Max(0, data.Points);
             using (var request = Create(HttpMethod.Put, data))
             {
-                request.Content = new StringContent(json.Serialize(new { name, level = levelId, points = data.Points }),
+                request.Content = new StringContent(json.Serialize(new { name, level = levelId, points = safePoints }),
                     Encoding.UTF8, "application/json");
                 using (var reply = await http.SendAsync(request))
                 {
@@ -159,6 +160,7 @@ namespace Wordspace
         private readonly RankingClient rankingClient = new RankingClient();
         private DispatcherTimer rankingSyncTimer;
         private bool rankingSyncBusy;
+        private string lastRankingSyncError = "";
         private string rankingSearch = "";
         private string rankingLevelFilter = "";
         private RankingPlayer[] cachedRankingPlayers;
@@ -277,8 +279,16 @@ namespace Wordspace
             try
             {
                 await rankingClient.Publish(progress.Data, progress.Data.RankingName, RankingLevel(), false);
+                lastRankingSyncError = "";
             }
-            catch (Exception) { }
+            catch (NicknameTakenException)
+            {
+                lastRankingSyncError = "taken";
+            }
+            catch (Exception)
+            {
+                lastRankingSyncError = "offline";
+            }
             finally { rankingSyncBusy = false; }
         }
 
@@ -710,7 +720,9 @@ namespace Wordspace
 
                 string myName = progress.Data.RankingName ?? "";
                 int total = players.Length;
-                totalLabel.Text = "Все игроки с приложением Wordspace · Участников: " + total + " · Автообновление включено";
+                totalLabel.Text = lastRankingSyncError == "taken"
+                    ? "Ник «" + myName + "» уже занят другим игроком — нажми «Сменить ник», чтобы синхронизироваться"
+                    : "Все игроки Wordspace · Участников: " + total + " · Сервер подключён";
 
                 int myIndex = -1;
                 for (int i = 0; i < players.Length; i++)
