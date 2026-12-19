@@ -1415,10 +1415,24 @@ a.ranking-self:hover { border-color: var(--mint); }
 }
 @media (max-width: 640px) {
   .shell { width: calc(100% - 24px); }
-  .header-inner { min-height: 58px; grid-template-columns: 1fr auto; padding-top: 8px; padding-bottom: 8px; gap: 8px; }
-  .brand { font-size: 1.24rem; gap: 7px; }
-  .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+  .download-bar { display: none; }
+  .topbar {
+    background: rgba(14, 16, 30, .72);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+  }
+  .header-inner { min-height: 54px; grid-template-columns: 1fr auto; padding-top: 6px; padding-bottom: 6px; gap: 8px; }
+  .brand { font-size: 1.2rem; gap: 8px; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 10px; }
+  .brand-mark svg { width: 18px; height: 18px; }
+  .header-stats { gap: 6px; }
+  .streak { padding: 5px 10px; font-size: .84rem; }
+  .avatar { width: 34px; height: 34px; }
+  .avatar[data-nav=progress] .rank-avatar { width: 30px; height: 30px; }
   .header-ranking span:last-child { display: none; }
+  .profile-summary { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .profile-summary > div { flex: 1 1 170px; min-width: 0; }
+  .profile-summary .button { width: 100%; justify-content: center; }
   .main-nav {
     position: fixed;
     left: 16px;
