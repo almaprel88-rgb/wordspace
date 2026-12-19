@@ -143,8 +143,9 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const rankingApiBase = window.location.hostname === 'wordspace-english-practice.almondbat4096.chatgpt.site'
-  ? '' : 'https://wordspace-english-practice.almondbat4096.chatgpt.site';
+const SITE_VERSION = '2.17.0';
+const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
+  ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
 
 function loadProgress() {
@@ -558,6 +559,7 @@ function scheduleRankingSync(delay = 2200) {
 }
 
 const EXAM_PASS_PERCENT = 75;
+const EXAM_PER_TOPIC = 3;
 
 function nextLevelMeta(levelId) {
   const idx = levelsMeta.findIndex(l => l.id === levelId);
@@ -676,11 +678,15 @@ function toggleFavorite(wordId) {
   return true;
 }
 
+function isMastered(word) {
+  return (progress.words[word.id]?.level || 0) >= 3;
+}
+
 function wordStatus(word) {
   const record = progress.words[word.id];
   if (!record) return 'new';
   if (record.due <= dayKey()) return 'due';
-  return record.level >= 3 ? 'mastered' : 'seen';
+  return isMastered(word) ? 'mastered' : 'seen';
 }
 
 function statusLabel(st) {
@@ -699,9 +705,10 @@ function rememberCard(word, hard) {
   recordActivity(previous ? 0 : 3);
 }
 
-function recordAnswer(word, correct, bonus = 0, hintsUsed = 0) {
+function recordAnswer(word, correct, bonus = 0, hintsUsed = 0, exam = false) {
   const previous = progress.words[word.id];
-  const level = correct ? Math.min((previous?.level || 0) + 1, intervals.length - 1) : 0;
+  let level = correct ? Math.min((previous?.level || 0) + 1, intervals.length - 1) : 0;
+  if (exam && correct && !hintsUsed) level = Math.max(3, level);
   progress.words[word.id] = { level, due: dayKey(intervals[level]), difficult: !correct };
   progress.answers++;
   if (correct) progress.correct++;
@@ -809,6 +816,7 @@ function topicTile(topic) {
   return `<a class="topic theme-${topic.theme}" href="#lesson/${topic.id}">
     <div class="topic-top">${icon(topic.icon, 'tile-icon')}<span class="level${completed ? ' done' : ''}">${completed ? '✓ Пройдено' : topic.level}</span></div>
     <h3>${esc(topic.title)}</h3><p>${esc(topic.description)}</p>
+    ${topic.link.previous ? `<small>Повторение A1 · ${esc(topic.link.root)}</small>` : ''}
     <div class="topic-foot">${meter(seen, topic.words.length, 'Просмотренные слова')}<span>${seen} / ${topic.words.length}</span></div>
   </a>`;
 }
@@ -838,8 +846,8 @@ function levelProgressionBannerHtml(curLevel, lvlTopics) {
   if (allDone) {
     const title = `Все темы ${curLevel} пройдены! Сдай итоговую контрольную`;
     const desc = nextLvl
-      ? `Кратко повтори материал всего уровня (${lvlTopics.length} заданий) и набери от ${EXAM_PASS_PERCENT}%, чтобы открыть переход на ${nextLvl.id}.`
-      : `Кратко повтори материал уровня C2 (${lvlTopics.length} заданий) и набери от ${EXAM_PASS_PERCENT}% для завершения курса.`;
+      ? `Кратко повтори материал всего уровня (${lvlTopics.length * EXAM_PER_TOPIC} задания) и набери от ${EXAM_PASS_PERCENT}%, чтобы открыть переход на ${nextLvl.id}.`
+      : `Кратко повтори материал уровня C2 (${lvlTopics.length * EXAM_PER_TOPIC} задания) и набери от ${EXAM_PASS_PERCENT}% для завершения курса.`;
     return `<section class="panel level-banner ready theme-yellow">
       <div class="level-banner-body">${icon('trophy', 'tile-icon')}<div><h3>${title}</h3><p>${desc}</p></div></div>
       <div class="level-banner-actions">
@@ -870,7 +878,7 @@ function overview() {
   const dayIndex = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
   const word = lvlWords[dayIndex % lvlWords.length] || words[0];
   const due = lvlWords.filter(w => wordStatus(w) === 'due').length;
-  const mastered = lvlWords.filter(w => wordStatus(w) === 'mastered').length;
+  const mastered = lvlWords.filter(isMastered).length;
   const startLabel = lvlWords.some(w => progress.words[w.id]) ? 'Продолжить урок' : 'Начать урок';
   const lead = firstIncomplete
     ? `<a class="button primary" href="#lesson/${firstIncomplete.id}">${icon('play')}${startLabel}</a>`
@@ -900,6 +908,7 @@ function overview() {
           <div>
             <h2 id="topics-title">Твой маршрут · ${curLevel}</h2>
             <p>Тем на уровне: ${lvlTopics.length} · Закреплено слов: ${mastered} из ${lvlWords.length}</p>
+            <p>Чтобы закрепить слово, ответь верно 3 раза подряд в тренировках или 1 раз без подсказок на итоговой.</p>
           </div>
           <a class="text-link" href="#dictionary">${icon('book')}Все слова · ${words.length}</a>
         </div>
@@ -933,7 +942,7 @@ function renderOverviewTopics() {
   const curLevel = levelMap.has(progress.level) ? progress.level : 'A1';
   const q = normalize(filters.topicSearch);
   const matching = topics.filter(t => t.level === curLevel && (
-    !q || normalize(t.title).includes(q) || normalize(t.description).includes(q) ||
+    !q || normalize(t.title).includes(q) || normalize(t.description).includes(q) || normalize(t.link.root).includes(q) ||
     t.words.some(w => normalize(w.en).includes(q) || normalize(w.ru).includes(q))
   ));
   grid.innerHTML = matching.length
@@ -1035,6 +1044,8 @@ function renderDictionaryResults() {
     if (filters.topic && word.topicId !== filters.topic) return false;
     if (filters.status === 'fav') {
       if (!isFavorite(word.id)) return false;
+    } else if (filters.status === 'mastered') {
+      if (!isMastered(word)) return false;
     } else if (filters.status !== 'all' && wordStatus(word) !== filters.status) {
       return false;
     }
@@ -1081,7 +1092,7 @@ function renderDictionaryResults() {
       <span class="translation">${esc(word.ru)}</span>
       <div class="word-meta">
         <span class="word-note">${topic.level} · ${esc(topic.title)}</span>
-        <span class="status-chip ${st}">${statusLabel(st)}</span>
+        <span class="status-chip ${st}">${statusLabel(st)}${['due', 'seen'].includes(st) ? (isMastered(word) ? ' · закреплено' : ` · ${progress.words[word.id].level || 0}/3`) : ''}</span>
       </div>
       <div class="word-row-actions">
         ${favButton(word.id)}
@@ -1211,12 +1222,18 @@ function renderLesson() {
   if (index >= queue.length) {
     const levelReadyForExam = !singleWord && isLevelLessonsComplete(topic.level) && !isLevelExamPassed(topic.level);
     const nextLvl = nextLevelMeta(topic.level);
+    const previous = topicById.get(topic.link.previous);
     const summaryText = levelReadyForExam
       ? `Карточки пройдены: ${queue.length}. Поздравляем — все темы уровня ${topic.level} завершены! Пройди итоговую контрольную с кратким повторением${nextLvl ? `, чтобы открыть переход на ${nextLvl.id}` : ''}:`
       : `Карточки пройдены: ${queue.length}. Выбери интерактивную тренировку, чтобы закрепить тему:`;
     content.innerHTML = sessionFrame(back, backLabel, topic.title, index, queue.length, `
       <section class="panel results theme-${levelReadyForExam ? 'yellow' : 'mint'}">${icon(levelReadyForExam ? 'trophy' : 'check', 'tile-icon')}<h2>${singleWord ? 'Карточка пройдена' : 'Урок завершён'}</h2>
         <p>${summaryText}</p>
+        ${singleWord ? '' : `<div>
+          <strong>Тема A1 · ${esc(topic.link.root)}</strong>
+          ${[previous, topic].filter(Boolean).map(t => `<p>${t.level} · ${esc(t.title)}<br>
+            <strong lang="en">${esc(t.link.en)}</strong><br>${esc(t.link.ru)}</p>`).join('')}
+        </div>`}
         <div class="session-actions">
           ${levelReadyForExam ? `<a class="button primary" href="#exam/${topic.level}">${icon('trophy')}Итоговая контрольная · ${topic.level}</a>` : ''}
           <a class="button ${levelReadyForExam ? 'secondary' : 'primary'}" href="#quiz/mixed/${topic.id}">${icon('bolt')}Контрольная</a>
@@ -1292,7 +1309,7 @@ function sentenceParts(sentence) {
   return String(sentence || '').trim().split(/\s+/).filter(Boolean);
 }
 
-function makeQuestions(queue, mode, scopePool) {
+function makeQuestions(queue, mode, scopePool, useLinks = false) {
   if (mode === 'matching') {
     const rounds = [];
     let offset = 0;
@@ -1316,7 +1333,10 @@ function makeQuestions(queue, mode, scopePool) {
     let format = isMixed ? mixedFormats[index % mixedFormats.length] : mode;
     const gap = gapFor(word);
     if (format === 'context' && !gap) format = 'to-en';
-    const sAnswer = sentenceParts(word.example);
+    const link = useLinks && topicById.get(word.topicId).link;
+    const linked = link && link.word === word.en;
+    if (linked) format = 'sentence';
+    const sAnswer = sentenceParts(linked ? link.en : word.example);
     if (format === 'sentence' && sAnswer.length < 3) format = 'scramble';
 
     let pool = word.topicId ? topicById.get(word.topicId).words.filter(w => w !== word) : [];
@@ -1324,7 +1344,7 @@ function makeQuestions(queue, mode, scopePool) {
     const distractors = shuffle(pool).slice(0, 3);
     const options = shuffle([word, ...distractors]);
 
-    const q = { word, format, options, gap };
+    const q = { word, format, options, gap, link: linked ? link : null };
     if (format === 'scramble') {
       q.answerTokens = scrambleParts(word.en);
       q.tokens = shuffleDistinct(q.answerTokens);
@@ -1350,7 +1370,8 @@ function showLevelExamIntro(levelId) {
   const lvlGrammar = grammarRules.filter(g => g.level === lvl.id);
   const allDone = isLevelLessonsComplete(lvl.id);
   const passedBefore = isLevelExamPassed(lvl.id);
-  const required = Math.ceil(lvlTopics.length * (EXAM_PASS_PERCENT / 100));
+  const total = lvlTopics.length * EXAM_PER_TOPIC;
+  const required = Math.ceil(total * (EXAM_PASS_PERCENT / 100));
 
   if (!allDone) {
     const doneCount = lvlTopics.filter(t => t.words.every(w => Boolean(progress.words[w.id]))).length;
@@ -1378,7 +1399,7 @@ function showLevelExamIntro(levelId) {
 
   const wordsHtml = lvlTopics.map(t => {
     const sample = t.words.find(w => progress.words[w.id]?.difficult || wordStatus(w) === 'due')
-      || t.words.find(w => wordStatus(w) !== 'mastered')
+      || t.words.find(w => !isMastered(w))
       || t.words[0];
     return `<div class="exam-word-item theme-${t.theme}">
       <div>
@@ -1390,9 +1411,7 @@ function showLevelExamIntro(levelId) {
     </div>`;
   }).join('');
 
-  const goalCopy = nextLvl
-    ? `В контрольной ${lvlTopics.length} заданий — по одному из каждой темы уровня ${lvl.id} в разных форматах. Набери минимум ${required} из ${lvlTopics.length} (${EXAM_PASS_PERCENT}%), чтобы открыть кнопку «Перейти на уровень ${nextLvl.id}».`
-    : `В финальной работе ${lvlTopics.length} заданий — по одному из каждой темы уровня C2. Порог зачёта: ${required} из ${lvlTopics.length} (${EXAM_PASS_PERCENT}%).`;
+  const goalCopy = `${total} задания. По два слова из каждой темы и ${lvlTopics.length} предложений со словами из разных тем. Для зачёта нужно ${required} из ${total} (${EXAM_PASS_PERCENT}%). Правильный ответ без подсказок закрепляет ключевое слово задания.`;
 
   content.innerHTML = `<div class="session exam-intro">
     <a class="text-link" href="#overview">К обзору</a>
@@ -1427,13 +1446,14 @@ function startLevelExam(levelId) {
   stopBlitz();
   const lvlTopics = shuffle(topics.filter(t => t.level === levelId));
   const levelWords = lvlTopics.flatMap(t => t.words);
-  const queue = lvlTopics.map(t => {
-    const priority = t.words.filter(w => progress.words[w.id]?.difficult || wordStatus(w) === 'due');
-    const unmastered = priority.length ? priority : t.words.filter(w => wordStatus(w) !== 'mastered');
-    const pool = unmastered.length ? unmastered : t.words;
-    return pool[Math.floor(Math.random() * pool.length)];
+  const priority = w => progress.words[w.id]?.difficult || wordStatus(w) === 'due' ? 0 : isMastered(w) ? 2 : 1;
+  const queue = lvlTopics.flatMap(t => {
+    const anchor = t.words.find(w => w.en === t.link.word);
+    const picks = shuffle(t.words.filter(w => w !== anchor))
+      .sort((a, b) => priority(a) - priority(b)).slice(0, EXAM_PER_TOPIC - 1);
+    return [...picks, anchor];
   });
-  const questions = makeQuestions(queue, 'level-exam', levelWords);
+  const questions = makeQuestions(shuffle(queue), 'level-exam', levelWords, true);
   session = {
     kind: 'quiz', mode: 'level-exam', topic: null, examLevelId: levelId,
     examBonusRecorded: false, examBonusXp: 0,
@@ -1479,8 +1499,10 @@ function startQuiz(mode, topic, repeatWords) {
   }
 
   const maxCount = mode === 'sprint' ? 5 : mode === 'matching' ? 15 : 12;
+  const useLinks = mode === 'mixed' && topic && !repeatWords;
+  if (useLinks) shuffled.sort((a, b) => Number(b.en === topic.link.word) - Number(a.en === topic.link.word));
   const queue = shuffled.slice(0, maxCount);
-  const questions = makeQuestions(queue, mode, scopePool);
+  const questions = makeQuestions(queue, mode, scopePool, useLinks);
 
   if (!questions.length || (mode === 'listen' && !audioAvailable)) {
     const title = mode === 'listen' && !audioAvailable ? 'Озвучка недоступна' : 'Нет слов для тренировки';
@@ -1533,6 +1555,8 @@ function renderQuiz() {
   if (index >= questions.length) {
     if (isExam) {
       const required = Math.ceil(questions.length * (EXAM_PASS_PERCENT / 100));
+      const levelWords = words.filter(w => w.level === examLevelId);
+      const mastery = `Закреплено среди проверенных слов: ${questions.filter(q => isMastered(q.word)).length} из ${questions.length}. Всего на ${examLevelId}: ${levelWords.filter(isMastered).length} из ${levelWords.length}.`;
       const passed = questions.length > 0 && score >= required;
       const percent = questions.length ? Math.round(score * 100 / questions.length) : 0;
       const nextLvl = nextLevelMeta(examLevelId);
@@ -1553,6 +1577,7 @@ function renderQuiz() {
           <section class="panel results exam-passed theme-mint">${icon('trophy', 'tile-icon')}
             <h2>Итоговая контрольная ${examLevelId} сдана!</h2>
             <p>Результат: ${score} из ${questions.length} (${percent}%) · +${totalXp} XP${bonusNote}${bestStreak >= 2 ? ` · Лучшая серия: x${bestStreak}` : ''}</p>
+            <p>${mastery}</p>
             <p style="color:var(--ink)">${congrats}</p>
             ${mistakes.length ? `<ul>${mistakes.map(w => `<li><strong lang="en">${esc(w.en)}</strong> — ${esc(w.ru)}</li>`).join('')}</ul>` : ''}
             <div class="session-actions">
@@ -1566,6 +1591,7 @@ function renderQuiz() {
       content.innerHTML = sessionFrame(back, backLabel, title, index, questions.length, `
         <section class="panel results theme-peach">${icon('repeat', 'tile-icon')}
           <h2>Итоговая контрольная пока не сдана</h2>
+          <p>${mastery}</p>
           <p>Результат: ${score} из ${questions.length} (${percent}%). Для зачёта и открытия перехода${nextLvl ? ` на уровень ${nextLvl.id}` : ''} нужно минимум ${required} из ${questions.length} (${EXAM_PASS_PERCENT}%).</p>
           ${mistakes.length ? `<ul>${mistakes.map(w => `<li><strong lang="en">${esc(w.en)}</strong> — ${esc(w.ru)}</li>`).join('')}</ul>` : ''}
           <div class="session-actions">
@@ -1637,12 +1663,12 @@ function feedbackHtml(q) {
     : answer.match === 'close' ? `Почти точно (опечатка) · +${answer.earned} XP${hintTag}`
     : `Правильно! · +${answer.earned} XP${hintTag}`;
   const mainLine = q.format === 'sentence'
-    ? `<span lang="en">${esc(word.example)}</span>`
+    ? `<span lang="en">${esc(q.link?.en ?? word.example)}</span>`
     : `<span lang="en">${esc(word.en)}</span> — ${esc(word.ru)}`;
   return `<div class="feedback${cls}" role="status">
     <strong>${head}</strong>${mainLine}
     ${q.format !== 'sentence' ? `<div class="feedback-example">Пример: <span lang="en">${esc(word.example)}</span></div>` : ''}
-    <div style="margin-top:8px;display:flex;gap:6px">${audioButton(word.en, 'Слово')}${audioButton(word.example, 'Пример')}</div>
+    <div style="margin-top:8px;display:flex;gap:6px">${audioButton(word.en, 'Слово')}${audioButton(q.link?.en ?? word.example, 'Пример')}</div>
   </div>
   <div class="session-actions"><button class="button primary" type="button" data-action="next-question">${index + 1 === questions.length ? 'Показать результат' : 'Следующий вопрос'}</button></div>`;
 }
@@ -1689,7 +1715,7 @@ function renderBuilder(q, back, backLabel, title) {
   const topicTag = session.examLevelId && q.word.topicId ? ` · ${topicById.get(q.word.topicId).title}` : '';
   const eyebrow = (isSentence ? 'Конструктор фраз · Собери предложение'
     : q.multiWord ? 'Собери выражение из частей' : 'Собери слово из букв') + topicTag;
-  const prompt = isSentence ? q.word.exampleRu : q.word.ru;
+  const prompt = isSentence ? (q.link?.ru ?? q.word.exampleRu) : q.word.ru;
   const trayHtml = pickedTokens.length
     ? pickedTokens.map((tokIdx, pos) => `<button type="button" class="tile-chip picked" data-action="unpick-token" data-pos="${pos}"${answer ? ' disabled' : ''}>${esc(q.tokens[tokIdx])}</button>`).join('')
     : `<span class="builder-empty">${isSentence ? 'Кликай по словам ниже, чтобы собрать предложение…' : 'Нажимай на плитки или печатай буквы на клавиатуре…'}</span>`;
@@ -1704,6 +1730,7 @@ function renderBuilder(q, back, backLabel, title) {
   content.innerHTML = sessionFrame(back, backLabel, title, index, questions.length, `
     <section class="panel question">
       <div class="eyebrow">${eyebrow}</div>
+      ${q.link ? `<p class="question-sub">Тема A1 · ${esc(q.link.root)}</p>` : ''}
       <h2>${esc(prompt)}</h2>
       ${isSentence ? `<p class="question-sub">Ключевое слово: ${esc(q.word.ru)}</p>` : ''}
       <div class="builder-tray">${trayHtml}</div>
@@ -1777,7 +1804,7 @@ function finalizeQuestion(q, correct, match, picked, timedOut = false) {
     session.streak = 0;
     if (!session.mistakes.includes(q.word)) session.mistakes.push(q.word);
   }
-  const earned = recordAnswer(q.word, correct, correct ? streakBonus() : 0, hintsUsed);
+  const earned = recordAnswer(q.word, correct, correct ? streakBonus() : 0, hintsUsed, Boolean(session.examLevelId));
   session.xpEarned += earned;
   session.answer = { picked, correct, match, earned, timedOut, hintsUsed };
   renderQuiz();
@@ -1838,7 +1865,7 @@ function submitBuilder() {
   if (!q || session.answer || !session.pickedTokens.length) return;
   const joinWithSpace = q.format === 'sentence' || q.multiWord;
   const assembled = session.pickedTokens.map(i => q.tokens[i]).join(joinWithSpace ? ' ' : '');
-  const expected = q.format === 'sentence' ? q.word.example : q.word.en;
+  const expected = q.format === 'sentence' ? (q.link?.en ?? q.word.example) : q.word.en;
   const correct = q.format === 'sentence'
     ? normalize(assembled) === normalize(expected)
     : normalize(assembled) === normalize(expected) || normalize(assembled).replace(/\s+/g, '') === expected.replace(/\s+/g, '').toLowerCase();
@@ -1869,7 +1896,7 @@ function applyBuilderHint() {
 
 function showProgress() {
   const studied = words.filter(word => progress.words[word.id]).length;
-  const mastered = words.filter(word => (progress.words[word.id]?.level || 0) >= 3).length;
+  const mastered = words.filter(isMastered).length;
   const accuracy = progress.answers ? `${Math.round(progress.correct * 100 / progress.answers)}%` : '—';
   const stats = [
     ['cards', 'mint', studied, 'Пройдено слов'],
@@ -1893,7 +1920,7 @@ function showProgress() {
     const prev = lvl.rank > 0 ? levelsMeta[lvl.rank - 1].id : '';
     const lvlWords = words.filter(w => w.level === lvl.id);
     const seen = lvlWords.filter(w => progress.words[w.id]).length;
-    const done = lvlWords.filter(w => wordStatus(w) === 'mastered').length;
+    const done = lvlWords.filter(isMastered).length;
     const examBadge = isLevelExamPassed(lvl.id) ? ' · ✓ Экзамен сдан' : '';
     if (!unlocked) {
       return `<button type="button" class="level-card locked" data-action="locked-level" data-level="${lvl.id}" data-prev="${prev}">
@@ -1903,7 +1930,7 @@ function showProgress() {
       </button>`;
     }
     return `<button type="button" class="level-card theme-${lvl.theme}" data-action="jump-level" data-level="${lvl.id}">
-      <div class="level-card-head"><strong>${lvl.id} · ${lvl.title}</strong><span>${seen}/${lvlWords.length}</span></div>
+      <div class="level-card-head"><strong>${lvl.id} · ${lvl.title}</strong><span>Пройдено ${seen}/${lvlWords.length}</span></div>
       ${meter(seen, lvlWords.length, lvl.id)}
       <small>Закреплено слов: ${done}${examBadge}</small>
     </button>`;
@@ -2797,6 +2824,45 @@ window.addEventListener('storage', event => {
     renderRoute({ focus: false });
   }
 });
+
+let manualUpdateBusy = false;
+async function performManualSiteUpdate() {
+  if (manualUpdateBusy) return;
+  manualUpdateBusy = true;
+  const btn = document.getElementById('site-update-btn');
+  if (btn) btn.classList.add('is-updating');
+  try {
+    if (progress.rankingName) {
+      try { await publishRankingScore(progress.rankingName, false); } catch { /* ignore */ }
+    }
+    const res = await fetch(`${rankingApiBase}/api/version?t=${Date.now()}`, { cache: 'no-store' });
+    const data = res.ok ? await res.json() : null;
+    if ('caches' in window) {
+      try {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      } catch { /* ignore */ }
+    }
+    if (data && data.version && data.version !== SITE_VERSION) {
+      toast(`Найдена версия ${data.version} — обновляем сайт…`);
+      window.setTimeout(() => {
+        const u = new URL(window.location.href);
+        u.searchParams.set('v', data.version + '-' + Date.now());
+        window.location.replace(u.toString());
+      }, 450);
+      return;
+    }
+    if (activeRoute === 'ranking') await loadRankingData();
+    toast(`Сайт обновлён · актуальная версия ${SITE_VERSION}`);
+  } catch {
+    toast('Не удалось проверить обновление сайта — проверь подключение к серверу.');
+  } finally {
+    manualUpdateBusy = false;
+    if (btn) btn.classList.remove('is-updating');
+  }
+}
+
+document.getElementById('site-update-btn')?.addEventListener('click', performManualSiteUpdate);
 
 for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = iconDrawing(element.dataset.icon);
 if (audioAvailable) window.speechSynthesis.getVoices();

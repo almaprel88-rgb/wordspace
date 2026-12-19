@@ -1,6 +1,7 @@
 window.wordspaceTopics = [
     {
         "id":  "restaurant_a1",
+        "link": {"word": "waiter", "en": "The waiter brings our dinner.", "ru": "Официант приносит наш ужин.", "root": "Заказ в ресторане", "previous": null},
         "title":  "Заказ в ресторане",
         "level":  "A1",
         "theme":  "peach",
@@ -107,6 +108,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "dating_a1",
+        "link": {"word": "lovely", "en": "Your sister has a lovely smile.", "ru": "У твоей сестры прекрасная улыбка.", "root": "Знакомства и комплименты", "previous": null},
         "title":  "Знакомства и комплименты",
         "level":  "A1",
         "theme":  "pink",
@@ -213,6 +215,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "restaurant_a2",
+        "link": {"word": "main course", "en": "My friend asked the waiter about the main course.", "ru": "Мой друг спросил официанта об основном блюде.", "root": "Заказ в ресторане", "previous": "restaurant_a1"},
         "title":  "В ресторане за границей",
         "level":  "A2",
         "theme":  "peach",
@@ -319,6 +322,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "flirt_a2",
+        "link": {"word": "compliment", "en": "Your lovely compliment made my friend happy.", "ru": "Твой милый комплимент обрадовал моего друга.", "root": "Знакомства и комплименты", "previous": "dating_a1"},
         "title":  "Свидание и флирт",
         "level":  "A2",
         "theme":  "pink",
@@ -425,6 +429,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "dining_b1",
+        "link": {"word": "signature dish", "en": "The waiter recommended their crispy signature dish as a main course.", "ru": "Официант посоветовал выбрать на основное их фирменное блюдо с хрустящей корочкой.", "root": "Заказ в ресторане", "previous": "restaurant_a2"},
         "title":  "Кафе, бары и рестораны",
         "level":  "B1",
         "theme":  "peach",
@@ -531,6 +536,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "abroad_b1",
+        "link": {"word": "boarding pass", "en": "The passenger lost her boarding pass at the airport before departure.", "ru": "Перед вылетом пассажирка потеряла посадочный талон в аэропорту.", "root": "Путешествия", "previous": "transport_a2"},
         "title":  "Перелёт и поездка за границу",
         "level":  "B1",
         "theme":  "blue",
@@ -637,6 +643,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "social_b1",
+        "link": {"word": "get along", "en": "A smile and a compliment can help you get along with a flatmate.", "ru": "Улыбка и комплимент помогут поладить с соседом по квартире.", "root": "Знакомства и комплименты", "previous": "flirt_a2"},
         "title":  "Друзья, тусовки и симпатия",
         "level":  "B1",
         "theme":  "pink",
@@ -743,6 +750,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "dining_b2",
+        "link": {"word": "tasting menu", "en": "We could barely afford the tasting menu featuring their signature dish and dessert.", "ru": "Мы едва могли позволить себе дегустационное меню с их фирменным блюдом и десертом.", "root": "Заказ в ресторане", "previous": "dining_b1"},
         "title":  "Рестораны и гастрономия",
         "level":  "B2",
         "theme":  "peach",
@@ -849,6 +857,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "travel_b2",
+        "link": {"word": "connecting flight", "en": "A device failure erased my boarding pass for the connecting flight.", "ru": "Из-за сбоя устройства пропал мой посадочный талон на стыковочный рейс.", "root": "Путешествия", "previous": "abroad_b1"},
         "title":  "Путешествия без стресса",
         "level":  "B2",
         "theme":  "blue",
@@ -955,6 +964,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "consultant_b2",
+        "link": {"word": "sold out", "en": "A contract clause guarantees a refund if the coat is sold out.", "ru": "Пункт договора гарантирует возврат денег, если пальто распроданы.", "root": "Одежда и цвета", "previous": "services"},
         "title":  "В магазине и с консультантом",
         "level":  "B2",
         "theme":  "mint",
@@ -1061,6 +1071,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "friends_flirt_b2",
+        "link": {"word": "break the ice", "en": "A smile can break the ice, but empathy helps people get along.", "ru": "Улыбка помогает снять неловкость, а эмпатия помогает людям ладить.", "root": "Знакомства и комплименты", "previous": "social_b1"},
         "title":  "Друзья, вечеринки и флирт",
         "level":  "B2",
         "theme":  "pink",
@@ -1167,6 +1178,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "travel_c1",
+        "link": {"word": "itinerary", "en": "The envoy revised her itinerary after missing a connecting flight.", "ru": "Посланница изменила маршрут, опоздав на стыковочный рейс.", "root": "Путешествия", "previous": "travel_b2"},
         "title":  "Путешествия и форс-мажоры",
         "level":  "C1",
         "theme":  "blue",
@@ -1273,6 +1285,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "service_c1",
+        "link": {"word": "attentive", "en": "The attentive waiter entertained us with witty banter between courses of the tasting menu.", "ru": "В перерывах между подачами дегустационного меню внимательный официант развлекал нас остроумными шутками.", "root": "Заказ в ресторане", "previous": "dining_b2"},
         "title":  "Сервис, рестораны и покупки",
         "level":  "C1",
         "theme":  "peach",
@@ -1379,6 +1392,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "social_flirt_c1",
+        "link": {"word": "banter", "en": "A smile and some witty banter helped the envoy break the ice.", "ru": "Улыбка и несколько остроумных шуток помогли посланнику снять напряжение.", "root": "Знакомства и комплименты", "previous": "friends_flirt_b2"},
         "title":  "Живое общение, юмор и флирт",
         "level":  "C1",
         "theme":  "pink",
@@ -1485,6 +1499,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "abroad_c2",
+        "link": {"word": "on the house", "en": "The attentive waiter offered us dessert on the house with a wry smile.", "ru": "Внимательный официант с ироничной улыбкой предложил нам десерт за счёт заведения.", "root": "Заказ в ресторане", "previous": "service_c1"},
         "title":  "За границей как свой",
         "level":  "C2",
         "theme":  "mint",
@@ -1591,6 +1606,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "charm_c2",
+        "link": {"word": "repartee", "en": "With a charming smile, she turned casual banter into a sublime display of repartee.", "ru": "С очаровательной улыбкой она превратила непринуждённую беседу в блестящий обмен остротами.", "root": "Знакомства и комплименты", "previous": "social_flirt_c1"},
         "title":  "Харизма, ирония и флирт",
         "level":  "C2",
         "theme":  "pink",
@@ -1697,6 +1713,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "basics",
+        "link": {"word": "please", "en": "Please open the window.", "ru": "Пожалуйста, открой окно.", "root": "Первые слова", "previous": null},
         "title":  "Первые слова",
         "level":  "A1",
         "theme":  "mint",
@@ -1803,6 +1820,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "food",
+        "link": {"word": "breakfast", "en": "I have bread for breakfast every morning.", "ru": "Каждое утро я ем хлеб на завтрак.", "root": "Еда и напитки", "previous": null},
         "title":  "Еда и напитки",
         "level":  "A1",
         "theme":  "peach",
@@ -1909,6 +1927,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "travel",
+        "link": {"word": "ticket", "en": "My ticket is on my phone.", "ru": "Мой билет в телефоне.", "root": "Путешествия", "previous": null},
         "title":  "Путешествия",
         "level":  "A1",
         "theme":  "violet",
@@ -2015,6 +2034,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "home",
+        "link": {"word": "kitchen", "en": "The cat is in the kitchen.", "ru": "Кошка на кухне.", "root": "Дом и быт", "previous": null},
         "title":  "Дом и быт",
         "level":  "A1",
         "theme":  "blue",
@@ -2121,6 +2141,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "people",
+        "link": {"word": "neighbor", "en": "Our neighbor gave the puppy a bowl of water.", "ru": "Наш сосед дал щенку миску воды.", "root": "Домашние питомцы", "previous": "pets_a1"},
         "title":  "Люди и эмоции",
         "level":  "A2",
         "theme":  "pink",
@@ -2227,6 +2248,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "work",
+        "link": {"word": "teacher", "en": "Our teacher gave my friend a book.", "ru": "Учитель дал моему другу книгу.", "root": "В классе", "previous": "classroom"},
         "title":  "Работа и учёба",
         "level":  "A2",
         "theme":  "yellow",
@@ -2333,6 +2355,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "shopping",
+        "link": {"word": "receipt", "en": "I left the receipt for my coat at reception.", "ru": "Я оставил чек за пальто на стойке регистрации.", "root": "Одежда и цвета", "previous": "clothes_a1"},
         "title":  "Покупки и одежда",
         "level":  "A2",
         "theme":  "peach",
@@ -2439,6 +2462,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "health",
+        "link": {"word": "doctor", "en": "The doctor checked my face after the workout.", "ru": "После тренировки врач осмотрел моё лицо.", "root": "Внешность и тело", "previous": "body_a1"},
         "title":  "Здоровье и самочувствие",
         "level":  "A2",
         "theme":  "pink",
@@ -2545,6 +2569,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "plans",
+        "link": {"word": "arrange", "en": "Could you arrange an interview after the evening concert?", "ru": "Ты можешь организовать интервью после вечернего концерта?", "root": "Мой день", "previous": "leisure"},
         "title":  "Планы и привычки",
         "level":  "B1",
         "theme":  "mint",
@@ -2651,6 +2676,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "worktalk",
+        "link": {"word": "confirm", "en": "Please confirm the date of the birthday party with my father and my flatmate.", "ru": "Пожалуйста, уточни дату вечеринки в честь дня рождения у папы и моего соседа по квартире.", "root": "Семейный альбом", "previous": "holidays_a2"},
         "title":  "Общение на работе",
         "level":  "B1",
         "theme":  "violet",
@@ -2757,6 +2783,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "environment",
+        "link": {"word": "waste", "en": "My neighbor asked the landlord to keep the puppy away from food waste.", "ru": "Мой сосед попросил хозяина квартиры не подпускать щенка к пищевым отходам.", "root": "Домашние питомцы", "previous": "people"},
         "title":  "Город и экология",
         "level":  "B1",
         "theme":  "blue",
@@ -2863,6 +2890,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "stories",
+        "link": {"word": "scene", "en": "The actor needed a camera and a tripod to film the final scene.", "ru": "Актёру понадобились камера и штатив для съёмки последней сцены.", "root": "Хобби и игры", "previous": "cinema_a2"},
         "title":  "Истории и медиа",
         "level":  "B1",
         "theme":  "yellow",
@@ -2969,6 +2997,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "discussion",
+        "link": {"word": "perspective", "en": "I take notes in my notebook to capture each stakeholder’s perspective.", "ru": "Я делаю записи в блокноте, чтобы зафиксировать мнение каждого участника проекта.", "root": "В классе", "previous": "learning"},
         "title":  "Мнения и дискуссии",
         "level":  "B2",
         "theme":  "violet",
@@ -3075,6 +3104,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "evidence",
+        "link": {"word": "evidence", "en": "We cannot assume that this breakfast ingredient is safe without evidence.", "ru": "Без доказательств нельзя считать этот ингредиент завтрака безопасным.", "root": "Еда и напитки", "previous": "cooking_b1"},
         "title":  "Данные и исследования",
         "level":  "B2",
         "theme":  "blue",
@@ -3181,6 +3211,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "negotiation",
+        "link": {"word": "budget", "en": "We had to arrange a compromise to keep the evening concert within budget.", "ru": "Пришлось договориться о компромиссе, чтобы уложиться в бюджет вечернего концерта.", "root": "Мой день", "previous": "plans"},
         "title":  "Переговоры и проекты",
         "level":  "B2",
         "theme":  "peach",
@@ -3287,6 +3318,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "digital",
+        "link": {"word": "backup", "en": "We made a backup of the classroom interview for the exhibition.", "ru": "Мы сделали резервную копию записанного в классе интервью для выставки.", "root": "Школа и учёба", "previous": "career_b1"},
         "title":  "Технологии и цифровая среда",
         "level":  "B2",
         "theme":  "mint",
@@ -3393,6 +3425,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "argument",
+        "link": {"word": "substantiate", "en": "We need robust evidence to substantiate the claims about this ingredient in milk.", "ru": "Чтобы обосновать утверждения об этом компоненте молока, нужны надёжные доказательства.", "root": "Еда и напитки", "previous": "evidence"},
         "title":  "Убедительная аргументация",
         "level":  "C1",
         "theme":  "violet",
@@ -3499,6 +3532,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "policy",
+        "link": {"word": "incentive", "en": "Once the blue coat sold out, inflation gave retailers an incentive to raise prices.", "ru": "Когда синие пальто раскупили, инфляция подтолкнула продавцов повысить цены.", "root": "Одежда и цвета", "previous": "consultant_b2"},
         "title":  "Общество и политика",
         "level":  "C1",
         "theme":  "blue",
@@ -3605,6 +3639,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "editorial",
+        "link": {"word": "convey", "en": "To convey her perspective, the teacher read a compelling narrative aloud.", "ru": "Чтобы донести свою точку зрения, учительница прочитала вслух увлекательный рассказ.", "root": "В классе", "previous": "discussion"},
         "title":  "Точный письменный стиль",
         "level":  "C1",
         "theme":  "mint",
@@ -3711,6 +3746,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "figurative",
+        "link": {"word": "get the ball rolling", "en": "To get the ball rolling, my father asked the concierge to clarify the party arrangements.", "ru": "Для начала отец попросил консьержа уточнить детали вечеринки.", "root": "Семейный альбом", "previous": "teamwork"},
         "title":  "Образная речь",
         "level":  "C1",
         "theme":  "pink",
@@ -3817,6 +3853,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "nuance",
+        "link": {"word": "tendentious", "en": "The tendentious article portrayed the incentive to buy a coat as a form of altruism.", "ru": "В предвзятой статье стимул купить пальто представили как проявление альтруизма.", "root": "Одежда и цвета", "previous": "policy"},
         "title":  "Нюансы и оттенки",
         "level":  "C2",
         "theme":  "violet",
@@ -3923,6 +3960,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "critical",
+        "link": {"word": "refute", "en": "The chef could neither substantiate nor refute the spurious claim about the soup.", "ru": "Повар не смог ни обосновать, ни опровергнуть ложное утверждение о супе.", "root": "Еда и напитки", "previous": "argument"},
         "title":  "Критика и точные глаголы",
         "level":  "C2",
         "theme":  "blue",
@@ -4029,6 +4067,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "register",
+        "link": {"word": "cursory", "en": "Even a cursory glance at the redevelopment plans today confirmed our reservations.", "ru": "Сегодня даже беглый взгляд на планы реконструкции подтвердил наши опасения.", "root": "Первые слова", "previous": "places"},
         "title":  "Регистр и официальный тон",
         "level":  "C2",
         "theme":  "mint",
@@ -4135,6 +4174,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "idiomatic",
+        "link": {"word": "move the goalposts", "en": "My father tried to get the ball rolling, but the host chose to move the goalposts and prolong the impasse.", "ru": "Отец попытался сдвинуть дело с места, но хозяин решил изменить условия и затянуть спор.", "root": "Семейный альбом", "previous": "figurative"},
         "title":  "Идиомы высокого уровня",
         "level":  "C2",
         "theme":  "yellow",
@@ -4241,6 +4281,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "classroom",
+        "link": {"word": "book", "en": "My book is on the kitchen table.", "ru": "Моя книга на кухонном столе.", "root": "В классе", "previous": null},
         "title":  "В классе",
         "level":  "A1",
         "theme":  "blue",
@@ -4347,6 +4388,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "clock",
+        "link": {"word": "evening", "en": "I play the piano every evening.", "ru": "Я играю на пианино каждый вечер.", "root": "Мой день", "previous": null},
         "title":  "Мой день",
         "level":  "A1",
         "theme":  "yellow",
@@ -4453,6 +4495,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "outside",
+        "link": {"word": "rain", "en": "The dog likes the rain.", "ru": "Собаке нравится дождь.", "root": "За окном", "previous": null},
         "title":  "За окном",
         "level":  "A1",
         "theme":  "mint",
@@ -4559,6 +4602,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "family",
+        "link": {"word": "father", "en": "My father works at the hospital.", "ru": "Мой отец работает в больнице.", "root": "Семейный альбом", "previous": null},
         "title":  "Семейный альбом",
         "level":  "A1",
         "theme":  "pink",
@@ -4665,6 +4709,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "directions",
+        "link": {"word": "corner", "en": "Please turn left at the corner by the pharmacy.", "ru": "Пожалуйста, поверни налево на углу у аптеки.", "root": "Первые слова", "previous": "basics"},
         "title":  "Как пройти?",
         "level":  "A2",
         "theme":  "blue",
@@ -4771,6 +4816,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "kitchen",
+        "link": {"word": "recipe", "en": "My friend has a new recipe for breakfast.", "ru": "У моего друга есть новый рецепт завтрака.", "root": "Еда и напитки", "previous": "food"},
         "title":  "Готовим вместе",
         "level":  "A2",
         "theme":  "peach",
@@ -4877,6 +4923,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "leisure",
+        "link": {"word": "concert", "en": "We went to a concert after our evening workout.", "ru": "После вечерней тренировки мы пошли на концерт.", "root": "Мой день", "previous": "clock"},
         "title":  "Свободный вечер",
         "level":  "A2",
         "theme":  "violet",
@@ -4983,6 +5030,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "staying",
+        "link": {"word": "guest", "en": "A guest left a present in the hotel kitchen.", "ru": "Гость оставил подарок на кухне отеля.", "root": "Дом и быт", "previous": "home"},
         "title":  "В гостинице",
         "level":  "A2",
         "theme":  "mint",
@@ -5089,6 +5137,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "renting",
+        "link": {"word": "landlord", "en": "The landlord asked each guest to confirm the room number.", "ru": "Хозяин попросил каждого гостя подтвердить номер комнаты.", "root": "Дом и быт", "previous": "staying"},
         "title":  "Снимаем квартиру",
         "level":  "B1",
         "theme":  "blue",
@@ -5195,6 +5244,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "connections",
+        "link": {"word": "platform", "en": "Please turn the corner and follow the crowded path to the platform.", "ru": "Пожалуйста, сверни за угол и иди по людной дорожке к платформе.", "root": "Первые слова", "previous": "directions"},
         "title":  "Пересадки в пути",
         "level":  "B1",
         "theme":  "violet",
@@ -5301,6 +5351,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "services",
+        "link": {"word": "refund", "en": "The article explains how to get a refund for a coat without a receipt.", "ru": "В статье объясняют, как вернуть деньги за пальто без чека.", "root": "Одежда и цвета", "previous": "shopping"},
         "title":  "Возврат и обмен",
         "level":  "B1",
         "theme":  "peach",
@@ -5407,6 +5458,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "learning",
+        "link": {"word": "take notes", "en": "Our teacher suggested we take notes in a notebook during the interview.", "ru": "Учитель предложил нам делать записи в блокноте во время интервью.", "root": "В классе", "previous": "work"},
         "title":  "Как мы учимся",
         "level":  "B1",
         "theme":  "mint",
@@ -5513,6 +5565,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "finance",
+        "link": {"word": "savings", "en": "I used my savings to buy a treadmill while the shop had it in stock.", "ru": "Я потратил сбережения на беговую дорожку, пока она была в наличии в магазине.", "root": "Места в городе", "previous": "fitness_b1"},
         "title":  "Личные финансы",
         "level":  "B2",
         "theme":  "yellow",
@@ -5619,6 +5672,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "arts",
+        "link": {"word": "exhibition", "en": "The exhibition features a striking scene from a movie about endangered species.", "ru": "На выставке показана впечатляющая сцена из фильма об исчезающих видах.", "root": "Хобби и игры", "previous": "stories"},
         "title":  "Искусство и впечатления",
         "level":  "B2",
         "theme":  "pink",
@@ -5725,6 +5779,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "teamwork",
+        "link": {"word": "clarify", "en": "My sister asked us to clarify the budget before we confirm the party booking.", "ru": "Сестра попросила уточнить бюджет, прежде чем мы подтвердим бронирование для вечеринки.", "root": "Семейный альбом", "previous": "worktalk"},
         "title":  "Разногласия в команде",
         "level":  "B2",
         "theme":  "violet",
@@ -5831,6 +5886,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "nature",
+        "link": {"word": "habitat", "en": "The survey revealed how plastic waste affects the habitat of the wild parrot.", "ru": "Исследование показало, как пластиковые отходы влияют на среду обитания дикого попугая.", "root": "Домашние питомцы", "previous": "environment"},
         "title":  "Природа и ресурсы",
         "level":  "B2",
         "theme":  "mint",
@@ -5937,6 +5993,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "research",
+        "link": {"word": "replicate", "en": "We cannot replicate the finding about rain on the exoplanet without knowing the provenance of the data.", "ru": "Мы не сможем воспроизвести результат исследования дождя на экзопланете, не зная происхождения данных.", "root": "За окном", "previous": "astronomy_b2"},
         "title":  "Как устроено исследование",
         "level":  "C1",
         "theme":  "blue",
@@ -6043,6 +6100,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "organisation",
+        "link": {"word": "delegate", "en": "With the evening concert budget shrinking, we had to delegate more tasks to the coalition.", "ru": "Поскольку бюджет вечернего концерта сокращался, нам пришлось передать коалиции больше задач.", "root": "Мой день", "previous": "negotiation"},
         "title":  "Перемены в организации",
         "level":  "C1",
         "theme":  "peach",
@@ -6149,6 +6207,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "oral",
+        "link": {"word": "address", "en": "The summit will address the impact of urban sprawl on parrot habitat.", "ru": "На саммите обсудят влияние разрастания городов на среду обитания попугаев.", "root": "Домашние питомцы", "previous": "nature"},
         "title":  "Выступление и вопросы",
         "level":  "C1",
         "theme":  "pink",
@@ -6255,6 +6314,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "places",
+        "link": {"word": "redevelopment", "en": "The proposed redevelopment would overhaul the station layout to help passengers.", "ru": "Предложенная реконструкция полностью изменила бы планировку вокзала для удобства пассажиров.", "root": "Первые слова", "previous": "architecture_b2"},
         "title":  "Городская среда",
         "level":  "C1",
         "theme":  "mint",
@@ -6361,6 +6421,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "literary",
+        "link": {"word": "allusion", "en": "A wry allusion to the actor’s first movie lends the narrative a touch of hyperbole.", "ru": "Ироничный намёк на первый фильм актёра придаёт рассказу оттенок преувеличения.", "root": "Хобби и игры", "previous": "culture_c1"},
         "title":  "Читаем между строк",
         "level":  "C2",
         "theme":  "pink",
@@ -6467,6 +6528,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "judgement",
+        "link": {"word": "tenable", "en": "No theory about rain on that planet remains tenable unless we can replicate the findings and refute objections.", "ru": "Теория о дожде на той планете несостоятельна, пока мы не сможем воспроизвести результаты и опровергнуть возражения.", "root": "За окном", "previous": "research"},
         "title":  "Точность суждения",
         "level":  "C2",
         "theme":  "blue",
@@ -6573,6 +6635,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "diplomacy",
+        "link": {"word": "impasse", "en": "The evening concert organisers reached an impasse over whether to delegate the onerous task.", "ru": "Организаторы вечернего концерта зашли в тупик, решая, стоит ли поручить кому-то обременительную задачу.", "root": "Мой день", "previous": "organisation"},
         "title":  "Дипломатичная речь",
         "level":  "C2",
         "theme":  "violet",
@@ -6679,6 +6742,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "turnsofphrase",
+        "link": {"word": "at odds with", "en": "The flight itinerary in his affidavit was at odds with the airline records.", "ru": "Маршрут перелёта в его письменных показаниях противоречил данным авиакомпании.", "root": "Путешествия", "previous": "travel_c1"},
         "title":  "Устойчивые обороты в контексте",
         "level":  "C2",
         "theme":  "yellow",
@@ -6785,6 +6849,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "hobbies_a1",
+        "link": {"word": "guitar", "en": "My brother plays the guitar.", "ru": "Мой брат играет на гитаре.", "root": "Хобби и игры", "previous": null},
         "title":  "Хобби и игры",
         "level":  "A1",
         "theme":  "violet",
@@ -6891,6 +6956,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "animals_a1",
+        "link": {"word": "bird", "en": "A bird is at my window.", "ru": "У моего окна птица.", "root": "Животные и питомцы", "previous": null},
         "title":  "Животные и питомцы",
         "level":  "A1",
         "theme":  "mint",
@@ -6997,6 +7063,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "city_a1",
+        "link": {"word": "street", "en": "My sister lives on this street.", "ru": "Моя сестра живёт на этой улице.", "root": "Места в городе", "previous": null},
         "title":  "Места в городе",
         "level":  "A1",
         "theme":  "blue",
@@ -7103,6 +7170,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "clothes_a1",
+        "link": {"word": "coat", "en": "My coat is behind the door.", "ru": "Моё пальто за дверью.", "root": "Одежда и цвета", "previous": null},
         "title":  "Одежда и цвета",
         "level":  "A1",
         "theme":  "peach",
@@ -7209,6 +7277,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "body_a1",
+        "link": {"word": "face", "en": "The sun is on my face.", "ru": "Солнце светит мне в лицо.", "root": "Внешность и тело", "previous": null},
         "title":  "Внешность и тело",
         "level":  "A1",
         "theme":  "pink",
@@ -7315,6 +7384,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "tech_a1",
+        "link": {"word": "message", "en": "I have a message from my mother.", "ru": "У меня сообщение от мамы.", "root": "Телефон и интернет", "previous": null},
         "title":  "Телефон и интернет",
         "level":  "A1",
         "theme":  "yellow",
@@ -7421,6 +7491,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "sports_a2",
+        "link": {"word": "gym", "en": "The gym is opposite the school on our street.", "ru": "Спортзал напротив школы на нашей улице.", "root": "Места в городе", "previous": "city_a1"},
         "title":  "Спорт и фитнес",
         "level":  "A2",
         "theme":  "mint",
@@ -7527,6 +7598,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "weather_a2",
+        "link": {"word": "forecast", "en": "The forecast says we may have rain on my birthday.", "ru": "По прогнозу в мой день рождения возможен дождь.", "root": "За окном", "previous": "outside"},
         "title":  "Погода и сезоны",
         "level":  "A2",
         "theme":  "blue",
@@ -7633,6 +7705,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "cinema_a2",
+        "link": {"word": "actor", "en": "The actor played the guitar at the premiere.", "ru": "Актёр играл на гитаре на премьере.", "root": "Хобби и игры", "previous": "hobbies_a1"},
         "title":  "Кино и музыка",
         "level":  "A2",
         "theme":  "pink",
@@ -7739,6 +7812,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "transport_a2",
+        "link": {"word": "passenger", "en": "Each passenger must show a ticket at the bridge.", "ru": "У моста каждый пассажир должен показать билет.", "root": "Путешествия", "previous": "travel"},
         "title":  "Транспорт и дорога",
         "level":  "A2",
         "theme":  "violet",
@@ -7845,6 +7919,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "holidays_a2",
+        "link": {"word": "birthday", "en": "My father got a tablet for his birthday.", "ru": "Папе подарили планшет на день рождения.", "root": "Семейный альбом", "previous": "family"},
         "title":  "Праздники и подарки",
         "level":  "A2",
         "theme":  "peach",
@@ -7951,6 +8026,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "gadgets_a2",
+        "link": {"word": "tablet", "en": "I read your message on my tablet after the lesson.", "ru": "Я прочитал твоё сообщение на планшете после урока.", "root": "Телефон и интернет", "previous": "tech_a1"},
         "title":  "Гаджеты и приложения",
         "level":  "A2",
         "theme":  "yellow",
@@ -8057,6 +8133,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "career_b1",
+        "link": {"word": "interview", "en": "I had to arrange a classroom interview before the premiere.", "ru": "Мне пришлось организовать интервью в классе до премьеры.", "root": "Школа и учёба", "previous": "stage_a2"},
         "title":  "Карьера и собеседование",
         "level":  "B1",
         "theme":  "yellow",
@@ -8163,6 +8240,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "wellness_b1",
+        "link": {"word": "insomnia", "en": "My doctor says young people with insomnia should avoid caffeine.", "ru": "Мой врач говорит, что молодым людям с бессонницей лучше избегать кофеина.", "root": "Внешность и тело", "previous": "health"},
         "title":  "Сон, стресс и привычки",
         "level":  "B1",
         "theme":  "mint",
@@ -8269,6 +8347,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "cooking_b1",
+        "link": {"word": "ingredient", "en": "The article left out a key ingredient in the soup recipe.", "ru": "В статье пропустили важный ингредиент рецепта супа.", "root": "Еда и напитки", "previous": "kitchen"},
         "title":  "Кулинария и рецепты",
         "level":  "B1",
         "theme":  "peach",
@@ -8375,6 +8454,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "science_b1",
+        "link": {"word": "telescope", "en": "Despite the forecast of rain we set up the telescope on a tripod.", "ru": "Несмотря на прогноз дождя, мы установили телескоп на штатив.", "root": "За окном", "previous": "weather_a2"},
         "title":  "Наука и космос",
         "level":  "B1",
         "theme":  "blue",
@@ -8481,6 +8561,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "internet_b1",
+        "link": {"word": "scam", "en": "A subscriber sent a complaint about an online scam involving a free tablet.", "ru": "Подписчик пожаловался на интернет-мошенничество с бесплатным планшетом.", "root": "Телефон и интернет", "previous": "gadgets_a2"},
         "title":  "Соцсети и безопасность",
         "level":  "B1",
         "theme":  "violet",
@@ -8587,6 +8668,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "psychology_b2",
+        "link": {"word": "resilience", "en": "The survey linked insomnia to lower emotional resilience in young adults.", "ru": "Опрос выявил связь бессонницы со сниженной эмоциональной устойчивостью у молодых людей.", "root": "Внешность и тело", "previous": "wellness_b1"},
         "title":  "Психология и мотивация",
         "level":  "B2",
         "theme":  "pink",
@@ -8693,6 +8775,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "startups_b2",
+        "link": {"word": "prototype", "en": "The prototype of our tripod for bird photography was already over budget.", "ru": "Прототип нашего штатива для съёмки птиц уже обошёлся дороже запланированного.", "root": "Животные и питомцы", "previous": "photography_b1"},
         "title":  "Стартапы и продукт",
         "level":  "B2",
         "theme":  "violet",
@@ -8799,6 +8882,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "law_b2",
+        "link": {"word": "clause", "en": "The landlord agreed to negotiate a clause limiting our liability for damage to the kitchen.", "ru": "Арендодатель согласился обсудить пункт, ограничивающий нашу ответственность за ущерб кухне.", "root": "Дом и быт", "previous": "renting"},
         "title":  "Право и контракты",
         "level":  "B2",
         "theme":  "blue",
@@ -8905,6 +8989,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "architecture_b2",
+        "link": {"word": "layout", "en": "The station layout makes it hard to find help on the platform during an outage.", "ru": "Из-за планировки вокзала при отключении электричества сложно найти помощь на платформе.", "root": "Первые слова", "previous": "connections"},
         "title":  "Дизайн и архитектура",
         "level":  "B2",
         "theme":  "peach",
@@ -9011,6 +9096,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "economics_c1",
+        "link": {"word": "inflation", "en": "As inflation eroded our savings, the gym on our street applied for a subsidy.", "ru": "Пока инфляция обесценивала наши сбережения, спортзал на нашей улице подал заявку на субсидию.", "root": "Места в городе", "previous": "finance"},
         "title":  "Экономика и рынки",
         "level":  "C1",
         "theme":  "yellow",
@@ -9117,6 +9203,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "ai_ethics_c1",
+        "link": {"word": "surveillance", "en": "The envoy warned that malware could enable covert phone surveillance.", "ru": "Посланник предупредил, что вредоносные программы позволяют тайно следить за телефоном.", "root": "Телефон и интернет", "previous": "cybersecurity_b2"},
         "title":  "ИИ и цифровая этика",
         "level":  "C1",
         "theme":  "blue",
@@ -9223,6 +9310,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "culture_c1",
+        "link": {"word": "narrative", "en": "The exhibition used a witty narrative to explore the history of movie music.", "ru": "С помощью остроумного повествования выставка раскрывала историю киномузыки.", "root": "Хобби и игры", "previous": "arts"},
         "title":  "Культура и кинокритика",
         "level":  "C1",
         "theme":  "pink",
@@ -9329,6 +9417,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "leadership_c1",
+        "link": {"word": "foresight", "en": "Our team had the foresight to test the prototype before the bird survey itinerary was finalised.", "ru": "Наша команда предусмотрительно испытала прототип до утверждения маршрута экспедиции по изучению птиц.", "root": "Животные и питомцы", "previous": "startups_b2"},
         "title":  "Лидерство и стратегия",
         "level":  "C1",
         "theme":  "mint",
@@ -9435,6 +9524,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "medicine_c1",
+        "link": {"word": "clinical trial", "en": "Our clinical trial used a robust measure of resilience in young adults.", "ru": "В нашем клиническом испытании использовали надёжный показатель психологической устойчивости молодых людей.", "root": "Внешность и тело", "previous": "psychology_b2"},
         "title":  "Медицина и биотехнологии",
         "level":  "C1",
         "theme":  "violet",
@@ -9541,6 +9631,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "philosophy_c2",
+        "link": {"word": "dichotomy", "en": "The clinical trial exposed a spurious dichotomy between physical and mental health in young adults.", "ru": "Клиническое испытание выявило ложное противопоставление физического и психического здоровья молодых людей.", "root": "Внешность и тело", "previous": "medicine_c1"},
         "title":  "Философия и парадоксы",
         "level":  "C2",
         "theme":  "violet",
@@ -9647,6 +9738,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "rhetoric_c2",
+        "link": {"word": "hyperbole", "en": "To call the cortex a perfect archive of classroom memories is hyperbole, not a tenable hypothesis.", "ru": "Называть кору мозга идеальным архивом воспоминаний об уроках — преувеличение, а не обоснованная гипотеза.", "root": "Школа и учёба", "previous": "neuroscience_c1"},
         "title":  "Риторика и полемика",
         "level":  "C2",
         "theme":  "pink",
@@ -9753,6 +9845,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "geopolitics_c2",
+        "link": {"word": "sovereignty", "en": "Despite reservations about sovereignty, both sides returned to the table to ratify the treaty.", "ru": "Несмотря на опасения за суверенитет, обе стороны вернулись за стол переговоров, чтобы ратифицировать договор.", "root": "Дом и быт", "previous": "diplomacy_c1"},
         "title":  "Международное право и власть",
         "level":  "C2",
         "theme":  "blue",
@@ -9859,6 +9952,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "aesthetics_c2",
+        "link": {"word": "ephemeral", "en": "The photographer had the foresight to capture the ephemeral light in a poignant portrait of a wounded bird.", "ru": "Фотограф предусмотрительно поймал мимолётный свет для трогательного портрета раненой птицы.", "root": "Животные и питомцы", "previous": "leadership_c1"},
         "title":  "Эстетика и тонкий вкус",
         "level":  "C2",
         "theme":  "peach",
@@ -9965,6 +10059,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "behavioural_c2",
+        "link": {"word": "loss aversion", "en": "Despite inflation, loss aversion made clients at our bank reticent about changing accounts.", "ru": "Несмотря на инфляцию, из-за страха потерь клиенты нашего банка неохотно обсуждали смену счёта.", "root": "Места в городе", "previous": "economics_c1"},
         "title":  "Поведенческая наука",
         "level":  "C2",
         "theme":  "mint",
@@ -10071,6 +10166,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "proverbs_c2",
+        "link": {"word": "litmus test", "en": "How we address the loss of parrot habitat will be a litmus test of multilateral cooperation.", "ru": "Наши действия в ответ на утрату среды обитания попугаев станут проверкой многостороннего сотрудничества.", "root": "Домашние питомцы", "previous": "oral"},
         "title":  "Редкие метафоры и идиомы",
         "level":  "C2",
         "theme":  "yellow",
@@ -10177,6 +10273,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "pets_a1",
+        "link": {"word": "puppy", "en": "The puppy is under my desk.", "ru": "Щенок под моей партой.", "root": "Домашние питомцы", "previous": null},
         "title":  "Домашние питомцы",
         "level":  "A1",
         "theme":  "mint",
@@ -10283,6 +10380,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "school_a1",
+        "link": {"word": "pencil case", "en": "My pen is in my pencil case.", "ru": "Моя ручка в пенале.", "root": "Школа и учёба", "previous": null},
         "title":  "Школа и учёба",
         "level":  "A1",
         "theme":  "blue",
@@ -10389,6 +10487,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "camping_a2",
+        "link": {"word": "tent", "en": "A bird flew into our tent during the storm.", "ru": "Во время бури птица залетела в нашу палатку.", "root": "Животные и питомцы", "previous": "animals_a1"},
         "title":  "Поход и кемпинг",
         "level":  "A2",
         "theme":  "mint",
@@ -10495,6 +10594,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "stage_a2",
+        "link": {"word": "premiere", "en": "I got a pencil case as a present at the premiere.", "ru": "На премьере мне подарили пенал.", "root": "Школа и учёба", "previous": "school_a1"},
         "title":  "Кино и театр",
         "level":  "A2",
         "theme":  "pink",
@@ -10601,6 +10701,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "fitness_b1",
+        "link": {"word": "treadmill", "en": "I avoid the treadmill when the gym on my street is crowded.", "ru": "Я избегаю беговой дорожки, когда в спортзале на моей улице многолюдно.", "root": "Места в городе", "previous": "sports_a2"},
         "title":  "Фитнес и зал",
         "level":  "B1",
         "theme":  "peach",
@@ -10707,6 +10808,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "photography_b1",
+        "link": {"word": "tripod", "en": "We kept the tripod in our tent to avoid disturbing the bird.", "ru": "Мы оставили штатив в палатке, чтобы не беспокоить птицу.", "root": "Животные и питомцы", "previous": "camping_a2"},
         "title":  "Фотография",
         "level":  "B1",
         "theme":  "violet",
@@ -10813,6 +10915,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "cybersecurity_b2",
+        "link": {"word": "malware", "en": "The email scam installed malware on every device on our network.", "ru": "В результате мошенничества с электронной почтой вредоносная программа попала на каждое устройство в нашей сети.", "root": "Телефон и интернет", "previous": "internet_b1"},
         "title":  "Кибербезопасность",
         "level":  "B2",
         "theme":  "blue",
@@ -10919,6 +11022,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "astronomy_b2",
+        "link": {"word": "exoplanet", "en": "Our telescope has detected evidence of rain on a distant exoplanet.", "ru": "Наш телескоп обнаружил признаки дождя на далёкой экзопланете.", "root": "За окном", "previous": "science_b1"},
         "title":  "Космос и астрономия",
         "level":  "B2",
         "theme":  "violet",
@@ -11025,6 +11129,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "diplomacy_c1",
+        "link": {"word": "treaty", "en": "At the negotiating table, the envoy found a clause in the treaty that could undermine housing rights.", "ru": "За столом переговоров посланник нашёл в договоре пункт, способный подорвать жилищные права.", "root": "Дом и быт", "previous": "law_b2"},
         "title":  "Дипломатия и мир",
         "level":  "C1",
         "theme":  "blue",
@@ -11131,6 +11236,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "neuroscience_c1",
+        "link": {"word": "cortex", "en": "A backup of the classroom recordings helped us replicate the study of the auditory cortex.", "ru": "Резервная копия записей уроков помогла нам воспроизвести исследование слуховой коры мозга.", "root": "Школа и учёба", "previous": "digital"},
         "title":  "Нейронаука и мозг",
         "level":  "C1",
         "theme":  "pink",
@@ -11237,6 +11343,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "stylistics_c2",
+        "link": {"word": "anaphora", "en": "On the first page, the poet used anaphora to convey the ephemeral nature of childhood.", "ru": "На первой странице поэт с помощью анафоры передал мимолётность детства.", "root": "В классе", "previous": "editorial"},
         "title":  "Риторика и стиль",
         "level":  "C2",
         "theme":  "yellow",
@@ -11343,6 +11450,7 @@ window.wordspaceTopics = [
     },
     {
         "id":  "jurisprudence_c2",
+        "link": {"word": "injunction", "en": "The court issued an injunction against phone surveillance despite the agency’s unequivocal objections.", "ru": "Суд запретил слежку за телефонами вопреки категорическим возражениям ведомства.", "root": "Телефон и интернет", "previous": "ai_ethics_c1"},
         "title":  "Юриспруденция",
         "level":  "C2",
         "theme":  "violet",
