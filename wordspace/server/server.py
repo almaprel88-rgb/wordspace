@@ -1,14 +1,18 @@
 import accounts
+import analytics
 import avatars
 import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import sqlite3
 import threading
 import time
 import unicodedata
 from http import HTTPStatus
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -16,7 +20,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DIST_DIR = os.path.join(BASE_DIR, "dist")
 RELEASES_DIR = os.path.join(BASE_DIR, "releases")
 DB_PATH = os.path.join(BASE_DIR, "wordspace.db")
-SITE_VERSION = "2.20.0"
+SITE_VERSION = "2.21.0"
 
 LEVELS = {"A1", "A2", "B1", "B2", "C1", "C2"}
 NAME_RE = re.compile(r"^[\w \-]{2,24}$", re.UNICODE)
@@ -63,6 +67,23 @@ with db_lock:
     DB_CONN.commit()
     accounts.initialize(DB_CONN)
     avatars.initialize(DB_CONN)
+    analytics.initialize(DB_CONN)
+
+
+def get_admin_key():
+    env_key = os.environ.get("WORDSPACE_ADMIN_KEY", "").strip()
+    if env_key:
+        return env_key
+    key_file = os.path.join(BASE_DIR, "admin_key.txt")
+    if os.path.exists(key_file):
+        with open(key_file, "r", encoding="utf-8") as f:
+            val = f.read().strip()
+            if val:
+                return val
+    val = secrets.token_urlsafe(18)
+    with open(key_file, "w", encoding="utf-8") as f:
+        f.write(val)
+    return val
 
 
 def clean_name(raw):
@@ -129,8 +150,10 @@ def render_ranking_html(players):
         index = player.get("avatar", 0) - 1
         if index < 0:
             return f'<{tag} class="{css}">{escape_html(initials(player["name"]))}</{tag}>'
+        sheet, index = divmod(index, 12)
+        image = ("avatars", "cosmic", "voyager")[sheet]
         pos = f'{index%4*100/3}% {index//4*50}%'
-        return f'<{tag} class="{css}" style="background:url(/avatars.png) {pos}/400% 300%"></{tag}>'
+        return f'<{tag} class="{css}" style="background:url(/{image}.png) {pos}/400% 300%"></{tag}>'
 
     podium_order = [i for i in (1, 0, 2) if i < len(players)]
     podium_html = ""
@@ -207,6 +230,99 @@ main{{max-width:900px;margin:38px auto 64px;padding:0 20px}}h1{{font-size:clamp(
 <p class="sub">Все игроки Wordspace · Участников: {len(players)}</p>{podium_html}{list_html}</main></body></html>"""
 
 
+def render_admin_login_html(error=False):
+    err_html = '<p class="err">Неверный ключ администратора.</p>' if error else ""
+    return f"""<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0e19"><title>Админ-панель · Wordspace</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0e19;color:#f8f6ff;font:16px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+background-image:radial-gradient(ellipse 52% 45% at 15% 10%,rgba(114,78,206,.35),transparent 72%),radial-gradient(ellipse 48% 44% at 88% 15%,rgba(56,128,198,.28),transparent 72%)}}
+.card{{width:min(400px,92vw);padding:28px;border-radius:22px;background:rgba(27,27,44,.84);border:1px solid rgba(182,168,232,.28);backdrop-filter:blur(16px);display:grid;gap:14px}}
+h1{{margin:0;font-size:1.45rem}}p{{margin:0;color:#b5b2cc;font-size:.94rem}}.err{{color:#ff9aa2;font-weight:700}}
+input{{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(182,168,232,.3);background:rgba(14,15,28,.8);color:#f8f6ff;font:inherit}}
+button{{padding:11px 16px;border-radius:12px;border:0;background:linear-gradient(135deg,#b6f7c6,#86e3b8);color:#0e1518;font:inherit;font-weight:800;cursor:pointer}}
+</style></head><body><form class="card" method="GET" action="/admin">
+<h1>Аналитика Wordspace</h1><p>Введи ключ администратора, чтобы увидеть источники переходов и устройства посетителей.</p>{err_html}
+<input type="password" name="key" placeholder="Ключ администратора" required autofocus>
+<button type="submit">Войти</button></form></body></html>"""
+
+
+def render_admin_html(data):
+    def bar_list(items, empty_text):
+        if not items:
+            return f'<p class="muted">{empty_text}</p>'
+        top = max(1, items[0]["count"])
+        rows = []
+        for it in items:
+            pct = max(6, round(100 * it["count"] / top))
+            rows.append(
+                f'<div class="stat-row"><span>{escape_html(it["label"])}</span>'
+                f'<div class="bar"><i style="width:{pct}%"></i></div><b>{it["count"]}</b></div>'
+            )
+        return "".join(rows)
+
+    visit_rows = []
+    for v in data["recent"]:
+        ts = time.strftime("%d.%m %H:%M", time.localtime(v["visited_at"]))
+        geo_parts = [p for p in (v.get("country"), v.get("city")) if p]
+        geo = ", ".join(geo_parts) if geo_parts else "—"
+        dev_parts = [p for p in (v.get("device_type"), v.get("os"), v.get("browser"), v.get("screen")) if p]
+        dev = " · ".join(dev_parts) if dev_parts else "—"
+        src = v.get("source") or "Прямой вход"
+        ref = v.get("referrer") or ""
+        who = v.get("player_name") or "Гость"
+        visit_rows.append(
+            f'<tr>'
+            f'<td>{escape_html(ts)}</td>'
+            f'<td><strong>{escape_html(geo)}</strong><br><small>{escape_html(v.get("ip", ""))}</small></td>'
+            f'<td><strong>{escape_html(src)}</strong>' + (f'<br><small title="{escape_html(ref)}">{escape_html(ref[:48])}</small>' if ref else "") + '</td>'
+            f'<td>{escape_html(dev)}</td>'
+            f'<td>{escape_html(who)}</td>'
+            f'</tr>'
+        )
+    table_body = "".join(visit_rows) if visit_rows else '<tr><td colspan="5" class="muted">Визитов пока нет.</td></tr>'
+    return f"""<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0e19"><title>Админ-панель · Wordspace</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:#0d0e19;color:#f8f6ff;font:15px/1.48 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+background-image:radial-gradient(ellipse 52% 45% at 10% 4%,rgba(114,78,206,.34),transparent 72%),radial-gradient(ellipse 48% 44% at 92% 10%,rgba(56,128,198,.26),transparent 72%);min-height:100vh}}
+header{{background:rgba(16,17,30,.82);backdrop-filter:blur(16px);border-bottom:1px solid rgba(182,168,232,.2);padding:16px max(4%,calc((100vw - 1140px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}}
+a{{color:#d1baff;font-weight:700;text-decoration:none}}main{{max-width:1160px;margin:28px auto 64px;padding:0 20px}}
+h1{{margin:0 0 6px;font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.03em}}.sub{{margin:0 0 22px;color:#b5b2cc}}
+.btn{{background:rgba(182,247,198,.14);color:#b6f7c6;border:1px solid rgba(182,247,198,.38);border-radius:12px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}}
+.kpis{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}}
+.cards{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}}
+.card{{background:rgba(27,27,44,.78);border:1px solid rgba(182,168,232,.22);border-radius:20px;padding:18px;backdrop-filter:blur(12px)}}
+.kpi-val{{font-size:2rem;font-weight:800;color:#b6f7c6;line-height:1.1}}.kpi-lbl{{color:#b5b2cc;font-size:.9rem;margin-top:4px}}
+.card h2{{margin:0 0 12px;font-size:1.05rem;color:#e6dcff}}
+.stat-row{{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr auto;align-items:center;gap:10px;margin:8px 0;font-size:.9rem}}
+.stat-row span{{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.bar{{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}}.bar i{{display:block;height:100%;background:linear-gradient(90deg,#d1baff,#b6f7c6);border-radius:99px}}
+.table-wrap{{overflow-x:auto}}table{{width:100%;border-collapse:collapse;font-size:.9rem}}
+th,td{{text-align:left;padding:10px 10px;border-bottom:1px solid rgba(182,168,232,.14);vertical-align:top}}
+th{{color:#d1baff;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}}small,.muted{{color:#9a97b6}}
+@media(max-width:900px){{.kpis,.cards{{grid-template-columns:1fr}}}}
+</style></head><body><header><a href="/">← Wordspace</a><div style="display:flex;gap:10px;align-items:center"><a href="/ranking">Рейтинг</a><button class="btn" onclick="location.reload()">↻ Обновить</button></div></header>
+<main><h1>Админ-аналитика Wordspace</h1><p class="sub">Откуда заходят пользователи, с каких устройств и какие браузеры используют.</p>
+<section class="kpis">
+<div class="card"><div class="kpi-val">{data["totalVisits"]}</div><div class="kpi-lbl">Всего визитов</div></div>
+<div class="card"><div class="kpi-val">{data["uniqueIps"]}</div><div class="kpi-lbl">Уникальных IP</div></div>
+<div class="card"><div class="kpi-val">{data["todayVisits"]}</div><div class="kpi-lbl">Визитов за сегодня (UTC)</div></div>
+</section>
+<section class="cards">
+<div class="card"><h2>Источники переходов</h2>{bar_list(data["bySource"], "Пока нет данных")}</div>
+<div class="card"><h2>География (страны)</h2>{bar_list(data["byCountry"], "Пока нет данных")}</div>
+<div class="card"><h2>Устройства</h2>{bar_list(data["byDevice"], "Пока нет данных")}</div>
+<div class="card"><h2>Операционные системы</h2>{bar_list(data["byOs"], "Пока нет данных")}</div>
+<div class="card"><h2>Браузеры</h2>{bar_list(data["byBrowser"], "Пока нет данных")}</div>
+</section>
+<section class="card"><h2>Последние заходы</h2><div class="table-wrap"><table>
+<thead><tr><th>Время</th><th>Откуда (Страна / IP)</th><th>Источник перехода</th><th>Устройство · ОС · Браузер</th><th>Игрок</th></tr></thead>
+<tbody>{table_body}</tbody></table></div></section></main></body></html>"""
+
+
 class WordspaceHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -264,6 +380,38 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         except Exception:
             return None
 
+    def _client_ip(self):
+        cf_ip = self.headers.get("CF-Connecting-IP", "").strip()
+        if cf_ip:
+            return cf_ip
+        real_ip = self.headers.get("X-Real-IP", "").strip()
+        if real_ip:
+            return real_ip
+        xff = self.headers.get("X-Forwarded-For", "")
+        if xff:
+            return xff.split(",")[0].strip()
+        return self.client_address[0]
+
+    def _is_admin(self, parsed):
+        expected = get_admin_key()
+        qs = parse_qs(parsed.query)
+        q_key = (qs.get("key") or [""])[0].strip()
+        if q_key and hmac.compare_digest(q_key, expected):
+            return True, True
+        auth = self.headers.get("Authorization", "")
+        if auth.startswith("Bearer ") and hmac.compare_digest(auth[7:].strip(), expected):
+            return True, False
+        cookie_hdr = self.headers.get("Cookie", "")
+        if cookie_hdr:
+            c = SimpleCookie()
+            try:
+                c.load(cookie_hdr)
+                if "ws_admin" in c and hmac.compare_digest(c["ws_admin"].value, expected):
+                    return True, False
+            except Exception:
+                pass
+        return False, bool(q_key)
+
     def do_OPTIONS(self):
         self.send_response(HTTPStatus.NO_CONTENT)
         for k, v in self._cors_headers().items():
@@ -299,6 +447,27 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         if path == "/ranking":
             html = render_ranking_html(standings()).encode("utf-8")
             self._send_bytes(html, "text/html; charset=utf-8", 200, {"Cache-Control": "no-store"})
+            return
+
+        if path == "/admin":
+            ok, from_query = self._is_admin(parsed)
+            if not ok:
+                html = render_admin_login_html(error=from_query).encode("utf-8")
+                self._send_bytes(html, "text/html; charset=utf-8", 401 if from_query else 200, {"Cache-Control": "no-store"})
+                return
+            extra = {"Cache-Control": "no-store"}
+            if from_query:
+                extra["Set-Cookie"] = f"ws_admin={get_admin_key()}; HttpOnly; SameSite=Lax; Path=/"
+            html = render_admin_html(analytics.summary(DB_CONN, db_lock)).encode("utf-8")
+            self._send_bytes(html, "text/html; charset=utf-8", 200, extra)
+            return
+
+        if path == "/api/admin/visits":
+            ok, _ = self._is_admin(parsed)
+            if not ok:
+                self._send_json({"error": "unauthorized"}, 401)
+                return
+            self._send_json(analytics.summary(DB_CONN, db_lock))
             return
 
         if path == "/windows/version":
@@ -355,6 +524,18 @@ class WordspaceHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.close_connection = True
         path = urlparse(self.path).path
+        if path == "/api/visit":
+            data = self._read_small_json()
+            analytics.record_visit(
+                DB_CONN,
+                db_lock,
+                self._client_ip(),
+                self.headers.get("User-Agent", ""),
+                data if isinstance(data, dict) else {},
+                self.headers.get("CF-IPCountry", ""),
+            )
+            self._send_json({"ok": True}, 200)
+            return
         if not path.startswith("/api/account/") or self.headers.get_content_type() != "application/json":
             self._send_json({"error": "invalid_request"}, 400)
             return

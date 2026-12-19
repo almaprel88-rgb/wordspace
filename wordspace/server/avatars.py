@@ -3,8 +3,14 @@ import hmac
 import accounts
 
 # Sprite IDs are 1-based, 0 restores initials.
-MILESTONES = {1: 25, 2: 100, 3: 300, 4: 600, 5: 1200, 6: 2500}
-PRICES = {7: 100, 8: 200, 9: 350, 10: 500, 11: 800, 12: 1200}
+MILESTONES = {1: 25, 2: 100, 3: 300, 4: 600, 5: 1200, 6: 2500,
+              13: 0, 14: 50, 15: 150, 16: 450, 17: 900, 18: 1800, 25: 0, 26: 75, 27: 250, 28: 750, 29: 1500, 30: 3000}
+PRICES = {7: 100, 8: 200, 9: 350, 10: 500, 11: 800, 12: 1200,
+              19: 75, 20: 150, 21: 300, 22: 450, 23: 700, 24: 1000, 31: 125, 32: 250, 33: 400, 34: 650, 35: 950, 36: 1500}
+
+
+# Keep the original six purchase bits, then allocate six more per sheet.
+SHOP_BITS = {item: 1 << bit for bit, item in enumerate(sorted(PRICES), 7)}
 
 
 def initialize(db):
@@ -39,7 +45,7 @@ def rename(db, pid, previous_changes):
 
 def change(db, lock, data, token):
     pid, choice, action = data.get("playerId"), data.get("id"), data.get("action")
-    if (not isinstance(pid, str) or type(choice) is not int or choice not in range(13)
+    if (not isinstance(pid, str) or type(choice) is not int or (choice != 0 and choice not in MILESTONES and choice not in PRICES)
             or action not in ("equip", "buy") or not token):
         return {"error": "invalid_avatar"}, 400
     with lock, db:
@@ -55,12 +61,12 @@ def change(db, lock, data, token):
         if action == "buy":
             if choice not in PRICES:
                 return {"error": "invalid_avatar"}, 400
-            if not owned & (1 << choice):
+            if not owned & SHOP_BITS[choice]:
                 cost = PRICES[choice]
                 if wallet["earned"] - wallet["spent"] < cost:
                     return {"error": "insufficient", "collection": wallet}, 409
-                owned |= 1 << choice
-        elif ((choice in PRICES and not owned & (1 << choice))
+                owned |= SHOP_BITS[choice]
+        elif ((choice in PRICES and not owned & SHOP_BITS[choice])
               or wallet["earned"] < MILESTONES.get(choice, 0)):
             return {"error": "locked", "collection": wallet}, 403
         db.execute("INSERT OR IGNORE INTO collections(player_id) VALUES (?)", (pid,))

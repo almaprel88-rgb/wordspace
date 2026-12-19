@@ -51,6 +51,18 @@ class AvatarTests(unittest.TestCase):
         new = accounts.session(self.db, self.pid)[0]
         self.assertEqual(self.change(7, "equip", new["token"])[0]["collection"]["spent"], 100)
 
+    def test_legacy_and_cosmic_items(self):
+        self.db.execute("INSERT INTO collections(player_id,owned,selected) VALUES (?,?,7)", (self.pid, 1 << 7))
+        self.assertEqual(self.change(7)[0]["collection"]["spent"], 0)
+        self.assertEqual(self.change(13)[1], 200)
+        self.assertEqual(self.change(25)[1], 200)
+        self.assertEqual(self.change(30)[1], 403)
+        self.assertEqual(self.change(19, "buy")[1], 200)
+        self.assertEqual(self.change(31)[1], 403)
+        self.assertEqual(self.change(31, "buy")[0]["collection"]["spent"], 200)
+        for choice in (7, 19, 31):
+            self.assertEqual(self.change(choice)[0]["collection"]["spent"], 200)
+
     def test_all_items(self):
         self.db.execute("UPDATE leaderboard SET points=10000")
         for choice in avatars.MILESTONES:
@@ -59,5 +71,5 @@ class AvatarTests(unittest.TestCase):
             self.assertEqual(self.change(choice)[1], 403)
             self.assertEqual(self.change(choice, "buy")[1], 200)
         self.assertEqual(avatars.state(self.db, self.pid)["spent"], sum(avatars.PRICES.values()))
-        self.assertEqual(self.change(13)[1], 400)
+        self.assertEqual(self.change(37)[1], 400)
         self.assertEqual(self.change(-1)[1], 400)

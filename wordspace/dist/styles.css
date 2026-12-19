@@ -430,7 +430,13 @@ svg { width: 1.2rem; height: 1.2rem; display: block; flex-shrink: 0; }
   border-color: var(--accent-secondary);
   box-shadow: var(--glass-rim), 0 8px 20px rgba(0, 0, 0, .25);
 }
+.update-pill[hidden] { display: none; }
 .update-pill:active { transform: translateY(0); }
+@keyframes updatePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(182, 247, 198, .45); }
+  50% { box-shadow: 0 0 0 6px rgba(182, 247, 198, 0); }
+}
+.update-pill.has-update { animation: updatePulse 2s ease-in-out infinite; }
 @keyframes spin360 { to { transform: rotate(360deg); } }
 .update-pill.is-updating svg { animation: spin360 .75s linear infinite; }
 .header-ranking {
@@ -1411,11 +1417,14 @@ a.ranking-self:hover { border-color: var(--mint); }
 .account-form .session-actions { margin-top: 4px; }
 
 .avatar-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin:16px 0 28px; }
-.avatar-tile { display:flex; flex-direction:column; align-items:center; gap:9px; padding:16px 6px; color:var(--ink); }
-.avatar-tile .rank-avatar { width:min(90px,80%); height:auto; aspect-ratio:1; }
+.avatar-tile { display:flex; flex-direction:column; align-items:center; gap:9px; padding:16px 6px; color:var(--ink); transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.avatar-tile .rank-avatar { width:min(90px,80%); height:auto; aspect-ratio:1; transition:transform .24s ease, box-shadow .24s ease; }
+.cosmic-portrait { box-shadow:0 0 0 2px rgba(209,186,255,.35), 0 8px 20px rgba(10,12,24,.45), inset 0 0 12px rgba(255,255,255,.12); }
+.avatar-tile:hover:not(:disabled) .cosmic-portrait { transform:scale(1.06); box-shadow:0 0 0 2px var(--mint), 0 10px 24px rgba(182,247,198,.25); }
+.avatar-tile.chosen .cosmic-portrait { box-shadow:0 0 0 2.5px var(--mint), 0 0 22px rgba(182,247,198,.35); }
 .avatar-tile .meter { width:80%; }
 .avatar-tile > span:last-of-type { font-size:.84rem; color:var(--mint); }
-.avatar-tile.chosen, .avatar-tile:hover:not(:disabled) { border-color:var(--mint); background-color:#203841; }
+.avatar-tile.chosen, .avatar-tile:hover:not(:disabled) { border-color:var(--mint); background-color:#203841; transform:translateY(-2px); }
 .avatar-tile:disabled:not(.chosen) { opacity:.76; }
 .avatar-tile:disabled:not(.chosen) .rank-avatar { filter:saturate(.6); }
 .avatar[data-nav=progress] .rank-avatar { width:32px; height:32px; }
