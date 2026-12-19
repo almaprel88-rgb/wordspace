@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.21.4';
+const SITE_VERSION = '2.21.5';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -3078,6 +3078,42 @@ window.addEventListener('storage', event => {
 let manualUpdateBusy = false;
 let availableSiteVersion = '';
 
+function isNewerVersion(candidate, current) {
+  if (!candidate || !current) return false;
+  const a = String(candidate).split('.').map(n => parseInt(n, 10) || 0);
+  const b = String(current).split('.').map(n => parseInt(n, 10) || 0);
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    const x = a[i] || 0;
+    const y = b[i] || 0;
+    if (x > y) return true;
+    if (x < y) return false;
+  }
+  return false;
+}
+
+function ensureUpdateOverlay() {
+  let overlay = document.getElementById('site-update-overlay');
+  if (overlay) return overlay;
+  overlay = document.createElement('div');
+  overlay.className = 'update-overlay';
+  overlay.id = 'site-update-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 'update-overlay-title');
+  overlay.hidden = true;
+  overlay.innerHTML = `<div class="update-modal panel">
+    <div class="update-modal-icon">${iconDrawing('orbit')}</div>
+    <span class="pill-badge" id="update-overlay-badge">Новая версия</span>
+    <h2 id="update-overlay-title">Вышло обновление сайта</h2>
+    <p>Нажми кнопку ниже, чтобы загрузить актуальную версию Wordspace.</p>
+    <button type="button" class="button primary update-modal-btn" id="site-update-modal-btn">${iconDrawing('repeat')}<span>Обновить сайт</span></button>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#site-update-modal-btn')?.addEventListener('click', performManualSiteUpdate);
+  return overlay;
+}
+
 function showSiteUpdateButton(newVersion) {
   availableSiteVersion = newVersion || '';
   const btn = document.getElementById('site-update-btn');
@@ -3087,7 +3123,7 @@ function showSiteUpdateButton(newVersion) {
     const label = btn.querySelector('span:last-child');
     if (label) label.textContent = newVersion ? `Обновить · ${newVersion}` : 'Обновить';
   }
-  const overlay = document.getElementById('site-update-overlay');
+  const overlay = ensureUpdateOverlay();
   if (overlay) {
     overlay.hidden = false;
     const badge = document.getElementById('update-overlay-badge');
@@ -3102,7 +3138,7 @@ async function checkSiteVersion() {
     const res = await fetch(`${rankingApiBase}/api/version?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = await res.json();
-    if (data && data.version && data.version !== SITE_VERSION) {
+    if (data && data.version && isNewerVersion(data.version, SITE_VERSION)) {
       showSiteUpdateButton(data.version);
       return data.version;
     }
@@ -3154,7 +3190,7 @@ async function performManualSiteUpdate() {
       } catch { /* ignore */ }
     }
     const targetVersion = latest || availableSiteVersion;
-    if (targetVersion && targetVersion !== SITE_VERSION) {
+    if (targetVersion && isNewerVersion(targetVersion, SITE_VERSION)) {
       toast(`Обновляем сайт до версии ${targetVersion}…`);
       window.setTimeout(() => {
         const u = new URL(window.location.href);
