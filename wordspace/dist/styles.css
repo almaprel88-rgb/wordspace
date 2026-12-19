@@ -1409,3 +1409,15 @@ a.ranking-self:hover { border-color: var(--mint); }
 .account-form .nick-status:empty { display: none; }
 .account-form input { width: 100%; min-width: 0; }
 .account-form .session-actions { margin-top: 4px; }
+
+.avatar-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin:16px 0 28px; }
+.avatar-tile { display:flex; flex-direction:column; align-items:center; gap:9px; padding:16px 6px; color:var(--ink); }
+.avatar-tile .rank-avatar { width:min(90px,80%); height:auto; aspect-ratio:1; }
+.avatar-tile .meter { width:80%; }
+.avatar-tile > span:last-of-type { font-size:.84rem; color:var(--mint); }
+.avatar-tile.chosen, .avatar-tile:hover:not(:disabled) { border-color:var(--mint); background-color:#203841; }
+.avatar-tile:disabled:not(.chosen) { opacity:.76; }
+.avatar-tile:disabled:not(.chosen) .rank-avatar { filter:saturate(.6); }
+.avatar[data-nav=progress] .rank-avatar { width:32px; height:32px; }
+@media(max-width:980px) { .avatar-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:540px) { .avatar-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }

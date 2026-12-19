@@ -3,6 +3,7 @@ setlocal
 set "framework=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
 if not exist "%framework%\csc.exe" set "framework=%WINDIR%\Microsoft.NET\Framework\v4.0.30319"
 set "src=%~dp0src"
+if not defined WORDSPACE_AVATARS set "WORDSPACE_AVATARS=%~dp0..\wordspace\dist\avatars.png"
 if not defined WORDSPACE_VERSION_SOURCE set "WORDSPACE_VERSION_SOURCE=%src%\Version.cs"
 set "output=%~dp0Wordspace.exe"
 if not "%~1"=="" set "output=%~f1"
@@ -17,6 +18,7 @@ if not "%~1"=="" set "output=%~f1"
     /reference:"%framework%\WPF\PresentationCore.dll" ^
     /reference:"%framework%\WPF\PresentationFramework.dll" ^
     /reference:"%framework%\WPF\System.Speech.dll" ^
+    /resource:"%WORDSPACE_AVATARS%",Wordspace.avatars ^
     /resource:"%src%\words.json",Wordspace.words ^
     /resource:"%src%\Theme.xaml",Wordspace.theme ^
     /resource:"%src%\hero.jpg",Wordspace.hero ^
@@ -25,7 +27,7 @@ if not "%~1"=="" set "output=%~f1"
     /resource:"%src%\pronunciation.zip",Wordspace.audio ^
     /resource:"%src%\placement-audio.zip",Wordspace.placementAudio ^
     /win32icon:"%src%\wordspace.ico" ^
-    "%src%\Accounts.cs" "%src%\App.cs" "%src%\Learning.cs" "%src%\MainWindow.cs" "%src%\StudyViews.cs" ^
+    "%src%\Avatars.cs" "%src%\Accounts.cs" "%src%\App.cs" "%src%\Learning.cs" "%src%\MainWindow.cs" "%src%\StudyViews.cs" ^
     "%src%\CourseViews.cs" "%src%\Dialogues.cs" "%src%\DialogueViews.cs" "%src%\Ranking.cs" ^
     "%src%\GlassWindow.cs" "%src%\Placement.cs" "%src%\PlacementViews.cs" "%src%\Updates.cs" "%WORDSPACE_VERSION_SOURCE%"
 

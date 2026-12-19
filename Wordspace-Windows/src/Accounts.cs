@@ -12,6 +12,7 @@ namespace Wordspace
 {
     internal sealed class AccountReply
     {
+        public TrophyWallet collection { get; set; }
         public string error { get; set; }
         public string playerId { get; set; }
         public string token { get; set; }
@@ -35,7 +36,8 @@ namespace Wordspace
                     var result = json.Deserialize<AccountReply>(await response.Content.ReadAsStringAsync());
                     if (result != null && !string.IsNullOrEmpty(result.error)) return result;
                     response.EnsureSuccessStatusCode();
-                    if (mode != "logout" && (result == null || !Regex.IsMatch(result.playerId ?? "", "^[a-f0-9]{32}$") ||
+                    if (mode == "avatar" && (result == null || result.collection == null)) throw new InvalidDataException();
+                    if (mode != "avatar" && mode != "logout" && (result == null || !Regex.IsMatch(result.playerId ?? "", "^[a-f0-9]{32}$") ||
                         !Regex.IsMatch(result.token ?? "", "^[a-f0-9]{64}$") || string.IsNullOrEmpty(result.name)))
                         throw new InvalidDataException();
                     return result;
@@ -64,6 +66,8 @@ namespace Wordspace
             var active = new LearningProgress(filePath, clock);
             active.Data = json.Deserialize<ProgressData>(json.Serialize(profile.Data));
             active.Data.AccountEmail = email;
+            active.Data.Wallet = result.collection ?? new TrophyWallet();
+            active.Data.NicknameChanges = Math.Max(active.Data.NicknameChanges, active.Data.Wallet.renames);
             active.Data.RankingId = result.playerId;
             active.Data.RankingName = result.name;
             active.Data.RankingToken = result.token;

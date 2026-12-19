@@ -1,4 +1,5 @@
 import accounts
+import avatars
 import hashlib
 import json
 import os
@@ -15,7 +16,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DIST_DIR = os.path.join(BASE_DIR, "dist")
 RELEASES_DIR = os.path.join(BASE_DIR, "releases")
 DB_PATH = os.path.join(BASE_DIR, "wordspace.db")
-SITE_VERSION = "2.19.0"
+SITE_VERSION = "2.20.0"
 
 LEVELS = {"A1", "A2", "B1", "B2", "C1", "C2"}
 NAME_RE = re.compile(r"^[\w \-]{2,24}$", re.UNICODE)
@@ -61,6 +62,7 @@ with db_lock:
     DB_CONN.execute("CREATE INDEX IF NOT EXISTS idx_leaderboard_points ON leaderboard(points DESC, updated_at ASC);")
     DB_CONN.commit()
     accounts.initialize(DB_CONN)
+    avatars.initialize(DB_CONN)
 
 
 def clean_name(raw):
@@ -81,7 +83,7 @@ def is_valid_name(name):
 def standings():
     with db_lock:
         rows = DB_CONN.execute(
-            "SELECT name, level, points, updated_at FROM leaderboard ORDER BY points DESC, updated_at ASC, player_id ASC LIMIT 1000"
+            "SELECT name, level, points, updated_at, COALESCE(selected,0) AS avatar FROM leaderboard LEFT JOIN collections USING(player_id) ORDER BY points DESC, updated_at ASC, player_id ASC LIMIT 1000"
         ).fetchall()
     return [dict(r) for r in rows]
 
@@ -123,6 +125,13 @@ def render_ranking_html(players):
         s = clean_name(name) or "?"
         return s[:2].upper()
 
+    def portrait(player, tag, css):
+        index = player.get("avatar", 0) - 1
+        if index < 0:
+            return f'<{tag} class="{css}">{escape_html(initials(player["name"]))}</{tag}>'
+        pos = f'{index%4*100/3}% {index//4*50}%'
+        return f'<{tag} class="{css}" style="background:url(/avatars.png) {pos}/400% 300%"></{tag}>'
+
     podium_order = [i for i in (1, 0, 2) if i < len(players)]
     podium_html = ""
     if players:
@@ -133,7 +142,7 @@ def render_ranking_html(players):
             cards.append(
                 f'<article class="pod pod-{place}">'
                 f'<span class="pod-rank">#{place}</span>'
-                f'<div class="pod-avatar">{escape_html(initials(p["name"]))}</div>'
+                f'{portrait(p, "div", "pod-avatar")}'
                 f'<strong>{escape_html(p["name"])}</strong>'
                 f'<span class="lvl">{escape_html(p["level"])}</span>'
                 f'<b>{p["points"]}</b>'
@@ -151,7 +160,7 @@ def render_ranking_html(players):
                 items.append(
                     f'<li style="animation-delay:{min(i * 30, 450)}ms">'
                     f'<span class="rank">{place}</span>'
-                    f'<span class="avatar-mini">{escape_html(initials(p["name"]))}</span>'
+                    f'{portrait(p, "span", "avatar-mini")}'
                     f'<div class="who"><strong>{escape_html(p["name"])}</strong><div class="bar"><i style="width:{pct}%"></i></div></div>'
                     f'<span class="lvl">{escape_html(p["level"])}</span>'
                     f'<b>{p["points"]}</b>'
@@ -356,8 +365,15 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         auth = HEX64_RE.fullmatch(self.headers.get("Authorization", ""))
         ip = self.headers.get("X-Forwarded-For", self.client_address[0]).split(",")[-1].strip()
         try:
+            if path == "/api/account/avatar":
+                result, status = avatars.change(DB_CONN, db_lock, data, auth[1] if auth else "")
+                self._send_json(result, status)
+                return
             result, status = accounts.handle(path.split("/")[-1], data, auth[1] if auth else "", ip,
                                              DB_CONN, db_lock, clean_name, is_valid_name, is_name_taken)
+            if status == 200 and result.get("playerId"):
+                with db_lock:
+                    result["collection"] = avatars.state(DB_CONN, result["playerId"])
         except (UnicodeError, ValueError):
             result, status = {"error": "invalid_request"}, 400
         self._send_json(result, status)
@@ -387,18 +403,25 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "invalid_score"}, 400)
             return
         now_ms = int(time.time() * 1000)
-        with db_lock:
+        with db_lock, DB_CONN:
+            current = DB_CONN.execute("SELECT name,token_hash FROM leaderboard WHERE player_id=?", (player_id,)).fetchone()
             if accounts.registered(DB_CONN, player_id):
                 if not accounts.authorized(DB_CONN, player_id, token_hash):
                     self._send_json({"error": "session_expired"}, 401)
                     return
-                current = DB_CONN.execute("SELECT name,token_hash FROM leaderboard WHERE player_id=?", (player_id,)).fetchone()
                 token_hash = current["token_hash"]
                 if score.get("rename") is not True:
                     name = current["name"]
+            elif current and current["token_hash"] != token_hash:
+                self._send_json({"error": "wrong_player_token"}, 403)
+                return
             if is_name_taken(name, player_id):
                 self._send_json({"error": "name_taken"}, 409)
                 return
+            if current and current["name"] != name and score.get("rename") is True:
+                if not avatars.rename(DB_CONN, player_id, score.get("renamedBefore")):
+                    self._send_json({"error": "insufficient"}, 402)
+                    return
             cur = DB_CONN.execute(
                 """
                 INSERT INTO leaderboard (player_id, token_hash, name, level, points, updated_at)
@@ -414,8 +437,9 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             )
             DB_CONN.commit()
             changed = cur.rowcount
+            collection = avatars.state(DB_CONN, player_id) if changed else None
         if changed:
-            self._send_json({"saved": True}, 200)
+            self._send_json({"saved": True, "collection": collection}, 200)
         else:
             self._send_json({"error": "wrong_player_token"}, 403)
 

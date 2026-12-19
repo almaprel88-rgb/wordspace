@@ -21,6 +21,7 @@ namespace Wordspace
 {
     public sealed class RankingPlayer
     {
+        public int avatar { get; set; }
         public string name { get; set; }
         public string level { get; set; }
         public int points { get; set; }
@@ -112,7 +113,7 @@ namespace Wordspace
                 (!string.IsNullOrEmpty(ownCurrentName) && string.Equals(player.name, ownCurrentName, StringComparison.OrdinalIgnoreCase)));
         }
 
-        public async Task Publish(ProgressData data, string name, CourseLevel level, bool checkUniqueness = true)
+        public async Task<TrophyWallet> Publish(ProgressData data, string name, CourseLevel level, bool checkUniqueness = true)
         {
             if (checkUniqueness)
             {
@@ -123,12 +124,13 @@ namespace Wordspace
             int safePoints = Math.Max(0, data.Points);
             using (var request = Create(HttpMethod.Put, data))
             {
-                request.Content = new StringContent(json.Serialize(new { name, level = levelId, points = safePoints, rename = checkUniqueness }),
+                request.Content = new StringContent(json.Serialize(new { name, level = levelId, points = safePoints, rename = checkUniqueness, renamedBefore = data.NicknameChanges > 0 }),
                     Encoding.UTF8, "application/json");
                 using (var reply = await http.SendAsync(request))
                 {
                     if (reply.StatusCode == HttpStatusCode.Conflict) throw new NicknameTakenException();
                     reply.EnsureSuccessStatusCode();
+                    return json.Deserialize<AccountReply>(await reply.Content.ReadAsStringAsync()).collection;
                 }
             }
         }
@@ -197,7 +199,7 @@ namespace Wordspace
                 foreach (var p in source)
                 {
                     if (p == null || string.IsNullOrWhiteSpace(p.name)) continue;
-                    list.Add(new RankingPlayer { name = p.name, level = p.level ?? "A1", points = p.points });
+                    list.Add(new RankingPlayer { name = p.name, level = p.level ?? "A1", points = p.points, avatar = p.avatar });
                 }
             }
             string myName = progress.Data.RankingName ?? "";
@@ -278,7 +280,15 @@ namespace Wordspace
             rankingSyncBusy = true;
             try
             {
-                await rankingClient.Publish(progress.Data, progress.Data.RankingName, RankingLevel(), false);
+                var wallet = await rankingClient.Publish(progress.Data, progress.Data.RankingName, RankingLevel(), false);
+                if (IsLoaded && wallet != null)
+                {
+                    bool changed = wallet.revision != progress.Data.Wallet.revision || wallet.earned > progress.Data.Points;
+                    progress.StoreWallet(wallet);
+                    if (changed && currentPage == "progress") ShowProgress();
+                    else if (changed && currentPage == "avatars") ShowAvatars();
+                    else if (changed) UpdateHeader();
+                }
                 lastRankingSyncError = "";
             }
             catch (NicknameTakenException)
@@ -318,8 +328,11 @@ namespace Wordspace
             };
         }
 
-        private Border AvatarCircle(string name, string theme, double size, Brush customBorder = null, Brush customBg = null, Brush customInk = null)
+        private Border AvatarCircle(string name, string theme, double size, Brush customBorder = null, Brush customBg = null, Brush customInk = null, int portrait = 0)
         {
+            if (string.Equals(name, progress.Data.RankingName, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(name))
+                portrait = progress.Data.Wallet.selected;
+            bool image = portrait > 0 && portrait < PortraitNames.Length;
             var label = Text(Initials(name), size * 0.36, customInk ?? Accent(theme), true);
             label.HorizontalAlignment = HorizontalAlignment.Center;
             label.VerticalAlignment = VerticalAlignment.Center;
@@ -328,10 +341,10 @@ namespace Wordspace
                 Width = size,
                 Height = size,
                 CornerRadius = new CornerRadius(size / 2.0),
-                Background = customBg ?? Tint(theme),
+                Background = image ? PortraitBrush(portrait) : customBg ?? Tint(theme),
                 BorderBrush = customBorder ?? Accent(theme),
                 BorderThickness = new Thickness(1.6),
-                Child = label
+                Child = image ? null : label
             };
         }
 
@@ -382,7 +395,7 @@ namespace Wordspace
             var desc = Caption(isRename
                 ? (renameCost == 0
                     ? "Первая смена ника — бесплатно! Следующие смены будут стоить " + PointsText(LearningProgress.RenameCostPoints) + ". Ник закрепляется только за тобой."
-                    : "Повторная смена ника стоит " + PointsText(renameCost) + " (у тебя сейчас " + PointsText(progress.Data.Points) + "). Ник закрепится только за тобой.")
+                    : "Повторная смена ника стоит " + PointsText(renameCost) + " (у тебя сейчас " + PointsText(progress.Balance) + "). Ник закрепится только за тобой.")
                 : "Твой ник закрепится только за тобой и будет недоступен другим игрокам. С ним ты сразу появишься в общем рейтинге Wordspace.", 6);
 
             Border priceBanner = null;
@@ -391,8 +404,8 @@ namespace Wordspace
                 string priceText = renameCost == 0
                     ? "Первая смена ника — БЕСПЛАТНО (далее " + PointsText(LearningProgress.RenameCostPoints) + ")"
                     : canAfford
-                    ? "Стоимость смены ника: " + PointsText(renameCost) + " · У тебя: " + PointsText(progress.Data.Points)
-                    : "Нужно " + PointsText(renameCost) + " для смены ника · Не хватает ещё " + PointsText(renameCost - progress.Data.Points);
+                    ? "Стоимость смены ника: " + PointsText(renameCost) + " · У тебя: " + PointsText(progress.Balance)
+                    : "Нужно " + PointsText(renameCost) + " для смены ника · Не хватает ещё " + PointsText(renameCost - progress.Balance);
                 string priceTheme = renameCost == 0 ? "mint" : canAfford ? "yellow" : "pink";
                 priceBanner = new Border
                 {
@@ -410,7 +423,7 @@ namespace Wordspace
             var previewLevel = RankingLevel();
             var previewAvatarHost = new Border { VerticalAlignment = VerticalAlignment.Center };
             var previewName = Text(string.IsNullOrEmpty(progress.Data.RankingName) ? "Твой ник" : progress.Data.RankingName, 18, Theme("Ink"), true);
-            var previewSub = Caption(previewLevel.Id + " · " + previewLevel.Title + " · " + PointsText(progress.Data.Points), 2);
+            var previewSub = Caption(previewLevel.Id + " · " + previewLevel.Title + " · " + PointsText(progress.Balance), 2);
             var previewPill = new Border
             {
                 Background = Tint("mint"),
@@ -546,12 +559,13 @@ namespace Wordspace
                         input.IsEnabled = true;
                         return;
                     }
-                    await rankingClient.Publish(progress.Data, alias, RankingLevel(), !sameAsOwn);
+                    var wallet = await rankingClient.Publish(progress.Data, alias, RankingLevel(), !sameAsOwn);
                     if (body != view) return;
                     if (isRename)
                     {
                         int charged = progress.NextRenameCost;
-                        progress.CompleteRename(alias);
+                        progress.StoreWallet(wallet);
+                        progress.SetRankingName(alias);
                         cachedRankingPlayers = null;
                         ShowNotice(charged > 0
                             ? "Ник обновлён: «" + alias + "»! Списано " + PointsText(charged) + "."
@@ -991,7 +1005,7 @@ namespace Wordspace
 
                 double avatarSize = place == 1 ? 66 : 54;
                 var avatar = AvatarCircle(player.name, "violet", avatarSize,
-                    Color(medalColor), Color(place == 1 ? "#34FFD977" : "#22FFFFFF"), Color(medalColor));
+                    Color(medalColor), Color(place == 1 ? "#34FFD977" : "#22FFFFFF"), Color(medalColor), player.avatar);
                 avatar.HorizontalAlignment = HorizontalAlignment.Center;
                 avatar.Margin = new Thickness(0, 12, 0, 8);
 
@@ -1044,7 +1058,7 @@ namespace Wordspace
             rankNum.HorizontalAlignment = HorizontalAlignment.Center;
             rankNum.VerticalAlignment = VerticalAlignment.Center;
 
-            var avatar = AvatarCircle(player.name, lvlMeta.Theme, 38);
+            var avatar = AvatarCircle(player.name, lvlMeta.Theme, 38, portrait: player.avatar);
             avatar.VerticalAlignment = VerticalAlignment.Center;
 
             var nameRow = Row(Text(player.name, 16, Theme("Ink"), true));

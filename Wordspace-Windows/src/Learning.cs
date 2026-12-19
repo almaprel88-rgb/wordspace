@@ -188,6 +188,7 @@ namespace Wordspace
         public PlacementResult Placement { get; set; }
         public int Points { get; set; }
         public int DialogueReplies { get; set; }
+        public TrophyWallet Wallet { get; set; }
         public string AccountEmail { get; set; }
         public long SessionExpires { get; set; }
         public string RankingId { get; set; }
@@ -208,6 +209,7 @@ namespace Wordspace
 
         public ProgressData()
         {
+            Wallet = new TrophyWallet();
             Words = new Dictionary<string, WordProgress>(StringComparer.Ordinal);
             Days = new Dictionary<string, int>(StringComparer.Ordinal);
             CompletedTopics = new List<string>();
@@ -232,10 +234,11 @@ namespace Wordspace
         public bool Saved { get; private set; }
         public event Action ScoreOrLevelChanged;
         public event Action<Reward> RewardUnlocked;
+        public event Action<int, int> PointsEarned;
         public DateTime Today { get { return clock().Date; } }
         public CourseLevel Level { get { return Data.Placement == null ? null : CourseLevel.Find(Data.Placement.Level); } }
         public int NextRenameCost { get { return Data.NicknameChanges > 0 ? RenameCostPoints : 0; } }
-        public bool CanAffordRename { get { return Data.Points >= NextRenameCost; } }
+        public bool CanAffordRename { get { return Balance >= NextRenameCost; } }
         public int MaxUnlockedRank
         {
             get
@@ -533,18 +536,6 @@ namespace Wordspace
             Save();
         }
 
-        public bool CompleteRename(string newName)
-        {
-            int cost = NextRenameCost;
-            if (Data.Points < cost) return false;
-            if (cost > 0) Data.Points = Math.Max(0, Data.Points - cost);
-            Data.NicknameChanges++;
-            Data.RankingName = newName;
-            Save();
-            NotifyScoreOrLevelChanged();
-            return true;
-        }
-
         public void SetGuideCompleted(bool completed = true)
         {
             Data.GuideCompleted = completed;
@@ -567,6 +558,8 @@ namespace Wordspace
 
         private void CheckRewards(int previousPoints)
         {
+            var pointsEarned = PointsEarned;
+            if (pointsEarned != null) pointsEarned(previousPoints, Data.Points);
             var handler = RewardUnlocked;
             if (handler == null || Data.Points <= previousPoints) return;
             foreach (var reward in Reward.All)

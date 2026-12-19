@@ -104,6 +104,13 @@ namespace Wordspace
             voice.PlaybackFailed += () => Dispatcher.BeginInvoke(new Action(() => ShowNotice("Не удалось воспроизвести слово. Проверь устройство вывода звука.")));
             Closed += (sender, args) => { StopBlitzTimer(); StopRankingSyncTimer(); StopAchievementTimer(); if (noticeTimer != null) noticeTimer.Stop(); voice.Dispose(); dialogueEngine.Dispose(); rankingClient.Dispose(); };
             progress.ScoreOrLevelChanged += () => Dispatcher.BeginInvoke(new Action(ScheduleRankingSync));
+            progress.PointsEarned += (before, after) =>
+            {
+                var names = Enumerable.Range(1, 6).Where(id => before < PortraitCosts[id] && after >= PortraitCosts[id])
+                    .Select(id => PortraitNames[id]).ToArray();
+                if (names.Length > 0) Dispatcher.BeginInvoke(new Action(() =>
+                    ShowNotice("Награда в профиле · " + string.Join(", ", names))));
+            };
             progress.RewardUnlocked += reward => Dispatcher.BeginInvoke(new Action(() => ShowAchievementCelebration(reward)));
 
             ApplyTheme(progress.ActiveThemeId, false);
@@ -256,6 +263,7 @@ namespace Wordspace
                 if (currentPage == "settings") ShowSettings();
                 if (currentPage == "ranking") ShowRanking();
                 if (currentPage == "progress") ShowProgress();
+                if (currentPage == "avatars") ShowAvatars();
                 if (activeGuideStep >= 0) ShowAstronautGuide(activeGuideStep, false);
             };
             PreviewKeyDown += HandleQuizKeys;
@@ -675,9 +683,12 @@ namespace Wordspace
             AutomationProperties.SetName(scoreButton, "Мои очки и награды: " + progress.Data.Points);
             scoreButton.ToolTip = "Мои очки и награды";
 
-            bool onProfile = currentPage == "progress";
+            bool onProfile = currentPage == "progress" || currentPage == "avatars";
             profileButton.Visibility = scoreButton.Visibility;
-            profileButton.Content = Glyph("user", onProfile ? Theme("Mint") : Theme("Ink"), 17);
+            profileButton.Content = progress.Data.Wallet.selected == 0
+                ? (UIElement)Glyph("user", onProfile ? Theme("Mint") : Theme("Ink"), 17)
+                : AvatarCircle(progress.Data.RankingName, "mint", 28);
+            profileButton.Padding = new Thickness(3);
             profileButton.Background = onProfile ? Tint("mint") : Theme("Field");
             profileButton.BorderBrush = onProfile ? Theme("Mint") : Theme("Border");
 
@@ -1090,7 +1101,12 @@ namespace Wordspace
             Page("progress", 940);
             var level = StudyLevel ?? RankingLevel();
             var identity = Columns(GridLength.Auto, new GridLength(14), Star(), new GridLength(12), GridLength.Auto);
-            Put(identity, AvatarCircle(progress.Data.RankingName, level.Theme, 56), 0, 0);
+            var avatar = Button("", ShowAvatars, "Nav");
+            avatar.Content = AvatarCircle(progress.Data.RankingName, level.Theme, 62);
+            avatar.Padding = new Thickness(2);
+            avatar.ToolTip = "Выбрать аватарку";
+            AutomationProperties.SetName(avatar, "Выбрать аватарку");
+            Put(identity, avatar, 0, 0);
             var name = Stack(Text("МОЙ ПРОФИЛЬ", 12, Accent(level.Theme), true),
                 Text(progress.Data.RankingName, 23, null, true));
             if (!string.IsNullOrEmpty(progress.Data.AccountEmail))
@@ -1098,7 +1114,11 @@ namespace Wordspace
             else
                 name.Children.Add(Button("Привязать почту", () => ShowAccount("link"), "Nav"));
             Put(identity, name, 0, 2);
-            Put(identity, LevelChip(level.Id), 0, 4);
+            var change = Button("Аватарки · " + progress.Balance, ShowAvatars, "Action", "trophy");
+            change.Margin = new Thickness(0, 6, 0, 0);
+            var levelBadge = LevelChip(level.Id);
+            levelBadge.HorizontalAlignment = HorizontalAlignment.Right;
+            Put(identity, Stack(levelBadge, change), 0, 4);
             var profile = Card(identity, 18);
             profile.Margin = new Thickness(0, 0, 0, 16);
             body.Children.Add(profile);
