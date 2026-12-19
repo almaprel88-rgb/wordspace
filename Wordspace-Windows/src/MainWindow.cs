@@ -43,6 +43,7 @@ namespace Wordspace
         private readonly Button streakButton;
         private readonly Button scoreButton;
         private readonly Button settingsButton;
+        private readonly Button profileButton;
         private readonly Dictionary<string, Button> navigation = new Dictionary<string, Button>();
         private readonly ImageSource heroArt;
         private readonly ImageSource astronautArt;
@@ -132,6 +133,7 @@ namespace Wordspace
             streakButton = Button("", () => OpenCoursePage(ShowProgress), "Nav");
             scoreButton = Button("", () => OpenCoursePage(ShowProgress), "Nav");
             settingsButton = Button("", ShowSettings, "Nav");
+            profileButton = Button("", () => OpenCoursePage(ShowProgress), "Nav");
             headerHost = new Border { Child = Header() };
             Put(shellRoot, headerHost, 0, 0);
             scroller = new ScrollViewer
@@ -253,6 +255,7 @@ namespace Wordspace
                 if (currentPage == "practice") ShowPractice();
                 if (currentPage == "settings") ShowSettings();
                 if (currentPage == "ranking") ShowRanking();
+                if (currentPage == "progress") ShowProgress();
                 if (activeGuideStep >= 0) ShowAstronautGuide(activeGuideStep, false);
             };
             PreviewKeyDown += HandleQuizKeys;
@@ -562,10 +565,6 @@ namespace Wordspace
             };
             var brandName = Text("wordspace", 22, Theme("Ink"), true);
             brandName.VerticalAlignment = VerticalAlignment.Center;
-            Action adjustBrand = () => brandName.Visibility = (ActualWidth > 0 ? ActualWidth : Width) >= 870 ?
-                Visibility.Visible : Visibility.Collapsed;
-            adjustBrand();
-            SizeChanged += (sender, args) => adjustBrand();
             brand.Content = Row(logo, brandName);
             Put(header, brand, 0, 0);
 
@@ -606,7 +605,28 @@ namespace Wordspace
             AutomationProperties.SetName(settingsButton, "Настройки и цвета приложения");
             WindowChrome.SetIsHitTestVisibleInChrome(settingsButton, true);
 
-            var right = Row(streakButton, scoreButton, settingsButton, WindowButtons());
+            if (profileButton.Parent is Panel) ((Panel)profileButton.Parent).Children.Remove(profileButton);
+            profileButton.VerticalAlignment = VerticalAlignment.Center;
+            profileButton.MinWidth = 36;
+            profileButton.Padding = new Thickness(8, 6, 8, 6);
+            profileButton.Margin = new Thickness(0, 0, 7, 0);
+            profileButton.ToolTip = "Мой профиль и прогресс";
+            AutomationProperties.SetName(profileButton, "Мой профиль и прогресс");
+            WindowChrome.SetIsHitTestVisibleInChrome(profileButton, true);
+            var right = Row(streakButton, scoreButton, settingsButton, profileButton, WindowButtons());
+            header.SizeChanged += (sender, args) =>
+            {
+                double width = args.NewSize.Width;
+                brandName.Visibility = width >= 1120 ? Visibility.Visible : Visibility.Collapsed;
+                foreach (Button tab in tabs.Children)
+                {
+                    var items = (StackPanel)tab.Content;
+                    bool iconsOnly = width < 1000;
+                    items.Children[1].Visibility = iconsOnly ? Visibility.Collapsed : Visibility.Visible;
+                    ((FrameworkElement)items.Children[0]).Margin = new Thickness(0, 0, iconsOnly ? 0 : 7, 0);
+                    tab.ToolTip = iconsOnly ? AutomationProperties.GetName(tab) : null;
+                }
+            };
             right.VerticalAlignment = VerticalAlignment.Center;
             Put(header, right, 0, 2);
             return new Border
@@ -654,6 +674,12 @@ namespace Wordspace
             scoreButton.Visibility = hasNickname && currentPage != "nickname" && StudyLevel != null ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetName(scoreButton, "Мои очки и награды: " + progress.Data.Points);
             scoreButton.ToolTip = "Мои очки и награды";
+
+            bool onProfile = currentPage == "progress";
+            profileButton.Visibility = scoreButton.Visibility;
+            profileButton.Content = Glyph("user", onProfile ? Theme("Mint") : Theme("Ink"), 17);
+            profileButton.Background = onProfile ? Tint("mint") : Theme("Field");
+            profileButton.BorderBrush = onProfile ? Theme("Mint") : Theme("Border");
 
             bool onSettings = currentPage == "settings";
             settingsButton.Content = Glyph("settings", onSettings ? Theme("Violet") : Theme("Ink"), 17);
@@ -1062,7 +1088,21 @@ namespace Wordspace
         private void ShowProgress()
         {
             Page("progress", 940);
-            PageTitle("Очки и награды", "Отслеживай серию дней, прогресс по всем уровням A1–C2 и открывай космические достижения.");
+            var level = StudyLevel ?? RankingLevel();
+            var identity = Columns(GridLength.Auto, new GridLength(14), Star(), new GridLength(12), GridLength.Auto);
+            Put(identity, AvatarCircle(progress.Data.RankingName, level.Theme, 56), 0, 0);
+            var name = Stack(Text("МОЙ ПРОФИЛЬ", 12, Accent(level.Theme), true),
+                Text(progress.Data.RankingName, 23, null, true));
+            if (!string.IsNullOrEmpty(progress.Data.AccountEmail))
+                name.Children.Add(Caption(progress.Data.AccountEmail, 2));
+            else
+                name.Children.Add(Button("Привязать почту", () => ShowAccount("link"), "Nav"));
+            Put(identity, name, 0, 2);
+            Put(identity, LevelChip(level.Id), 0, 4);
+            var profile = Card(identity, 18);
+            profile.Margin = new Thickness(0, 0, 0, 16);
+            body.Children.Add(profile);
+            PageTitle("Мой прогресс", "Чтобы закрепить слово, ответь верно 3 раза подряд в тренировках или 1 раз без подсказок на итоговой.");
             int seen = catalog.Words.Count(progress.HasSeen);
             int mastered = catalog.Words.Count(progress.IsMastered);
             int favCount = progress.Data.Favorites != null ? progress.Data.Favorites.Count : 0;
@@ -1073,7 +1113,21 @@ namespace Wordspace
             stats.Children.Add(Stat("target", "blue", accuracy, "Точность ответов"));
             stats.Children.Add(Stat("trophy", "yellow", progress.Data.Points.ToString(), "Всего очков · ★ " + favCount));
             body.Children.Add(stats);
-            body.Children.Add(WeekActivityCard());
+            var week = WeekActivityCard();
+            var goal = DailyGoalCard();
+            goal.Margin = new Thickness(0, 0, 0, 12);
+            if (compact)
+            {
+                body.Children.Add(week);
+                body.Children.Add(goal);
+            }
+            else
+            {
+                var activity = Columns(Star(1.4), new GridLength(12), Star());
+                Put(activity, week, 0, 0);
+                Put(activity, goal, 0, 2);
+                body.Children.Add(activity);
+            }
             body.Children.Add(LevelBreakdownCard());
             body.Children.Add(RewardShelf());
             body.Children.Add(Actions(Button("Открыть рейтинг", ShowRanking, "Primary", "trophy"), Button("Настройки и цвета", ShowSettings, "Action", "settings")));

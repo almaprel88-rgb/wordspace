@@ -1,1 +1,1 @@
-[assembly: System.Reflection.AssemblyVersion("2.18.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.19.0.0")]

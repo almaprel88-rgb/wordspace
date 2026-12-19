@@ -868,6 +868,25 @@ namespace Wordspace
             await loadAll();
         }
 
+        private void EnableProfileLink(Border card)
+        {
+            card.Cursor = System.Windows.Input.Cursors.Hand;
+            card.Focusable = true;
+            card.ToolTip = "Открыть мой профиль";
+            AutomationProperties.SetName(card, "Открыть мой профиль");
+            card.MouseLeftButtonUp += (sender, e) =>
+            {
+                e.Handled = true;
+                OpenCoursePage(ShowProgress);
+            };
+            card.KeyDown += (sender, e) =>
+            {
+                if (e.Key != System.Windows.Input.Key.Enter && e.Key != System.Windows.Input.Key.Space) return;
+                e.Handled = true;
+                OpenCoursePage(ShowProgress);
+            };
+        }
+
         private Border BuildSelfRankingCard(RankingPlayer[] players, int myIndex)
         {
             string myName = progress.Data.RankingName ?? "";
@@ -925,6 +944,7 @@ namespace Wordspace
             card.Background = Theme("SurfaceElevated");
             card.BorderBrush = myIndex == 0 ? Accent("yellow") : Accent(myLvl.Theme);
             card.Margin = new Thickness(0, 0, 0, 14);
+            EnableProfileLink(card);
             AnimateEntrance(card, 35, 10, 280);
             return card;
         }
@@ -1008,6 +1028,7 @@ namespace Wordspace
 
                 int delay = place == 1 ? 70 : place == 2 ? 140 : 210;
                 AnimateEntrance(card, delay, 16, 360);
+                if (isMe) EnableProfileLink(card);
                 Put(podium, card, 0, col);
             }
             return podium;
@@ -1063,6 +1084,7 @@ namespace Wordspace
             card.Margin = new Thickness(0, 0, 0, 7);
             if (isMe)
             {
+                EnableProfileLink(card);
                 card.Background = Color("#7A1F3730");
                 card.BorderBrush = Color("#5CA886");
                 card.BorderThickness = new Thickness(1.5);

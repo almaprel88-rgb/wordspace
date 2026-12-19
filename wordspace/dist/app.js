@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.18.0';
+const SITE_VERSION = '2.19.0';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -354,7 +354,7 @@ function positionAstronautGuide(step, guideSteps) {
         <div class="guide-dots">${dots}</div>
         <div class="guide-actions">
           ${step > 0 ? `<button type="button" class="button secondary small" data-guide-step="${step - 1}">Назад</button>` : ''}
-          <button type="button" class="text-link" data-guide-close="1">Пропустить</button>
+          <button type="button" class="button small guide-skip" data-guide-close="1">Пропустить</button>
           <button type="button" class="button primary small" data-guide-step="${step + 1}">${icon(last ? 'orbit' : 'play')}${last ? 'Поехали!' : 'Далее'}</button>
         </div>
       </div>
@@ -1958,8 +1958,17 @@ function showProgress() {
     </article>`;
   }).join('');
 
+  const currentLevel = levelMap.get(progress.level) || levelsMeta[0];
   content.innerHTML = `
-    ${pageHead('Мой прогресс', 'Слово считается закреплённым после трёх правильных ответов подряд.')}
+    <section class="panel profile-summary theme-${currentLevel.theme}" aria-label="Мой профиль">
+      <div class="rank-avatar lg">${esc(nickInitials(progress.rankingName))}</div>
+      <div><div class="eyebrow">Мой профиль</div>
+        <h2>${esc(progress.rankingName)}</h2>
+        ${progress.accountEmail ? `<p>${esc(progress.accountEmail)}</p>` : '<button type="button" class="button secondary small" data-action="link-email">Привязать почту</button>'}
+      </div>
+      <span class="lvl-pill theme-${currentLevel.theme}">${currentLevel.id}</span>
+    </section>
+    ${pageHead('Мой прогресс', 'Чтобы закрепить слово, ответь верно 3 раза подряд в тренировках или 1 раз без подсказок на итоговой.')}
     <div class="stats-grid">${stats.map(([glyph, theme, number, label]) => `<section class="panel stat theme-${theme}">${icon(glyph, 'tile-icon')}<strong>${number}</strong><p>${label}</p></section>`).join('')}</div>
     <div class="progress-layout"><section class="panel week"><h2>Последние 7 дней</h2><div class="week-days">${days}</div></section>${dailyPanel()}</div>
     <section class="panel level-breakdown">
@@ -2193,7 +2202,7 @@ function renderRankingContent() {
     chaseHtml = meter(myPoints, Math.max(1, above.points), 'До следующего места');
   }
   if (selfEl) {
-    selfEl.innerHTML = `<section class="panel ranking-self theme-${myIndex === 0 ? 'yellow' : myLvl.theme}">
+    selfEl.innerHTML = `<a href="#progress" title="Открыть мой профиль" class="panel ranking-self theme-${myIndex === 0 ? 'yellow' : myLvl.theme}">
       <div class="rank-avatar lg">${esc(nickInitials(myName || 'WS'))}</div>
       <div class="ranking-self-mid">
         <div class="ranking-name-row"><strong>${esc(myName)}</strong><span class="me-pill">Это ты</span></div>
@@ -2205,7 +2214,7 @@ function renderRankingContent() {
         <strong>${myIndex >= 0 ? `#${myIndex + 1}` : '—'}</strong>
         <span>${pluralPoints(myPoints)}</span>
       </div>
-    </section>`;
+    </a>`;
   }
 
   if (!players.length) {

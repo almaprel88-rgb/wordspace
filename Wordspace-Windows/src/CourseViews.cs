@@ -577,11 +577,14 @@ namespace Wordspace
             testShortcut.HorizontalAlignment = HorizontalAlignment.Stretch;
 
             var account = Stack();
+            account.Margin = new Thickness(0, 0, 0, 8);
             if (string.IsNullOrEmpty(progress.Data.AccountEmail))
                 account.Children.Add(Button("Привязать почту к профилю", () => ShowAccount("link"), "Primary", "user"));
             else
             {
-                account.Children.Add(Caption(progress.Data.AccountEmail, 4));
+                var email = Caption(progress.Data.AccountEmail);
+                email.Margin = new Thickness(0, 4, 0, 8);
+                account.Children.Add(email);
                 account.Children.Add(Button("Выйти из аккаунта", SignOut, "Action"));
             }
             var cosmoCard = Card(Stack(cosmoThumb, guideTitle, guideDesc, guideBtn, profileDivider, account, renameShortcut, testShortcut), 20);
@@ -1172,6 +1175,13 @@ namespace Wordspace
                     Navigate = (Action)(() => ShowRanking())
                 },
                 new {
+                    Tag = "МОЙ ПРОФИЛЬ",
+                    Title = "Твой прогресс в одном месте",
+                    Body = "Нажми на значок профиля рядом с настройками. Здесь видны цель дня, активность за неделю, закреплённые слова и награды.",
+                    TargetKey = "progress",
+                    Navigate = (Action)(() => { if (StudyLevel != null) ShowProgress(); })
+                },
+                new {
                     Tag = "НАСТРОЙКИ И ТЕМЫ",
                     Title = "Настройки, 7 тем и повтор гайда",
                     Body = "Нажми на шестерёнку, чтобы сменить цветовую тему (7 палитр!), задать цель дня, скорость озвучки или в любой момент заново запустить этот гайд от Космо!",
@@ -1217,6 +1227,8 @@ namespace Wordspace
                 {
                     if (current.TargetKey == "settings" && settingsButton != null && settingsButton.Visibility == Visibility.Visible)
                         targetEl = settingsButton;
+                    else if (current.TargetKey == "progress" && profileButton.Visibility == Visibility.Visible)
+                        targetEl = profileButton;
                     else
                     {
                         Button navBtn;
@@ -1365,9 +1377,14 @@ namespace Wordspace
                     prevBtn.Margin = new Thickness(0, 0, 6, 0);
                     actions.Children.Add(prevBtn);
                 }
-                var skipBtn = Button("Пропустить", () => CloseAstronautGuide(true), "Nav");
+                var skipBtn = Button("Пропустить", () => CloseAstronautGuide(true), "Action");
+                skipBtn.Background = Color("#D7C6FF");
+                skipBtn.BorderBrush = Color("#EDE5FF");
+                skipBtn.Foreground = Color("#281649");
                 skipBtn.MinHeight = 34;
-                skipBtn.Padding = new Thickness(8, 5, 8, 5);
+                skipBtn.Padding = new Thickness(11, 5, 11, 5);
+                skipBtn.MouseEnter += (s, e) => skipBtn.Foreground = Theme("Ink");
+                skipBtn.MouseLeave += (s, e) => skipBtn.Foreground = Color("#281649");
                 skipBtn.Margin = new Thickness(0, 0, 6, 0);
                 actions.Children.Add(skipBtn);
 
