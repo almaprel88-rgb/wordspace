@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.19.0';
+const SITE_VERSION = '2.20.0';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -234,6 +234,8 @@ function showAchievementCelebration(reward) {
 
 function checkAchievements(prevXp) {
   if (progress.xp <= prevXp) return;
+  const unlocked = [1,2,3,4,5,6].filter(id => prevXp < avatarCosts[id] && progress.xp >= avatarCosts[id]);
+  if (unlocked.length) announce('Награда в профиле · ' + unlocked.map(id => avatarNames[id]).join(', '));
   for (const reward of rewardsMeta) {
     if (prevXp < reward.points && progress.xp >= reward.points) {
       showAchievementCelebration(reward);
@@ -536,7 +538,7 @@ async function publishRankingScore(alias, checkUnique = true) {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${progress.rankingToken}`,
     },
-    body: JSON.stringify({ name: alias, level: lvl, rename: checkUnique, points: Math.max(0, Math.floor(progress.xp || 0)) }),
+    body: JSON.stringify({ name: alias, level: lvl, rename: checkUnique, renamedBefore: progress.nicknameChanges > 0, points: Math.max(0, Math.floor(progress.xp || 0)) }),
   });
   if (res.status === 409) {
     const err = new Error('name_taken');
@@ -544,6 +546,8 @@ async function publishRankingScore(alias, checkUnique = true) {
     throw err;
   }
   if (!res.ok) throw new Error('ranking_unavailable');
+  const result = await res.json();
+  if (result.collection) saveCollection(result.collection);
 }
 
 function scheduleRankingSync(delay = 2200) {
@@ -746,6 +750,10 @@ function meter(value, max, label) {
 
 function updateHeader() {
   const streak = streakLength();
+  const profileIcon = document.querySelector('.avatar[data-nav="progress"]');
+  if (profileIcon && progress.rankingName) {
+    profileIcon.innerHTML = myAvatar() ? avatarHtml(myAvatar(), progress.rankingName, 'rank-avatar') : iconDrawing('user');
+  }
   const link = document.querySelector('#streak');
   link.querySelector('strong').textContent = streak;
   link.querySelector('.streak-unit').textContent = pluralDays(streak);
@@ -1899,6 +1907,80 @@ function applyBuilderHint() {
   renderQuiz();
 }
 
+const avatarNames = ['Инициалы', 'Луна', 'Спектр', 'Оракул', 'Ронин', 'Импульс', 'Затмение',
+  'Аметист', 'Карантин', 'Фараон', 'Андроид', 'Пепел', 'Сингулярность'];
+const avatarCosts = [0, 25, 100, 300, 600, 1200, 2500, 100, 200, 350, 500, 800, 1200];
+const earnedCups = () => Math.max(progress.xp || 0, progress.collection?.earned || 0);
+const freeCups = () => Math.max(0, earnedCups() - (progress.collection?.spent || 0));
+const myAvatar = () => progress.collection?.selected || 0;
+
+function avatarHtml(id, name, cls) {
+  if (!Number.isInteger(id) || id < 1 || id > 12)
+    return `<span class="${cls}">${esc(nickInitials(name))}</span>`;
+  const position = ((id - 1) % 4 * 100 / 3) + '% ' + Math.floor((id - 1) / 4) * 50 + '%';
+  return `<span class="${cls}" role="img" aria-label="${avatarNames[id]}" style="background: url(avatars.png) ${position} / 400% 300%"></span>`;
+}
+
+function saveCollection(wallet) {
+  if (!wallet || wallet.revision < (progress.collection?.revision || 0)) return;
+  const changed = progress.collection?.revision !== wallet.revision || wallet.earned > progress.xp;
+  progress.collection = wallet;
+  progress.xp = Math.max(progress.xp, wallet.earned);
+  progress.nicknameChanges = Math.max(progress.nicknameChanges || 0, wallet.renames);
+  persist();
+  if (changed && !changingAvatar) {
+    if (activeRoute === 'avatars') showAvatars();
+    else if (activeRoute === 'progress') showProgress();
+  }
+}
+
+function showAvatars() {
+  const available = freeCups();
+  const tile = id => {
+    const price = avatarCosts[id];
+    const selected = id === myAvatar();
+    const shop = id > 6;
+    const owned = shop ? Boolean(progress.collection?.owned & (1 << id)) : earnedCups() >= price;
+    const disabled = selected || (!owned && (!shop || available < price));
+    const label = selected ? 'Выбрано' : owned ? 'Выбрать' : shop ? 'Купить · ' + price + ' 🏆' : 'От ' + price + ' 🏆';
+    return `<button class="panel avatar-tile${selected ? ' chosen' : ''}" data-action="pick-avatar" data-id="${id}" type="button" ${disabled ? 'disabled' : ''}>
+      ${avatarHtml(id, progress.rankingName, 'rank-avatar')}
+      <strong>${avatarNames[id]}</strong><span>${label}</span>
+      ${!owned && !shop ? meter(earnedCups(), price, avatarNames[id]) : ''}
+    </button>`;
+  };
+  content.innerHTML = `<a class="text-link" href="#progress">← Мой профиль</a>
+    <section class="panel profile-summary theme-violet" style="margin-top:16px">
+      ${avatarHtml(myAvatar(), progress.rankingName, 'rank-avatar lg')}
+      <div><h2>Аватарки</h2><p>Заработано за всё время · ${earnedCups()} 🏆</p><p>Доступно для покупок · ${available} 🏆</p></div>
+      <button class="button secondary small" data-action="pick-avatar" data-id="0" ${myAvatar() ? '' : 'disabled'}>Инициалы</button>
+    </section>
+    <h2>За достижения</h2><p>Открываются навсегда. Кубки не списываются.</p>
+    <div class="avatar-grid">${[1,2,3,4,5,6].map(tile).join('')}</div>
+    <h2>Магазин</h2><p>Только за кубки. Покупки не меняют место в рейтинге.</p>
+    <div class="avatar-grid">${[7,8,9,10,11,12].map(tile).join('')}</div>`;
+}
+
+let changingAvatar = false;
+async function pickAvatar(id) {
+  if (changingAvatar) return;
+  const buy = id > 6 && !(progress.collection?.owned & (1 << id));
+  if (buy && !window.confirm(`Купить «${avatarNames[id]}» за ${avatarCosts[id]} кубков и установить в профиль?`)) return;
+  changingAvatar = true;
+  try {
+    await publishRankingScore(progress.rankingName, false);
+    const result = await accountRequest('avatar', { playerId: progress.rankingId, id, action: buy ? 'buy' : 'equip' });
+    saveCollection(result.collection);
+    rankingCache = null;
+    announce(buy ? 'Аватарка куплена и установлена' : 'Аватарка обновлена');
+  } catch (e) {
+    announce(e.message === 'insufficient' ? 'Недостаточно кубков' : 'Не удалось изменить аватарку. Проверь подключение и повтори вход.');
+  } finally {
+    changingAvatar = false;
+    if (activeRoute === 'avatars') showAvatars();
+  }
+}
+
 function showProgress() {
   const studied = words.filter(word => progress.words[word.id]).length;
   const mastered = words.filter(isMastered).length;
@@ -1961,9 +2043,10 @@ function showProgress() {
   const currentLevel = levelMap.get(progress.level) || levelsMeta[0];
   content.innerHTML = `
     <section class="panel profile-summary theme-${currentLevel.theme}" aria-label="Мой профиль">
-      <div class="rank-avatar lg">${esc(nickInitials(progress.rankingName))}</div>
+      <a href="#avatars" aria-label="Выбрать аватарку">${avatarHtml(myAvatar(), progress.rankingName, 'rank-avatar lg')}</a>
       <div><div class="eyebrow">Мой профиль</div>
         <h2>${esc(progress.rankingName)}</h2>
+        <a class="text-link" href="#avatars">Аватарки · ${freeCups()} 🏆</a>
         ${progress.accountEmail ? `<p>${esc(progress.accountEmail)}</p>` : '<button type="button" class="button secondary small" data-action="link-email">Привязать почту</button>'}
       </div>
       <span class="lvl-pill theme-${currentLevel.theme}">${currentLevel.id}</span>
@@ -1998,7 +2081,7 @@ const accountErrors = {
 
 async function accountRequest(action, data = {}) {
   const headers = { 'Content-Type': 'application/json' };
-  if (action === 'link' || action === 'logout') headers.Authorization = 'Bearer ' + progress.rankingToken;
+  if (['link', 'logout', 'avatar'].includes(action)) headers.Authorization = 'Bearer ' + progress.rankingToken;
   const response = await fetch(rankingApiBase + '/api/account/' + action, {
     method: 'POST', headers, body: JSON.stringify(data), redirect: 'error', cache: 'no-store',
     signal: AbortSignal.timeout(15000),
@@ -2098,7 +2181,7 @@ function showAccount(mode = 'login') {
       const local = link ? progress : JSON.parse(localStorage.getItem(storageKey + '.' + result.playerId) || '{}');
       switchAccount({ ...emptyProfile(), ...local, rankingId: result.playerId, rankingToken: result.token,
         rankingName: result.name, xp: Math.max(local.xp || 0, result.points), level: local.level || result.level,
-        accountEmail: email.value.trim().toLowerCase(), expires: result.expires });
+        collection: result.collection, accountEmail: email.value.trim().toLowerCase(), expires: result.expires });
     } catch (error) {
       status.textContent = accountErrors[error.message] || 'Не удалось войти. Проверь подключение и разрешение на сохранение данных.';
       if (error.message === 'unavailable' || error.message === 'invalid_email' || error.message === 'invalid_password') {
@@ -2121,13 +2204,13 @@ function showNicknameSetup(isRename = false) {
   const lvlMeta = levelMap.get(curLevel);
   const current = progress.rankingName || '';
   const cost = isRename ? nextRenameCost() : 0;
-  const canAfford = !isRename || (progress.xp || 0) >= cost;
+  const canAfford = !isRename || freeCups() >= cost;
   const priceBanner = isRename
     ? `<div class="nick-price ${cost === 0 ? 'free' : canAfford ? 'paid' : 'blocked'}">${cost === 0
         ? `Первая смена ника — БЕСПЛАТНО (следующие — ${RENAME_COST_XP} XP)`
         : canAfford
-        ? `Стоимость смены ника: ${cost} XP · У тебя: ${progress.xp || 0} XP`
-        : `Нужно ${cost} XP для смены ника · Не хватает ещё ${cost - (progress.xp || 0)} XP`}</div>`
+        ? `Стоимость смены ника: ${cost} XP · У тебя: ${freeCups()} XP`
+        : `Нужно ${cost} XP для смены ника · Не хватает ещё ${cost - freeCups()} XP`}</div>`
     : '';
   const submitLabel = isRename
     ? (cost === 0 ? 'Сменить ник бесплатно' : `Сменить ник · ${cost} XP`)
@@ -2203,7 +2286,7 @@ function renderRankingContent() {
   }
   if (selfEl) {
     selfEl.innerHTML = `<a href="#progress" title="Открыть мой профиль" class="panel ranking-self theme-${myIndex === 0 ? 'yellow' : myLvl.theme}">
-      <div class="rank-avatar lg">${esc(nickInitials(myName || 'WS'))}</div>
+      ${avatarHtml(myAvatar(), myName, 'rank-avatar lg')}
       <div class="ranking-self-mid">
         <div class="ranking-name-row"><strong>${esc(myName)}</strong><span class="me-pill">Это ты</span></div>
         <p>${esc(selfSub)}</p>
@@ -2234,7 +2317,7 @@ function renderRankingContent() {
     const rankCls = place <= 3 ? ` top-${place}` : '';
     return `<article class="panel ranking-row${isMe ? ' is-me' : ''} theme-${meta.theme}"${delay}>
       <span class="ranking-pos${rankCls}">#${place}</span>
-      <div class="rank-avatar">${esc(nickInitials(p.name))}</div>
+      ${avatarHtml(p.avatar, p.name, 'rank-avatar')}
       <div class="ranking-who">
         <div class="ranking-name-row"><strong>${esc(p.name)}</strong>${isMe ? '<span class="me-pill">Ты</span>' : ''}</div>
         <div class="ranking-bar"><i style="width:${pct}%"></i></div>
@@ -2254,7 +2337,7 @@ function renderRankingContent() {
       const delay = place === 1 ? 60 : place === 2 ? 130 : 200;
       return `<article class="panel podium-card place-${place}${isMe ? ' is-me' : ''}" style="animation-delay:${delay}ms">
         <span class="podium-badge">${place === 1 ? icon('crown') : ''}${place} место</span>
-        <div class="podium-avatar">${esc(nickInitials(p.name))}</div>
+        ${avatarHtml(p.avatar, p.name, 'podium-avatar')}
         <h3>${esc(p.name)}</h3>
         ${isMe ? '<span class="me-pill">Это ты ★</span>' : ''}
         <span class="lvl-pill theme-${meta.theme}">${esc(meta.id)}</span>
@@ -2304,7 +2387,7 @@ function saveRankingCache(players) {
 
 function mergeSelfIntoRanking(source) {
   const list = Array.isArray(source)
-    ? source.filter(p => p && p.name).map(p => ({ name: String(p.name), level: p.level || 'A1', points: Math.max(0, Number(p.points) || 0) }))
+    ? source.filter(p => p && p.name).map(p => ({ name: String(p.name), avatar: p.avatar, level: p.level || 'A1', points: Math.max(0, Number(p.points) || 0) }))
     : [];
   const myName = progress.rankingName || '';
   if (myName) {
@@ -2314,9 +2397,10 @@ function mergeSelfIntoRanking(source) {
     const existing = list.find(p => p.name.toLocaleLowerCase() === low);
     if (existing) {
       existing.level = myLvl;
+      existing.avatar = myAvatar();
       if (myPts > existing.points) existing.points = myPts;
     } else {
-      list.push({ name: myName, level: myLvl, points: myPts });
+      list.push({ name: myName, avatar: myAvatar(), level: myLvl, points: myPts });
     }
   }
   return list.sort((a, b) => (b.points - a.points) || a.name.localeCompare(b.name));
@@ -2498,7 +2582,7 @@ function renderRoute({ focus = true } = {}) {
     : page === 'grammar' ? 'grammar'
     : page === 'ranking' ? 'ranking'
     : page === 'settings' ? 'settings'
-    : page === 'progress' ? 'progress' : 'overview';
+    : ['progress', 'avatars'].includes(page) ? 'progress' : 'overview';
   for (const link of nav) {
     if (link.dataset.nav === selectedTab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -2520,6 +2604,7 @@ function renderRoute({ focus = true } = {}) {
   else if (page === 'ranking') showRanking();
   else if (page === 'settings') showSettings();
   else if (page === 'progress') showProgress();
+  else if (page === 'avatars') showAvatars();
   else if (page === 'exam') showLevelExamIntro(levelMap.has(key) ? key : (levelMap.has(progress.level) ? progress.level : 'A1'));
   else if (page === 'lesson' && topic) startLesson(topic);
   else if (page === 'card' && word) startLesson(topicById.get(word.topicId), word);
@@ -2622,7 +2707,7 @@ content.addEventListener('click', event => {
         const keepRankToken = progress.rankingToken;
         const keepRankName = progress.rankingName;
         const keepRenames = progress.nicknameChanges || 0;
-        progress = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate, accountEmail: progress.accountEmail, expires: progress.expires, rankingId: keepRankId, rankingToken: keepRankToken, rankingName: keepRankName, nicknameChanges: keepRenames, guideDone: true };
+        progress = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate, collection: progress.collection, accountEmail: progress.accountEmail, expires: progress.expires, rankingId: keepRankId, rankingToken: keepRankToken, rankingName: keepRankName, nicknameChanges: keepRenames, guideDone: true };
         persist();
         announce('Локальный прогресс очищен.');
         showSettings();
@@ -2713,6 +2798,9 @@ content.addEventListener('click', event => {
         if (inp) inp.value = '';
       }
       renderRankingContent();
+      break;
+    case 'pick-avatar':
+      pickAvatar(Number(button.dataset.id));
       break;
     case 'link-email':
       showAccount('link');
@@ -2819,16 +2907,12 @@ content.addEventListener('submit', async event => {
         return;
       }
       const cost = isRename ? nextRenameCost() : 0;
-      if (isRename && (progress.xp || 0) < cost) {
+      if (isRename && freeCups() < cost) {
         if (statusEl) { statusEl.className = 'nick-status warn'; statusEl.textContent = `Недостаточно XP для смены ника (нужно ${cost} XP).`; }
         if (input) input.disabled = false;
         return;
       }
       await publishRankingScore(alias, !sameAsOwn);
-      if (isRename) {
-        if (cost > 0) progress.xp = Math.max(0, (progress.xp || 0) - cost);
-        progress.nicknameChanges = (progress.nicknameChanges || 0) + 1;
-      }
       progress.rankingName = alias;
       rankingCache = null;
       persist();
