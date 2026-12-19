@@ -2,4 +2,4 @@ __pycache__/
 *.db*
 releases/
 dist/
-admin_key.txt
+tg_config.json

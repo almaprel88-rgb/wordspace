@@ -11,6 +11,7 @@ GEO_TTL_SECONDS = 7 * 24 * 3600
 DEDUP_WINDOW_SECONDS = 60
 _geo_inflight = set()
 _geo_guard = threading.Lock()
+_tg_base_dir = os.path.dirname(os.path.abspath(__file__))
 
 
 def initialize(db):
@@ -196,7 +197,7 @@ def get_cached_geo(db, db_lock, ip, cf_country=""):
     return (cf_country or "")[:64], ""
 
 
-def record_visit(db, db_lock, ip, ua, data=None, cf_country="", trigger_geo=True):
+def record_visit(db, db_lock, ip, ua, data=None, cf_country="", trigger_geo=True, notify_tg=True):
     payload = data if isinstance(data, dict) else {}
     device_type, os_name, browser = parse_user_agent(ua)
     screen = str(payload.get("screen") or "")[:32]
@@ -233,7 +234,11 @@ def record_visit(db, db_lock, ip, ua, data=None, cf_country="", trigger_geo=True
             """,
             (now_s, ip[:64], country, city, device_type, os_name, browser, screen, source, referrer, page_url, player_id, player_name, (ua or "")[:512]),
         )
-        return cur.lastrowid
+        visit_id = cur.lastrowid
+
+    if notify_tg:
+        _notify_visit_async(db, db_lock, visit_id, ip)
+    return visit_id
 
 
 def _group_counts(db, column, limit=10):
@@ -275,3 +280,156 @@ def summary(db, db_lock, limit=200):
         "byBrowser": by_browser,
         "recent": [dict(r) for r in rows],
     }
+
+
+def _load_tg_config():
+    token = os.environ.get("WORDSPACE_TG_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("WORDSPACE_TG_CHAT_ID", "").strip()
+    if token:
+        return token, chat_id
+    cfg_path = os.path.join(_tg_base_dir, "tg_config.json")
+    if os.path.exists(cfg_path):
+        try:
+            with open(cfg_path, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+            return str(cfg.get("bot_token") or "").strip(), str(cfg.get("chat_id") or "").strip()
+        except Exception:
+            pass
+    return "", ""
+
+
+def _tg_call(token, method, payload=None, timeout=10):
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    body = json.dumps(payload or {}).encode("utf-8")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def format_visit_message(v):
+    geo_parts = [p for p in (v.get("country"), v.get("city")) if p]
+    geo = ", ".join(geo_parts) if geo_parts else "Не определено"
+    dev_parts = [p for p in (v.get("device_type"), v.get("os"), v.get("browser"), v.get("screen")) if p]
+    dev = " · ".join(dev_parts) if dev_parts else "Неизвестно"
+    src = v.get("source") or "Прямой вход"
+    ref = v.get("referrer") or ""
+    src_line = f"{src} ({ref[:60]})" if ref else src
+    who = v.get("player_name") or "Гость"
+    return (
+        f"🌐 Новый визит на Wordspace\n"
+        f"📍 Откуда: {geo} ({v.get('ip', '')})\n"
+        f"🔗 Источник: {src_line}\n"
+        f"📱 Устройство: {dev}\n"
+        f"👤 Игрок: {who}"
+    )
+
+
+def format_stats_message(data):
+    def top_lines(items, limit=5):
+        if not items:
+            return "  — нет данных"
+        return "\n".join(f"  • {it['label']}: {it['count']}" for it in items[:limit])
+
+    return (
+        f"📊 Статистика Wordspace\n\n"
+        f"Всего визитов: {data['totalVisits']}\n"
+        f"Уникальных IP: {data['uniqueIps']}\n"
+        f"За сегодня (UTC): {data['todayVisits']}\n\n"
+        f"🌍 Страны:\n{top_lines(data['byCountry'])}\n\n"
+        f"🔗 Источники:\n{top_lines(data['bySource'])}\n\n"
+        f"📱 Устройства:\n{top_lines(data['byDevice'])}\n\n"
+        f"💻 ОС:\n{top_lines(data['byOs'])}\n\n"
+        f"🌐 Браузеры:\n{top_lines(data['byBrowser'])}"
+    )
+
+
+def format_last_message(data):
+    recent = data.get("recent") or []
+    if not recent:
+        return "Пока нет зафиксированных визитов."
+    lines = ["🕒 Последние заходы:"]
+    for v in recent[:10]:
+        ts = time.strftime("%d.%m %H:%M", time.localtime(v["visited_at"]))
+        geo = ", ".join(p for p in (v.get("country"), v.get("city")) if p) or v.get("ip", "")
+        dev = " · ".join(p for p in (v.get("device_type"), v.get("os"), v.get("browser")) if p)
+        who = v.get("player_name") or "Гость"
+        lines.append(f"• {ts} | {geo} | {v.get('source', 'Прямой вход')} | {dev} | {who}")
+    return "\n".join(lines)
+
+
+def _notify_visit_async(db, db_lock, visit_id, ip):
+    token, chat_id = _load_tg_config()
+    if not token or not chat_id:
+        return
+
+    def worker():
+        if not _is_private_ip(ip):
+            # Give async geo lookup a short moment to populate country/city
+            time.sleep(1.5)
+        with db_lock:
+            row = db.execute(
+                "SELECT id, visited_at, ip, country, city, device_type, os, browser, screen, source, referrer, player_name "
+                "FROM visits WHERE id=?",
+                (visit_id,),
+            ).fetchone()
+        if not row:
+            return
+        try:
+            _tg_call(token, "sendMessage", {"chat_id": chat_id, "text": format_visit_message(dict(row))}, timeout=6)
+        except Exception:
+            pass
+
+    threading.Thread(target=worker, daemon=True).start()
+
+
+def start_telegram_bot(db, db_lock, base_dir=None):
+    global _tg_base_dir
+    if base_dir:
+        _tg_base_dir = base_dir
+    token, _ = _load_tg_config()
+    if not token:
+        return False
+
+    def poll():
+        offset = 0
+        while True:
+            try:
+                tok, allowed_chat = _load_tg_config()
+                if not tok:
+                    time.sleep(10)
+                    continue
+                res = _tg_call(tok, "getUpdates", {"offset": offset, "timeout": 25}, timeout=32)
+                for upd in res.get("result") or []:
+                    offset = max(offset, upd["update_id"] + 1)
+                    msg = upd.get("message") or {}
+                    text = (msg.get("text") or "").strip()
+                    cid = str((msg.get("chat") or {}).get("id") or "")
+                    if not cid or not text:
+                        continue
+                    cmd = text.split()[0].split("@")[0].lower()
+                    if cmd == "/id":
+                        _tg_call(tok, "sendMessage", {"chat_id": cid, "text": f"Твой chat_id: {cid}"})
+                        continue
+                    if allowed_chat and cid != allowed_chat:
+                        continue
+                    if cmd in ("/start", "/help"):
+                        reply = (
+                            "👋 Бот аналитики Wordspace\n\n"
+                            "Я присылаю уведомления о новых заходах на сайт (откуда человек перешёл, страна/город и устройство).\n\n"
+                            "Команды:\n"
+                            "/stats — общая статистика\n"
+                            "/last — последние 10 заходов\n"
+                            "/id — узнать свой chat_id"
+                        )
+                    elif cmd == "/stats":
+                        reply = format_stats_message(summary(db, db_lock))
+                    elif cmd == "/last":
+                        reply = format_last_message(summary(db, db_lock, limit=10))
+                    else:
+                        continue
+                    _tg_call(tok, "sendMessage", {"chat_id": cid, "text": reply})
+            except Exception:
+                time.sleep(5)
+
+    threading.Thread(target=poll, daemon=True).start()
+    return True

@@ -39,18 +39,18 @@ class AnalyticsTests(unittest.TestCase):
         analytics.record_visit(
             self.db, self.lock, "1.2.3.4", ua_mob,
             {"referrer": "https://t.me/wordspace", "screen": "390x844", "playerName": "Alex"},
-            cf_country="RU", trigger_geo=False,
+            cf_country="RU", trigger_geo=False, notify_tg=False,
         )
         # Rapid repeat from same IP+device+source should deduplicate
         analytics.record_visit(
             self.db, self.lock, "1.2.3.4", ua_mob,
             {"referrer": "https://t.me/wordspace", "screen": "390x844", "playerName": "Alex"},
-            cf_country="RU", trigger_geo=False,
+            cf_country="RU", trigger_geo=False, notify_tg=False,
         )
         analytics.record_visit(
             self.db, self.lock, "127.0.0.1", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/125.0",
             {"pageUrl": "https://almaprel88-rgb.github.io/wordspace/"},
-            trigger_geo=False,
+            trigger_geo=False, notify_tg=False,
         )
         s = analytics.summary(self.db, self.lock)
         self.assertEqual(s["totalVisits"], 2)
@@ -59,6 +59,11 @@ class AnalyticsTests(unittest.TestCase):
         self.assertEqual(s["recent"][1]["source"], "Telegram")
         self.assertEqual(s["recent"][1]["device_type"], "Телефон")
         self.assertEqual(s["recent"][1]["os"], "Android")
+        msg = analytics.format_visit_message(s["recent"][1])
+        self.assertIn("Telegram", msg)
+        self.assertIn("Alex", msg)
+        self.assertIn("Всего визитов: 2", analytics.format_stats_message(s))
+        self.assertIn("Последние заходы", analytics.format_last_message(s))
 
 
 if __name__ == "__main__":
