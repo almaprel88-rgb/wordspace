@@ -34,28 +34,57 @@ namespace Wordspace
 
     internal sealed partial class MainWindow
     {
-        private static readonly string[] PortraitNames = { "Инициалы", "Луна", "Спектр", "Оракул", "Ронин",
-            "Импульс", "Затмение", "Аметист", "Карантин", "Фараон", "Андроид", "Пепел", "Сингулярность" };
-        private static readonly int[] PortraitCosts = { 0, 25, 100, 300, 600, 1200, 2500, 100, 200, 350, 500, 800, 1200 };
-        private static readonly BitmapSource[] Portraits = new BitmapSource[13];
-        private static BitmapSource atlas;
+        private static readonly string[] PortraitNames = {
+            "Инициалы",
+            "Луна", "Спектр", "Оракул", "Ронин", "Импульс", "Затмение",
+            "Аметист", "Карантин", "Фараон", "Андроид", "Пепел", "Сингулярность",
+            "Сатурн", "Гея", "Кратер", "Комета", "Скафандр", "Туманность",
+            "Гелиос", "Звездолёт", "Бабочка", "Орбиталь", "Двойная звезда", "Горизонт событий",
+            "Одиссей", "Небесный кит", "Красное затмение", "Монолит", "Аврора", "Цитадель",
+            "Метеорит", "Притяжение", "Клён и Луна", "Титан", "Квазар", "Вихрь"
+        };
+        private static readonly int[] PortraitCosts = {
+            0,
+            25, 100, 300, 600, 1200, 2500,
+            100, 200, 350, 500, 800, 1200,
+            0, 50, 150, 450, 900, 1800,
+            75, 150, 300, 450, 700, 1000,
+            0, 75, 250, 750, 1500, 3000,
+            125, 250, 400, 650, 950, 1500
+        };
+        private static readonly int[] MilestoneIds = { 13, 25, 1, 14, 26, 2, 15, 27, 3, 16, 4, 28, 17, 5, 29, 18, 6, 30 };
+        private static readonly int[] ShopIds = { 7, 8, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 31, 32, 33, 34, 35, 36 };
+        private static readonly int[] ShopDisplayOrder = { 19, 7, 31, 20, 8, 32, 21, 9, 33, 22, 10, 23, 34, 11, 35, 24, 12, 36 };
+        private static readonly BitmapSource[] Portraits = new BitmapSource[37];
+        private static readonly BitmapSource[] Atlases = new BitmapSource[3];
+        private static readonly string[] AtlasNames = { "Wordspace.avatars", "Wordspace.cosmic", "Wordspace.voyager" };
         private bool changingAvatar;
 
         private static ImageBrush PortraitBrush(int id)
         {
-            if (atlas == null) atlas = (BitmapSource)ReadBitmap("Wordspace.avatars");
+            int sheet = (id - 1) / 12;
+            int cell = (id - 1) % 12;
+            if (Atlases[sheet] == null) Atlases[sheet] = (BitmapSource)ReadBitmap(AtlasNames[sheet]);
             if (Portraits[id] == null)
             {
-                int w = atlas.PixelWidth / 4, h = atlas.PixelHeight / 3;
-                Portraits[id] = new CroppedBitmap(atlas, new Int32Rect((id-1)%4*w, (id-1)/4*h, w, h));
+                BitmapSource src = Atlases[sheet];
+                int w = src.PixelWidth / 4, h = src.PixelHeight / 3;
+                Portraits[id] = new CroppedBitmap(src, new Int32Rect(cell % 4 * w, cell / 4 * h, w, h));
                 Portraits[id].Freeze();
             }
             return new ImageBrush(Portraits[id]) { Stretch = Stretch.UniformToFill };
         }
 
+        private static int ShopBitIndex(int id)
+        {
+            int idx = Array.IndexOf(ShopIds, id);
+            return idx >= 0 ? idx + 7 : -1;
+        }
+
         private bool OwnsPortrait(int id)
         {
-            return id <= 6 ? progress.Data.Points >= PortraitCosts[id] : (progress.Data.Wallet.owned & (1 << id)) != 0;
+            int bit = ShopBitIndex(id);
+            return bit < 0 ? progress.Data.Points >= PortraitCosts[id] : (progress.Data.Wallet.owned & (1 << bit)) != 0;
         }
 
         private void ShowAvatars()
@@ -81,13 +110,14 @@ namespace Wordspace
                 body.Children.Add(Caption(shop ? "Только за кубки. Покупки не меняют место в рейтинге."
                     : "Открываются навсегда. Кубки не списываются.", 2));
                 var grid = new UniformGrid { Columns = compact ? 3 : 6, Margin = new Thickness(-5, 6, -5, 0) };
-                for (int n = 1; n <= 6; n++)
+                int[] ids = shop ? ShopDisplayOrder : MilestoneIds;
+                for (int n = 0; n < ids.Length; n++)
                 {
-                    int id = n + section * 6;
+                    int id = ids[n];
                     int cost = PortraitCosts[id];
                     bool owned = OwnsPortrait(id);
                     bool chosen = progress.Data.Wallet.selected == id;
-                    string label = chosen ? "Выбрано" : owned ? "Выбрать" : shop ? "Купить · " + cost : "От " + cost;
+                    string label = chosen ? "Выбрано" : owned ? "Выбрать" : shop ? "Купить · " + cost : cost > 0 ? "От " + cost : "Бесплатно";
                     var tile = Button("", () => ChangeAvatar(id), "Tile");
                     tile.Margin = new Thickness(5);
                     tile.Padding = new Thickness(5, 12, 5, 10);
@@ -125,7 +155,8 @@ namespace Wordspace
         {
             if (changingAvatar || id == progress.Data.Wallet.selected) return;
             bool buy = !OwnsPortrait(id);
-            if (buy && id <= 6)
+            bool isShop = ShopBitIndex(id) >= 0;
+            if (buy && !isShop)
             {
                 ShowNotice("Осталось заработать кубков: " + (PortraitCosts[id] - progress.Data.Points));
                 return;

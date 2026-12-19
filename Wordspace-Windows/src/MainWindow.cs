@@ -106,7 +106,7 @@ namespace Wordspace
             progress.ScoreOrLevelChanged += () => Dispatcher.BeginInvoke(new Action(ScheduleRankingSync));
             progress.PointsEarned += (before, after) =>
             {
-                var names = Enumerable.Range(1, 6).Where(id => before < PortraitCosts[id] && after >= PortraitCosts[id])
+                var names = MilestoneIds.Where(id => PortraitCosts[id] > 0 && before < PortraitCosts[id] && after >= PortraitCosts[id])
                     .Select(id => PortraitNames[id]).ToArray();
                 if (names.Length > 0) Dispatcher.BeginInvoke(new Action(() =>
                     ShowNotice("Награда в профиле · " + string.Join(", ", names))));

@@ -4,6 +4,8 @@ set "framework=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
 if not exist "%framework%\csc.exe" set "framework=%WINDIR%\Microsoft.NET\Framework\v4.0.30319"
 set "src=%~dp0src"
 if not defined WORDSPACE_AVATARS set "WORDSPACE_AVATARS=%~dp0..\wordspace\dist\avatars.png"
+if not defined WORDSPACE_COSMIC set "WORDSPACE_COSMIC=%~dp0..\wordspace\dist\cosmic.png"
+if not defined WORDSPACE_VOYAGER set "WORDSPACE_VOYAGER=%~dp0..\wordspace\dist\voyager.png"
 if not defined WORDSPACE_VERSION_SOURCE set "WORDSPACE_VERSION_SOURCE=%src%\Version.cs"
 set "output=%~dp0Wordspace.exe"
 if not "%~1"=="" set "output=%~f1"
@@ -19,6 +21,8 @@ if not "%~1"=="" set "output=%~f1"
     /reference:"%framework%\WPF\PresentationFramework.dll" ^
     /reference:"%framework%\WPF\System.Speech.dll" ^
     /resource:"%WORDSPACE_AVATARS%",Wordspace.avatars ^
+    /resource:"%WORDSPACE_COSMIC%",Wordspace.cosmic ^
+    /resource:"%WORDSPACE_VOYAGER%",Wordspace.voyager ^
     /resource:"%src%\words.json",Wordspace.words ^
     /resource:"%src%\Theme.xaml",Wordspace.theme ^
     /resource:"%src%\hero.jpg",Wordspace.hero ^
