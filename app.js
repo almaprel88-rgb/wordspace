@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.21.5';
+const SITE_VERSION = '2.21.6';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -2106,13 +2106,21 @@ const accountErrors = {
 async function accountRequest(action, data = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (['link', 'logout', 'avatar'].includes(action)) headers.Authorization = 'Bearer ' + progress.rankingToken;
-  const response = await fetch(rankingApiBase + '/api/account/' + action, {
-    method: 'POST', headers, body: JSON.stringify(data), redirect: 'error', cache: 'no-store',
-    signal: AbortSignal.timeout(15000),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
-  return result;
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 20000) : 0;
+  try {
+    const response = await fetch(rankingApiBase + '/api/account/' + action, {
+      method: 'POST', headers, body: JSON.stringify(data), redirect: 'error', cache: 'no-store',
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+    let result = null;
+    try { result = await response.json(); } catch { result = null; }
+    if (!response.ok) throw new Error(result?.error || 'server_unavailable');
+    if (!result || typeof result !== 'object') throw new Error('server_unavailable');
+    return result;
+  } finally {
+    if (timer) window.clearTimeout(timer);
+  }
 }
 
 function archiveAccount() {
