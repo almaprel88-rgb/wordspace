@@ -160,6 +160,7 @@ namespace Wordspace
             topics.SelectionChanged += (sender, args) => { topicFilter = Math.Max(0, topics.SelectedIndex); limit = pageSize; refresh(); };
             statuses.SelectionChanged += (sender, args) => { statusFilter = Math.Max(0, statuses.SelectedIndex); limit = pageSize; refresh(); };
             refresh();
+            search.CaretIndex = search.Text.Length;
             Focus(search);
         }
 
@@ -883,26 +884,23 @@ namespace Wordspace
                 bool selected = matchSelectedLeft == w;
                 bool errored = matchErrorLeft == w;
 
-                var row = Columns(Star(), new GridLength(6), GridLength.Auto);
-                var label = Text((matched ? "✓ " : "") + w.English, 16, matched ? Theme("Mint") : Theme("Ink"), true);
-                label.VerticalAlignment = VerticalAlignment.Center;
-                Put(row, label, 0, 0);
-                var miniAudio = Sound(w);
-                miniAudio.MinHeight = 30;
-                miniAudio.Padding = new Thickness(7, 4, 7, 4);
-                Put(row, miniAudio, 0, 2);
-
-                var btn = Button("", () => HandleMatchPick(w, true), "Action");
-                btn.Content = row;
-                btn.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-                btn.Padding = new Thickness(12, 8, 8, 8);
-                btn.Margin = new Thickness(0, 0, 0, 8);
+                var entryRow = Columns(Star(), new GridLength(6), GridLength.Auto);
+                entryRow.Margin = new Thickness(0, 0, 0, 8);
+                var btn = Button((matched ? "✓ " : "") + w.English, () => HandleMatchPick(w, true), "Action");
+                btn.HorizontalContentAlignment = HorizontalAlignment.Left;
+                btn.Padding = new Thickness(12, 11, 12, 11);
                 btn.IsEnabled = !matched && !quiz.Correct.HasValue;
-                if (matched) { btn.Background = Color("#244238"); btn.BorderBrush = Color("#73B591"); }
+                if (matched) { btn.Background = Color("#244238"); btn.BorderBrush = Color("#73B591"); btn.Foreground = Theme("Mint"); }
                 else if (errored) { btn.Background = Color("#673B51"); btn.BorderBrush = Color("#AE6C86"); }
                 else if (selected) { btn.Background = Color("#3D305E"); btn.BorderBrush = Theme("Violet"); btn.BorderThickness = new Thickness(2); }
                 AutomationProperties.SetName(btn, w.English);
-                leftCol.Children.Add(btn);
+                var miniAudio = Sound(w);
+                miniAudio.MinHeight = 40;
+                miniAudio.Padding = new Thickness(9, 4, 9, 4);
+                miniAudio.VerticalAlignment = VerticalAlignment.Stretch;
+                Put(entryRow, btn, 0, 0);
+                Put(entryRow, miniAudio, 0, 2);
+                leftCol.Children.Add(entryRow);
             }
 
             foreach (var word in question.MatchChoices)
@@ -943,6 +941,7 @@ namespace Wordspace
                 stack.Children.Add(fb);
                 var next = Button(quiz.Index + 1 == quiz.Questions.Length ? "Показать результат" : "Следующий раунд",
                     AdvanceQuiz, "Primary");
+                next.IsDefault = true;
                 stack.Children.Add(Actions(next));
                 toFocus = next;
             }
@@ -1448,7 +1447,8 @@ namespace Wordspace
                 mistakes.Margin = new Thickness(0, 10, 0, 0);
                 results.Children.Add(mistakes);
                 foreach (var word in quiz.Mistakes) results.Children.Add(Caption(word.English + " — " + word.Russian, 3));
-                next = Button("Повторить ошибки", () => OpenQuiz(quiz.Mode, quiz.Topic, quiz.Mistakes.ToArray()), "Primary", "repeat");
+                var retryMode = quiz.Mode == Mode.Matching && quiz.Mistakes.Count < 2 ? Mode.Review : quiz.Mode;
+                next = Button("Повторить ошибки", () => OpenQuiz(retryMode, quiz.Topic, quiz.Mistakes.ToArray()), "Primary", "repeat");
             }
             else
             {
@@ -1564,6 +1564,24 @@ namespace Wordspace
                 {
                     args.Handled = true;
                     RespondBlitz(false, false);
+                }
+                return;
+            }
+
+            if (question.Format == Mode.SentenceBuilder)
+            {
+                if (args.Key == Key.Back && builderPicked.Count > 0)
+                {
+                    args.Handled = true;
+                    builderPicked.RemoveAt(builderPicked.Count - 1);
+                    RenderQuiz(false);
+                    return;
+                }
+                if (args.Key == Key.Enter && builderPicked.Count > 0)
+                {
+                    args.Handled = true;
+                    SubmitBuilder(question, true);
+                    return;
                 }
                 return;
             }

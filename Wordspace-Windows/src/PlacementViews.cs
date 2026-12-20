@@ -330,6 +330,7 @@ namespace Wordspace
             if (args.Key >= Key.D1 && args.Key <= Key.D4) position = args.Key - Key.D1;
             else if (args.Key >= Key.NumPad1 && args.Key <= Key.NumPad4) position = args.Key - Key.NumPad1;
             else return;
+            if (position < 0 || position >= placementOptions.Length) return;
             args.Handled = true;
             SelectPlacementOption(position);
         }

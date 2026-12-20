@@ -1,8 +1,10 @@
 import accounts
 import analytics
 import avatars
+import base64
 import hashlib
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -11,19 +13,34 @@ import time
 import unicodedata
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from logging.handlers import RotatingFileHandler
 from urllib.parse import parse_qs, urlparse
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DIST_DIR = os.path.join(BASE_DIR, "dist")
 RELEASES_DIR = os.path.join(BASE_DIR, "releases")
+BACKUPS_DIR = os.path.join(BASE_DIR, "backups")
+LOGS_DIR = os.path.join(BASE_DIR, "logs")
 DB_PATH = os.path.join(BASE_DIR, "wordspace.db")
-SITE_VERSION = "2.21.6"
+SITE_VERSION = "2.21.7"
 
+MAX_LEADERBOARD_POINTS = 250000
+UNLINKED_POINTS_CAP = 1500
 LEVELS = {"A1", "A2", "B1", "B2", "C1", "C2"}
 NAME_RE = re.compile(r"^[\w \-]{2,24}$", re.UNICODE)
 HEX32_RE = re.compile(r"^/api/leaderboard/([0-9a-f]{32})$")
 HEX64_RE = re.compile(r"^Bearer ([0-9a-f]{64})$")
 WIN_PINNED_RE = re.compile(r"^/windows/files/([a-f0-9]{64})$")
+ALLOWED_ORIGINS = {"https://almaprel88-rgb.github.io", "https://wordspace.185-70-184-64.sslip.io"}
+LOCAL_ORIGIN_RE = re.compile(r"^http://(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$")
+RELEASE_RSA_N_B64 = (
+    "w9vmpXdNvP7L71oqSC8-iYbk2TYtPEw3l47_KUrRRZA6bOPxu6YIcbmPUEi9-XgzgvQRY1BsOPYxC_PAYvWXdcbwhvmxveJF20JK1q4x2Nfka7dM5BYW92atdoRZOCpu7ULgPT_UgtsumzOqDmt2bGKVWvcas9J5gp3z50WKphu9RWcl68dmxZ73r55I4l1oVir6Q1LLc5lRul03IHKv6wY2qSyMTOLrlQpH30O5vnfoHWV6k6RWVBaUfUpPYZ1CkY4sde3B4qc0zuoX_dpsWRQRa2brrKgsuj77LratNfow0RE0DIENL0FrsspiuvAnhvHwv2E2LdxutctfJiG4CPAl3eszqHx0rocYHlhXoIqB1zAh6MeET4qg1akg4DtYzJmcmtRl7CEDN54m8ottvkQIlRZDRO3gctpqvCO4EoszDHBl4whaM_pxqzSoPy9jWbrpglOdvoRGPQ5H__WKZG4kDCVUGif7ROdvVkzBd9b_qrHm5I2F0Bws7t5yP89p"
+)
+RELEASE_RSA_N = int.from_bytes(base64.urlsafe_b64decode(RELEASE_RSA_N_B64 + "=="), "big")
+RELEASE_RSA_K = (RELEASE_RSA_N.bit_length() + 7) // 8
+SHA256_DER_PREFIX = bytes.fromhex("3031300d060960864801650304020105000420")
+MAX_RELEASE_SIZE = 64 * 1024 * 1024
+upload_lock = threading.Lock()
 
 MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -39,6 +56,64 @@ MIME_TYPES = {
 db_lock = threading.RLock()
 
 
+def setup_logger():
+    log = logging.getLogger("wordspace")
+    if log.handlers:
+        return log
+    log.setLevel(logging.INFO)
+    fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
+    try:
+        os.makedirs(LOGS_DIR, exist_ok=True)
+        fh = RotatingFileHandler(os.path.join(LOGS_DIR, "wordspace.log"), maxBytes=5 * 1024 * 1024, backupCount=4, encoding="utf-8")
+        fh.setFormatter(fmt)
+        log.addHandler(fh)
+    except OSError:
+        pass
+    sh = logging.StreamHandler()
+    sh.setFormatter(fmt)
+    log.addHandler(sh)
+    return log
+
+
+logger = setup_logger()
+if os.path.exists(os.path.join(BASE_DIR, "tg_config.json")) and not os.environ.get("WORDSPACE_TG_BOT_TOKEN"):
+    logger.warning("Telegram token loaded from tg_config.json; move to WORDSPACE_TG_BOT_TOKEN env var for production.")
+
+
+def backup_database_once():
+    os.makedirs(BACKUPS_DIR, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+    dest_path = os.path.join(BACKUPS_DIR, f"wordspace-{stamp}.db")
+    tmp_path = dest_path + ".tmp"
+    with db_lock:
+        dst = sqlite3.connect(tmp_path)
+        try:
+            DB_CONN.backup(dst)
+        finally:
+            dst.close()
+    os.replace(tmp_path, dest_path)
+    existing = sorted(f for f in os.listdir(BACKUPS_DIR) if f.startswith("wordspace-") and f.endswith(".db"))
+    for old in existing[:-14]:
+        try:
+            os.remove(os.path.join(BACKUPS_DIR, old))
+        except OSError:
+            pass
+    return dest_path
+
+
+def start_backup_thread():
+    def loop():
+        while True:
+            try:
+                path = backup_database_once()
+                logger.info("SQLite backup saved: %s", path)
+            except Exception as exc:
+                logger.error("SQLite backup failed: %s", exc)
+            time.sleep(12 * 3600)
+
+    threading.Thread(target=loop, daemon=True).start()
+
+
 def get_db():
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
@@ -48,6 +123,8 @@ def get_db():
 DB_CONN = get_db()
 with db_lock:
     DB_CONN.execute("PRAGMA journal_mode=WAL;")
+    DB_CONN.execute("PRAGMA busy_timeout=5000;")
+    DB_CONN.execute("PRAGMA foreign_keys=ON;")
     DB_CONN.execute(
         """
         CREATE TABLE IF NOT EXISTS leaderboard (
@@ -94,21 +171,57 @@ def standings():
 def is_name_taken(name, exclude_player_id=""):
     target = name.lower()
     with db_lock:
-        rows = DB_CONN.execute("SELECT player_id, name FROM leaderboard").fetchall()
-    for row in rows:
-        if exclude_player_id and row["player_id"] == exclude_player_id:
-            continue
-        if isinstance(row["name"], str) and row["name"].lower() == target:
-            return True
-    return False
+        if exclude_player_id:
+            row = DB_CONN.execute(
+                "SELECT 1 FROM leaderboard WHERE lower(name) = ? AND player_id != ? LIMIT 1",
+                (target, exclude_player_id),
+            ).fetchone()
+        else:
+            row = DB_CONN.execute(
+                "SELECT 1 FROM leaderboard WHERE lower(name) = ? LIMIT 1",
+                (target,),
+            ).fetchone()
+    return row is not None
 
 
 def get_release_manifest():
     path = os.path.join(RELEASES_DIR, "release.json")
     if os.path.exists(path):
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and "version" in data:
+                return data
+        except Exception:
+            pass
     return {"version": SITE_VERSION + ".0", "hash": "", "size": 0, "signature": ""}
+
+
+def verify_release_signature(version, size, sha_hex, sig_b64):
+    if not re.fullmatch(r"\d{1,5}(?:\.\d{1,5}){3}", version or ""):
+        return False
+    if not re.fullmatch(r"[a-f0-9]{64}", sha_hex or ""):
+        return False
+    if not isinstance(size, int) or size <= 0 or size > MAX_RELEASE_SIZE:
+        return False
+    try:
+        sig = base64.b64decode(sig_b64 or "", validate=True)
+    except Exception:
+        return False
+    if len(sig) != RELEASE_RSA_K:
+        return False
+    payload = f"{version}\n{size}\n{sha_hex}".encode("utf-8")
+    digest = hashlib.sha256(payload).digest()
+    pad_len = RELEASE_RSA_K - len(SHA256_DER_PREFIX) - len(digest) - 3
+    if pad_len < 8:
+        return False
+    em = b"\x00\x01" + (b"\xff" * pad_len) + b"\x00" + SHA256_DER_PREFIX + digest
+    m = pow(int.from_bytes(sig, "big"), 65537, RELEASE_RSA_N)
+    return m.to_bytes(RELEASE_RSA_K, "big") == em
+
+
+def version_tuple(v):
+    return tuple(int(p) for p in v.split("."))
 
 
 def escape_html(text):
@@ -129,8 +242,8 @@ def render_ranking_html(players):
         return s[:2].upper()
 
     def portrait(player, tag, css):
-        index = player.get("avatar", 0) - 1
-        if index < 0:
+        index = (player.get("avatar") or 0) - 1
+        if index < 0 or index >= 36:
             return f'<{tag} class="{css}">{escape_html(initials(player["name"]))}</{tag}>'
         sheet, index = divmod(index, 12)
         image = ("avatars", "cosmic", "voyager")[sheet]
@@ -212,11 +325,42 @@ main{{max-width:900px;margin:38px auto 64px;padding:0 20px}}h1{{font-size:clamp(
 <p class="sub">Все игроки Wordspace · Участников: {len(players)}</p>{podium_html}{list_html}</main></body></html>"""
 
 
+def render_privacy_html():
+    return """<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0e19"><title>Политика конфиденциальности · Wordspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d0e19;color:#f8f6ff;font:16px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;padding:24px}
+main{max-width:760px;margin:20px auto;background:rgba(27,27,44,.82);border:1px solid rgba(182,168,232,.24);border-radius:22px;padding:28px}
+h1{margin:0 0 12px;font-size:1.85rem}h2{margin:22px 0 8px;font-size:1.15rem;color:#d1baff}p,li{color:#c9c6de}a{color:#b6f7c6}
+</style></head><body><main>
+<p><a href="/">← Вернуться в Wordspace</a></p>
+<h1>Политика конфиденциальности Wordspace</h1>
+<p>Wordspace хранит минимальный объём данных, необходимый для синхронизации прогресса, рейтинга и защиты аккаунтов.</p>
+<h2>1. Данные аккаунта</h2>
+<ul><li>Электронная почта (только для входа, привязки профиля и восстановления пароля) и одноразовые коды подтверждения.</li>
+<li>Пароль хранится только в виде криптографического хэша (scrypt с уникальной солью) и никогда не сохраняется в открытом виде.</li>
+<li>Игровой ник, выбранный уровень (A1–C2), очки и выбранная аватарка для отображения в общем рейтинге.</li></ul>
+<h2>2. Технические данные</h2>
+<ul><li>На сайте и при обращении к API сервер фиксирует технические параметры визита (IP-адрес, тип устройства/ОС/браузера, реферер и страну/город по IP) для защиты от спама и статистики посещаемости.</li>
+<li>Учебный прогресс по словам (карточки, ошибки, избранное, настройки темы) хранится локально на вашем устройстве.</li></ul>
+<h2>3. Удаление данных</h2>
+<p>Вы можете скрыть локальный профиль из рейтинга или выйти из аккаунта в настройках приложения в любой момент.</p>
+</main></body></html>"""
+
+
 class WordspaceHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
+    def setup(self):
+        self.request.settimeout(15)
+        super().setup()
+
     def log_message(self, format, *args):
-        pass
+        logger.info("%s - %s", self._client_ip(), format % args)
+
+    def _is_allowed_origin(self, origin):
+        return bool(origin and (origin in ALLOWED_ORIGINS or LOCAL_ORIGIN_RE.fullmatch(origin)))
 
     def _cors_headers(self):
         origin = self.headers.get("Origin")
@@ -224,7 +368,7 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
         }
-        if origin:
+        if self._is_allowed_origin(origin):
             headers.update({
                 "Access-Control-Allow-Origin": origin,
                 "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
@@ -232,6 +376,12 @@ class WordspaceHandler(BaseHTTPRequestHandler):
                 "Vary": "Origin",
             })
         return headers
+
+    def _write_safe(self, data):
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError, TimeoutError, OSError):
+            self.close_connection = True
 
     def _send_json(self, data, status=200):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -242,7 +392,7 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         if self.command != "HEAD":
-            self.wfile.write(body)
+            self._write_safe(body)
 
     def _send_bytes(self, data, content_type, status=200, extra_headers=None):
         self.send_response(status)
@@ -254,14 +404,16 @@ class WordspaceHandler(BaseHTTPRequestHandler):
                 self.send_header(k, v)
         self.end_headers()
         if self.command != "HEAD":
-            self.wfile.write(data)
+            self._write_safe(data)
 
     def _read_small_json(self):
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
+            self.close_connection = True
             return None
         if length <= 0 or length > 2048:
+            self.close_connection = True
             return None
         raw = self.rfile.read(length)
         try:
@@ -303,6 +455,9 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/leaderboard/check":
+            if not accounts.allowed(("check", self._client_ip()), 90):
+                self._send_json({"error": "slow_down"}, 429)
+                return
             qs = parse_qs(parsed.query)
             name = clean_name((qs.get("name") or [""])[0])
             exclude_id = ((qs.get("player_id") or [""])[0]).strip()
@@ -316,6 +471,11 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         if path == "/ranking":
             html = render_ranking_html(standings()).encode("utf-8")
             self._send_bytes(html, "text/html; charset=utf-8", 200, {"Cache-Control": "no-store"})
+            return
+
+        if path == "/privacy":
+            html = render_privacy_html().encode("utf-8")
+            self._send_bytes(html, "text/html; charset=utf-8", 200, {"Cache-Control": "public, max-age=300"})
             return
 
         if path == "/windows/version":
@@ -337,6 +497,7 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             if not os.path.exists(exe_path):
                 self._send_bytes(b"Not found", "text/plain", 404)
                 return
+            self.close_connection = True
             size = os.path.getsize(exe_path)
             self.send_response(200)
             self.send_header("Content-Type", "application/octet-stream")
@@ -345,17 +506,23 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             if self.command != "HEAD":
-                with open(exe_path, "rb") as f:
-                    while True:
-                        chunk = f.read(65536)
-                        if not chunk:
-                            break
-                        self.wfile.write(chunk)
+                try:
+                    with open(exe_path, "rb") as f:
+                        while True:
+                            chunk = f.read(65536)
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                except (BrokenPipeError, ConnectionResetError, TimeoutError, OSError):
+                    pass
             return
 
         rel_path = "index.html" if path == "/" else path.lstrip("/")
+        if rel_path.replace("\\", "/").startswith("server/"):
+            self._send_bytes("Страница не найдена".encode("utf-8"), "text/plain; charset=utf-8", 404)
+            return
         safe_path = os.path.normpath(os.path.join(DIST_DIR, rel_path))
-        if not safe_path.startswith(DIST_DIR) or not os.path.isfile(safe_path):
+        if os.path.commonpath([os.path.normpath(DIST_DIR), safe_path]) != os.path.normpath(DIST_DIR) or not os.path.isfile(safe_path):
             self._send_bytes("Страница не найдена".encode("utf-8"), "text/plain; charset=utf-8", 404)
             return
 
@@ -372,12 +539,16 @@ class WordspaceHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.close_connection = True
         path = urlparse(self.path).path
+        ip = self._client_ip()
         if path == "/api/visit":
+            if not accounts.allowed(("visit", ip), 30):
+                self._send_json({"ok": False}, 429)
+                return
             data = self._read_small_json()
             analytics.record_visit(
                 DB_CONN,
                 db_lock,
-                self._client_ip(),
+                ip,
                 self.headers.get("User-Agent", ""),
                 data if isinstance(data, dict) else {},
                 self.headers.get("CF-IPCountry", ""),
@@ -392,9 +563,11 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "invalid_request"}, 400)
             return
         auth = HEX64_RE.fullmatch(self.headers.get("Authorization", ""))
-        ip = self.headers.get("X-Forwarded-For", self.client_address[0]).split(",")[-1].strip()
         try:
             if path == "/api/account/avatar":
+                if not accounts.allowed(("avatar", ip), 60):
+                    self._send_json({"error": "slow_down"}, 429)
+                    return
                 result, status = avatars.change(DB_CONN, db_lock, data, auth[1] if auth else "")
                 self._send_json(result, status)
                 return
@@ -407,11 +580,77 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             result, status = {"error": "invalid_request"}, 400
         self._send_json(result, status)
 
+    def _handle_windows_upload(self):
+        self.close_connection = True
+        version = (self.headers.get("X-Version") or "").strip()
+        sha_hex = (self.headers.get("X-SHA256") or "").strip().lower()
+        signature = (self.headers.get("X-Signature") or "").strip()
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._send_bytes(b"", "text/plain", 400)
+            return
+        if size <= 0 or size > MAX_RELEASE_SIZE or not re.fullmatch(r"\d{1,5}(?:\.\d{1,5}){3}", version) or not re.fullmatch(r"[a-f0-9]{64}", sha_hex):
+            self._send_bytes(b"", "text/plain", 400)
+            return
+        if not verify_release_signature(version, size, sha_hex, signature):
+            self._send_bytes(b"", "text/plain", 403)
+            return
+        with upload_lock:
+            current = get_release_manifest()
+            if current.get("version") == version and current.get("hash") == sha_hex:
+                self._send_bytes(b"", "text/plain", 204)
+                return
+            if current.get("version") and re.fullmatch(r"\d{1,5}(?:\.\d{1,5}){3}", current["version"]) and version_tuple(version) <= version_tuple(current["version"]):
+                self._send_bytes(b"", "text/plain", 409)
+                return
+            os.makedirs(RELEASES_DIR, exist_ok=True)
+            tmp_exe = os.path.join(RELEASES_DIR, ".Wordspace.exe.tmp")
+            tmp_json = os.path.join(RELEASES_DIR, ".release.json.tmp")
+            hasher = hashlib.sha256()
+            remaining = size
+            try:
+                self.request.settimeout(60)
+                with open(tmp_exe, "wb") as f:
+                    while remaining > 0:
+                        chunk = self.rfile.read(min(65536, remaining))
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                        hasher.update(chunk)
+                        remaining -= len(chunk)
+                if remaining != 0 or hasher.hexdigest() != sha_hex:
+                    if os.path.exists(tmp_exe):
+                        os.remove(tmp_exe)
+                    self._send_bytes(b"", "text/plain", 422)
+                    return
+                manifest = {"version": version, "hash": sha_hex, "size": size, "signature": signature}
+                with open(tmp_json, "w", encoding="utf-8") as mf:
+                    json.dump(manifest, mf)
+                os.replace(tmp_exe, os.path.join(RELEASES_DIR, "Wordspace.exe"))
+                os.replace(tmp_json, os.path.join(RELEASES_DIR, "release.json"))
+            except Exception:
+                for p in (tmp_exe, tmp_json):
+                    if os.path.exists(p):
+                        try:
+                            os.remove(p)
+                        except OSError:
+                            pass
+                raise
+        self._send_bytes(b"", "text/plain", 204)
+
     def do_PUT(self):
+        self.close_connection = True
         parsed = urlparse(self.path)
+        if parsed.path == "/windows/upload":
+            self._handle_windows_upload()
+            return
         m = HEX32_RE.match(parsed.path)
         if not m:
             self._send_json({"error": "method_not_allowed"}, 405)
+            return
+        if not accounts.allowed(("put", self._client_ip()), 120):
+            self._send_json({"error": "slow_down"}, 429)
             return
         player_id = m.group(1)
         auth = self.headers.get("Authorization", "")
@@ -428,22 +667,35 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         name = clean_name(score.get("name"))
         level = score.get("level")
         points = score.get("points")
-        if not is_valid_name(name) or level not in LEVELS or not isinstance(points, int) or isinstance(points, bool) or points < 0 or points > 10000000:
+        if not is_valid_name(name) or level not in LEVELS or not isinstance(points, int) or isinstance(points, bool) or points < 0 or points > MAX_LEADERBOARD_POINTS:
             self._send_json({"error": "invalid_score"}, 400)
             return
         now_ms = int(time.time() * 1000)
+        requires_account = False
+        stored_points = points
         with db_lock, DB_CONN:
-            current = DB_CONN.execute("SELECT name,token_hash FROM leaderboard WHERE player_id=?", (player_id,)).fetchone()
-            if accounts.registered(DB_CONN, player_id):
-                if not accounts.authorized(DB_CONN, player_id, token_hash):
+            current = DB_CONN.execute("SELECT name,token_hash,points,updated_at FROM leaderboard WHERE player_id=?", (player_id,)).fetchone()
+            is_reg = accounts.registered(DB_CONN, player_id)
+            if is_reg:
+                if not current or not accounts.authorized(DB_CONN, player_id, token_hash):
                     self._send_json({"error": "session_expired"}, 401)
                     return
                 token_hash = current["token_hash"]
                 if score.get("rename") is not True:
                     name = current["name"]
-            elif current and current["token_hash"] != token_hash:
-                self._send_json({"error": "wrong_player_token"}, 403)
-                return
+                elapsed_min = max(0.0, (now_ms - current["updated_at"]) / 60000.0)
+                max_allowed = max(current["points"] + 500, int(current["points"] + elapsed_min * 60))
+                if points > max_allowed and points > 2500:
+                    logger.warning("Score rate limit rejected for %s: %d -> %d", player_id, current["points"], points)
+                    self._send_json({"error": "score_rate_limit"}, 422)
+                    return
+            else:
+                if current and current["token_hash"] != token_hash:
+                    self._send_json({"error": "wrong_player_token"}, 403)
+                    return
+                if points > UNLINKED_POINTS_CAP:
+                    requires_account = True
+                    stored_points = max(current["points"] if current else 0, UNLINKED_POINTS_CAP)
             if is_name_taken(name, player_id):
                 self._send_json({"error": "name_taken"}, 409)
                 return
@@ -462,17 +714,22 @@ class WordspaceHandler(BaseHTTPRequestHandler):
                     updated_at = CASE WHEN excluded.points > leaderboard.points THEN excluded.updated_at ELSE leaderboard.updated_at END
                 WHERE leaderboard.token_hash = excluded.token_hash
                 """,
-                (player_id, token_hash, name, level, points, now_ms),
+                (player_id, token_hash, name, level, stored_points, now_ms),
             )
             DB_CONN.commit()
             changed = cur.rowcount
             collection = avatars.state(DB_CONN, player_id) if changed else None
         if changed:
-            self._send_json({"saved": True, "collection": collection}, 200)
+            payload = {"saved": True, "collection": collection}
+            if requires_account:
+                payload["requiresAccount"] = True
+                payload["cappedAt"] = UNLINKED_POINTS_CAP
+            self._send_json(payload, 200)
         else:
             self._send_json({"error": "wrong_player_token"}, 403)
 
     def do_DELETE(self):
+        self.close_connection = True
         parsed = urlparse(self.path)
         m = HEX32_RE.match(parsed.path)
         if not m:
@@ -505,7 +762,13 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "missing_player"}, 404)
 
 
+class WordspaceHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", 8001), WordspaceHandler)
-    print("Wordspace server listening on 127.0.0.1:8001")
+    start_backup_thread()
+    server = WordspaceHTTPServer(("127.0.0.1", 8001), WordspaceHandler)
+    logger.info("Wordspace server listening on 127.0.0.1:8001")
     server.serve_forever()

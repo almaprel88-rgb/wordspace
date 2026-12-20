@@ -69,7 +69,7 @@ namespace Wordspace
             new Mirror
             {
                 ManifestUrl = GitHubReleases + "/release.json",
-                BinaryUrl = r => GitHubReleases + "/Wordspace.exe",
+                BinaryUrl = r => "https://github.com/almaprel88-rgb/wordspace/releases/download/v" + r.version + "/Wordspace.exe",
                 AllowRedirect = true
             }
         };
@@ -113,7 +113,8 @@ namespace Wordspace
                 if (stream.Length != r.size || BitConverter.ToString(hash.ComputeHash(stream)).Replace("-", "").ToLowerInvariant() != r.hash) return false;
             }
             var name = AssemblyName.GetAssemblyName(path);
-            return name.Name == "Wordspace" && name.Version.ToString() == r.version;
+            Version expected;
+            return name.Name == "Wordspace" && Version.TryParse(r.version, out expected) && name.Version == expected;
         }
 
         private static string FileFor(Release r) { return Path.Combine(Cache, r.hash + ".exe"); }
@@ -240,7 +241,6 @@ namespace Wordspace
                         bestRelease = r;
                         bestJson = json;
                         bestMirror = mirror;
-                        break;
                     }
                 }
                 catch (Exception e) { if (!Recoverable(e)) throw; }
@@ -270,7 +270,9 @@ namespace Wordspace
                 if (!Matches(target, bestRelease))
                 {
                     bool downloaded = false;
-                    var ordered = new[] { bestMirror, Mirrors[0], Mirrors[1] };
+                    var ordered = bestMirror == Mirrors[1]
+                        ? new[] { Mirrors[1], Mirrors[0] }
+                        : new[] { Mirrors[0], Mirrors[1] };
                     foreach (var m in ordered)
                     {
                         if (m == null) continue;

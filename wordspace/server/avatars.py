@@ -28,6 +28,8 @@ def initialize(db):
 def state(db, pid):
     row = db.execute("""SELECT points AS earned, selected, spent, owned, revision, renames
         FROM leaderboard LEFT JOIN collections USING(player_id) WHERE player_id=?""", (pid,)).fetchone()
+    if not row:
+        return {"earned": 0, "selected": 0, "spent": 0, "owned": 0, "revision": 0, "renames": 0}
     return {key: row[key] or 0 for key in row.keys()}
 
 

@@ -20,14 +20,13 @@ namespace Wordspace
     {
         private readonly Catalog catalog;
         private readonly LearningProgress progress;
-        private readonly bool isOwner = Program.IsOwner();
         private CourseLevel StudyLevel
         {
             get
             {
                 var chosen = string.IsNullOrEmpty(progress.Data.SelectedLevel) ? null : CourseLevel.Find(progress.Data.SelectedLevel);
                 if (chosen != null && !progress.IsLevelUnlocked(chosen.Id)) chosen = progress.MaxUnlockedLevel;
-                return chosen ?? progress.Level ?? (isOwner ? CourseLevel.All[0] : null);
+                return chosen ?? progress.Level;
             }
         }
         private readonly Pronunciation voice;
@@ -44,6 +43,10 @@ namespace Wordspace
         private readonly Button scoreButton;
         private readonly Button settingsButton;
         private readonly Button profileButton;
+        private readonly Shapes.Ellipse serverDot;
+        private readonly TextBlock serverStatusLabel;
+        private readonly Button footerUpdatesButton;
+        private bool? serverOnline;
         private readonly Dictionary<string, Button> navigation = new Dictionary<string, Button>();
         private readonly ImageSource heroArt;
         private readonly ImageSource astronautArt;
@@ -60,6 +63,7 @@ namespace Wordspace
         private int practiceTopicFilter;
         private DispatcherTimer blitzTimer;
         private DispatcherTimer noticeTimer;
+        private int noticeSeq;
 
         private static readonly Dictionary<string, string> Glyphs = new Dictionary<string, string>
         {
@@ -188,6 +192,9 @@ namespace Wordspace
                             Close();
                             return;
                         }
+                        updates.Content = "↻ Обновить";
+                        AutomationProperties.SetName(updates, updates.Content.ToString());
+                        ShowNotice("Не удалось запустить обновление. Закрой приложение и обнови вручную.");
                     }
                     else if (res.Status == UpdateStatus.UpToDate)
                     {
@@ -213,15 +220,17 @@ namespace Wordspace
             updates.MinHeight = 32;
             updates.FontSize = 12.5;
             updates.Foreground = Theme("Mint");
+            footerUpdatesButton = updates;
 
             var footerBar = Columns(Star(), GridLength.Auto);
             footerBar.Margin = new Thickness(24, 2, 24, 10);
-            var serverDot = new System.Windows.Shapes.Ellipse
+            serverDot = new System.Windows.Shapes.Ellipse
             {
                 Width = 8, Height = 8, Fill = Theme("Mint"), VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 8, 0)
             };
-            var versionMeta = Row(serverDot, Caption("Wordspace " + Updates.Current.ToString(3) + " · Сервер подключён", 0));
+            serverStatusLabel = Caption("Wordspace " + Updates.Current.ToString(3) + " · Проверка сервера…", 0);
+            var versionMeta = Row(serverDot, serverStatusLabel);
             versionMeta.VerticalAlignment = VerticalAlignment.Center;
             Put(footerBar, versionMeta, 0, 0);
             Put(footerBar, updates, 0, 1);
@@ -261,7 +270,7 @@ namespace Wordspace
                 if (currentPage == "overview") ShowOverview();
                 if (currentPage == "practice") ShowPractice();
                 if (currentPage == "settings") ShowSettings();
-                if (currentPage == "ranking") ShowRanking();
+                if (currentPage == "ranking") ShowRanking(false);
                 if (currentPage == "progress") ShowProgress();
                 if (currentPage == "avatars") ShowAvatars();
                 if (activeGuideStep >= 0) ShowAstronautGuide(activeGuideStep, false);
@@ -664,7 +673,7 @@ namespace Wordspace
                               entry.Key == "dictionary" && (currentPage == "card" || currentPage == "guide") ||
                               entry.Key == "dialogue" && currentPage == "conversation";
                 entry.Value.Background = active ? Theme("GlassPill") : Brushes.Transparent;
-                bool visible = hasNickname && currentPage != "nickname" && (entry.Key == "ranking" || isOwner || progress.Level != null);
+                bool visible = hasNickname && currentPage != "nickname" && (entry.Key == "ranking" || progress.Level != null);
                 entry.Value.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
                 AutomationProperties.SetItemStatus(entry.Value, active ? "Текущий раздел" : "");
             }
@@ -698,15 +707,36 @@ namespace Wordspace
             settingsButton.BorderBrush = onSettings ? Theme("Violet") : Theme("Border");
         }
 
+        private void UpdateServerStatus(bool? online = null)
+        {
+            if (online.HasValue) serverOnline = online;
+            if (serverDot != null)
+                serverDot.Fill = serverOnline == false ? Accent("peach") : Theme("Mint");
+            if (serverStatusLabel != null)
+            {
+                serverStatusLabel.Foreground = Theme("Muted");
+                string state = serverOnline == true ? "Сервер подключён"
+                    : serverOnline == false ? "Офлайн-режим"
+                    : "Готов к работе";
+                serverStatusLabel.Text = "Wordspace " + Updates.Current.ToString(3) + " · " + state;
+            }
+            if (footerUpdatesButton != null)
+                footerUpdatesButton.Foreground = Theme("Mint");
+        }
+
         private void ShowNotice(string message)
         {
+            noticeSeq++;
+            int seq = noticeSeq;
             if (noticeTimer != null) { noticeTimer.Stop(); noticeTimer = null; }
             notice.Text = message;
             if (message.Length == 0)
             {
+                noticeBar.BeginAnimation(OpacityProperty, null);
                 noticeBar.Visibility = Visibility.Collapsed;
                 return;
             }
+            noticeBar.BeginAnimation(OpacityProperty, null);
             noticeBar.Visibility = Visibility.Visible;
             if (SystemParameters.ClientAreaAnimation)
             {
@@ -716,11 +746,12 @@ namespace Wordspace
                 noticeBar.BeginAnimation(OpacityProperty, Ease(0, 1, 220));
                 shift.BeginAnimation(TranslateTransform.YProperty, Ease(10, 0, 260));
             }
+            else noticeBar.Opacity = 1;
             noticeTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
             noticeTimer.Tick += (s, e) =>
             {
-                noticeTimer.Stop();
-                noticeTimer = null;
+                if (noticeTimer != null) { noticeTimer.Stop(); noticeTimer = null; }
+                if (seq != noticeSeq) return;
                 if (SystemParameters.ClientAreaAnimation)
                 {
                     var fade = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(240)))
@@ -729,6 +760,7 @@ namespace Wordspace
                     };
                     fade.Completed += (fs, fe) =>
                     {
+                        if (seq != noticeSeq) return;
                         noticeBar.Visibility = Visibility.Collapsed;
                         noticeBar.BeginAnimation(OpacityProperty, null);
                         noticeBar.Opacity = 1;
@@ -830,7 +862,11 @@ namespace Wordspace
             Put(title, all, 0, 1);
             var route = Stack(title);
             if (string.IsNullOrEmpty(progress.Data.AccountEmail))
-                route.Children.Add(Button("Привязать почту к профилю", () => ShowAccount("link"), "Action", "user"));
+            {
+                var linkBtn = Button("Привязать почту к профилю", () => ShowAccount("link"), "Action", "user");
+                linkBtn.Margin = new Thickness(0, 0, 0, 10);
+                route.Children.Add(linkBtn);
+            }
             route.Children.Add(LevelSwitcher(ShowOverview));
             route.Children.Add(LevelProgressionBanner(topics));
             route.Children.Add(results);

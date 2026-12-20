@@ -57,6 +57,29 @@ class AccountTests(unittest.TestCase):
             self.assertTrue(accounts.allowed(("account", "player@example.org"), 10))
         self.assertEqual(self.request("login")[1], 429)
 
+    def test_email_verification_and_password_reset(self):
+        player, status = self.request("register")
+        self.assertEqual(status, 200)
+        self.assertFalse(player["verified"])
+        res, code_status = self.request("send_code", purpose="reset")
+        self.assertEqual(code_status, 503)
+        self.assertEqual(res["error"], "mail_unavailable")
+
+        v_code = accounts._issue_code(self.db, "player@example.org", "verify")
+        self.assertEqual(self.request("verify_email", code="000000")[1], 400)
+        res, v_status = self.request("verify_email", code=v_code)
+        self.assertEqual(v_status, 200)
+        self.assertTrue(res["verified"])
+
+        r_code = accounts._issue_code(self.db, "player@example.org", "reset")
+        res, r_status = self.request("reset_password", code=r_code, newPassword="brand new long phrase")
+        self.assertEqual(r_status, 200)
+        self.assertEqual(res["playerId"], player["playerId"])
+        self.assertTrue(res["verified"])
+        self.assertFalse(accounts.authorized(self.db, player["playerId"], accounts.digest(player["token"])))
+        self.assertEqual(self.request("login", password="a long test phrase")[1], 401)
+        self.assertEqual(self.request("login", password="brand new long phrase")[1], 200)
+
 
 if __name__ == "__main__":
     unittest.main()

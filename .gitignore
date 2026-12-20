@@ -5,6 +5,12 @@
 /wordspace/debug.log
 /wordspace/dist/server/
 /wordspace/dist/.openai/
+/wordspace/server/tg_config.json
+/wordspace/server/backups/
+/wordspace/server/logs/
+*.db
+*.db-wal
+*.db-shm
 /.vs/
 *.pfx
 *.p12

@@ -15,6 +15,7 @@ if not "%~1"=="" set "output=%~f1"
     /reference:"%framework%\System.Web.Extensions.dll" ^
     /reference:"%framework%\System.IO.Compression.dll" ^
     /reference:"%framework%\System.Net.Http.dll" ^
+    /reference:"%framework%\System.Security.dll" ^
     /reference:"%framework%\System.Xaml.dll" ^
     /reference:"%framework%\WPF\WindowsBase.dll" ^
     /reference:"%framework%\WPF\PresentationCore.dll" ^

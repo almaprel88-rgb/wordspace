@@ -340,6 +340,7 @@ namespace Wordspace
                 headerHost.Child = Header();
                 UpdateHeader();
             }
+            UpdateServerStatus();
             if (redraw && currentPage == "settings") ShowSettings();
         }
 
@@ -564,7 +565,15 @@ namespace Wordspace
             guideDesc.TextAlignment = TextAlignment.Center;
             guideDesc.HorizontalAlignment = HorizontalAlignment.Center;
 
-            var guideBtn = Button("Посмотреть гайд Космо", () => ShowAstronautGuide(0), "Primary", "orbit");
+            var guideBtn = Button("Посмотреть гайд Космо", () =>
+            {
+                if (StudyLevel == null)
+                {
+                    ShowNotice("Сначала пройди входной тест уровня, чтобы открыть все разделы для гайда.");
+                    return;
+                }
+                ShowAstronautGuide(0);
+            }, "Primary", "orbit");
             guideBtn.Margin = new Thickness(0, 14, 0, 0);
             guideBtn.HorizontalAlignment = HorizontalAlignment.Stretch;
 
@@ -582,12 +591,20 @@ namespace Wordspace
                 account.Children.Add(Button("Привязать почту к профилю", () => ShowAccount("link"), "Primary", "user"));
             else
             {
-                var email = Caption(progress.Data.AccountEmail);
+                var email = Caption(progress.Data.AccountEmail + (progress.Data.EmailVerified ? " · ✓ подтверждена" : " · не подтверждена"));
                 email.Margin = new Thickness(0, 4, 0, 8);
                 account.Children.Add(email);
+                if (!progress.Data.EmailVerified)
+                {
+                    var verifyBtn = Button("Подтвердить почту", ShowEmailVerify, "Primary");
+                    verifyBtn.Margin = new Thickness(0, 0, 0, 6);
+                    account.Children.Add(verifyBtn);
+                }
                 account.Children.Add(Button("Выйти из аккаунта", SignOut, "Action"));
             }
-            var cosmoCard = Card(Stack(cosmoThumb, guideTitle, guideDesc, guideBtn, profileDivider, account, renameShortcut, testShortcut), 20);
+            var privacyShortcut = Button("Политика конфиденциальности", ShowPrivacy, "Nav");
+            privacyShortcut.Margin = new Thickness(0, 4, 0, 0);
+            var cosmoCard = Card(Stack(cosmoThumb, guideTitle, guideDesc, guideBtn, profileDivider, account, renameShortcut, testShortcut, privacyShortcut), 20);
             cosmoCard.Background = Theme("SurfaceElevated");
             cosmoCard.BorderBrush = Theme("Violet");
 
@@ -737,6 +754,8 @@ namespace Wordspace
         }
 
         private DispatcherTimer achievementTimer;
+        private int achievementSeq;
+        private int overlaySeq;
 
         private void StopAchievementTimer()
         {
@@ -750,6 +769,8 @@ namespace Wordspace
         private void ShowAchievementCelebration(Reward reward)
         {
             if (reward == null || achievementHost == null) return;
+            achievementSeq++;
+            int seq = achievementSeq;
             StopAchievementTimer();
             var badge = Badge(reward.Icon, reward.Theme, 46);
             badge.RenderTransformOrigin = new Point(0.5, 0.5);
@@ -823,12 +844,14 @@ namespace Wordspace
         {
             StopAchievementTimer();
             if (achievementHost == null || achievementHost.Visibility != Visibility.Visible) return;
+            int seq = achievementSeq;
             var child = achievementHost.Child as FrameworkElement;
             if (child != null && SystemParameters.ClientAreaAnimation)
             {
                 var fade = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(220)));
                 fade.Completed += (s, e) =>
                 {
+                    if (seq != achievementSeq) return;
                     achievementHost.Visibility = Visibility.Collapsed;
                     achievementHost.Child = null;
                 };
@@ -934,6 +957,8 @@ namespace Wordspace
         private void CloseOverlaySmoothly(Action afterClose = null)
         {
             activeGuideStep = -1;
+            overlaySeq++;
+            int seq = overlaySeq;
             if (overlayHost == null || overlayHost.Visibility != Visibility.Visible)
             {
                 if (afterClose != null) afterClose();
@@ -947,6 +972,7 @@ namespace Wordspace
                 };
                 fade.Completed += (s, e) =>
                 {
+                    if (seq != overlaySeq) return;
                     overlayHost.Visibility = Visibility.Collapsed;
                     overlayHost.Children.Clear();
                     overlayHost.BeginAnimation(OpacityProperty, null);
@@ -966,6 +992,7 @@ namespace Wordspace
         private void ShowLockedLevelModal(CourseLevel lockedLevel)
         {
             if (lockedLevel == null || overlayHost == null) return;
+            overlaySeq++;
             activeGuideStep = -1;
             var currentMax = progress.MaxUnlockedLevel;
             var prev = lockedLevel.Rank > 0 ? CourseLevel.All[lockedLevel.Rank - 1] : currentMax;
@@ -1115,10 +1142,13 @@ namespace Wordspace
 
         private void CloseAstronautGuide(bool returnOverview)
         {
+            overlaySeq++;
             activeGuideStep = -1;
             progress.SetGuideCompleted(true);
             if (overlayHost != null)
             {
+                overlayHost.BeginAnimation(OpacityProperty, null);
+                overlayHost.Opacity = 1;
                 overlayHost.Visibility = Visibility.Collapsed;
                 overlayHost.Children.Clear();
             }
@@ -1127,7 +1157,10 @@ namespace Wordspace
 
         private void ShowAstronautGuide(int step, bool navigate = true)
         {
-            if (overlayHost == null) return;
+            if (overlayHost == null || StudyLevel == null) return;
+            overlaySeq++;
+            overlayHost.BeginAnimation(OpacityProperty, null);
+            overlayHost.Opacity = 1;
             string nick = string.IsNullOrEmpty(progress.Data.RankingName) ? "исследователь" : progress.Data.RankingName;
             string curLvl = StudyLevel != null ? StudyLevel.Id : "A1";
             var steps = new[]

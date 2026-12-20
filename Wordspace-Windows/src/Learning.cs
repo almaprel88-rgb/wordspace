@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
@@ -190,9 +191,11 @@ namespace Wordspace
         public int DialogueReplies { get; set; }
         public TrophyWallet Wallet { get; set; }
         public string AccountEmail { get; set; }
+        public bool EmailVerified { get; set; }
         public long SessionExpires { get; set; }
         public string RankingId { get; set; }
         public string RankingToken { get; set; }
+        public string EncryptedRankingToken { get; set; }
         public string RankingName { get; set; }
         public int NicknameChanges { get; set; }
         public bool GuideCompleted { get; set; }
@@ -267,6 +270,7 @@ namespace Wordspace
             this.filePath = filePath;
             this.clock = clock;
             Data = Read();
+            if (Data.Wallet == null) Data.Wallet = new TrophyWallet();
             if (Data.CompletedTopics == null) Data.CompletedTopics = new List<string>();
             if (Data.PassedLevelExams == null) Data.PassedLevelExams = new List<string>();
             if (Data.Favorites == null) Data.Favorites = new List<string>();
@@ -278,13 +282,45 @@ namespace Wordspace
             Saved = true;
         }
 
+        private static readonly byte[] TokenEntropy = Encoding.UTF8.GetBytes("Wordspace.RankingToken.v1");
+
+        private static string EncryptToken(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return null;
+            try
+            {
+                return Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(raw), TokenEntropy, DataProtectionScope.CurrentUser));
+            }
+            catch (CryptographicException) { return null; }
+        }
+
+        private static string DecryptToken(string encrypted)
+        {
+            if (string.IsNullOrEmpty(encrypted)) return null;
+            try
+            {
+                return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(encrypted), TokenEntropy, DataProtectionScope.CurrentUser));
+            }
+            catch (CryptographicException) { return null; }
+            catch (FormatException) { return null; }
+        }
+
         private ProgressData Read()
         {
             if (!File.Exists(filePath)) return new ProgressData();
             try
             {
                 var loaded = json.Deserialize<ProgressData>(File.ReadAllText(filePath));
-                if (loaded != null && loaded.Words != null && loaded.Days != null) return loaded;
+                if (loaded != null && loaded.Words != null && loaded.Days != null)
+                {
+                    if (!string.IsNullOrEmpty(loaded.EncryptedRankingToken))
+                    {
+                        var decrypted = DecryptToken(loaded.EncryptedRankingToken);
+                        if (!string.IsNullOrEmpty(decrypted)) loaded.RankingToken = decrypted;
+                        loaded.EncryptedRankingToken = null;
+                    }
+                    return loaded;
+                }
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
@@ -413,12 +449,13 @@ namespace Wordspace
 
         public void CompleteCard(Word word, bool difficult)
         {
-            bool seen = HasSeen(word);
-            if (!seen || difficult)
+            WordProgress state;
+            bool seen = Data.Words.TryGetValue(word.Id, out state) && state != null;
+            if (!seen || difficult || state.Difficult)
             {
                 Data.Words[word.Id] = new WordProgress
                 {
-                    Level = 0,
+                    Level = seen && !difficult ? Math.Max(1, state.Level) : 0,
                     Difficult = difficult,
                     Due = Key(Today.AddDays(difficult ? 0 : 1))
                 };
@@ -578,8 +615,15 @@ namespace Wordspace
         private void Save()
         {
             Saved = false;
+            string plainToken = Data.RankingToken;
+            string encrypted = EncryptToken(plainToken);
             try
             {
+                if (!string.IsNullOrEmpty(encrypted))
+                {
+                    Data.RankingToken = null;
+                    Data.EncryptedRankingToken = encrypted;
+                }
                 Directory.CreateDirectory(Path.GetDirectoryName(filePath));
                 string temporary = filePath + ".tmp";
                 File.WriteAllText(temporary, json.Serialize(Data), new UTF8Encoding(false));
@@ -589,6 +633,11 @@ namespace Wordspace
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+            finally
+            {
+                Data.RankingToken = plainToken;
+                Data.EncryptedRankingToken = null;
+            }
         }
     }
 
@@ -1117,7 +1166,7 @@ namespace Wordspace
             {
                 var normalized = Normalize(written ?? "");
                 if (normalized.Length == 0) return false;
-                string expectedCompact = answer.English.Replace(" ", "").ToLowerInvariant();
+                string expectedCompact = Normalize(answer.English).Replace(" ", "");
                 string givenCompact = normalized.Replace(" ", "");
                 correct = normalized == Normalize(answer.English) || givenCompact == expectedCompact;
                 match = correct ? AnswerMatch.Exact : AnswerMatch.None;

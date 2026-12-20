@@ -5,6 +5,7 @@ $ProgressPreference = 'SilentlyContinue'
 $base = 'https://wordspace.185-70-184-64.sslip.io/windows'
 $ghRepo = 'almaprel88-rgb/wordspace'
 $src = Join-Path $PSScriptRoot 'src'
+$prevVersionSource = $env:WORDSPACE_VERSION_SOURCE
 $stateDir = Join-Path $env:LOCALAPPDATA 'Wordspace\Publisher'
 [void][IO.Directory]::CreateDirectory($stateDir)
 $stateFile = Join-Path $stateDir 'published-source.txt'
@@ -47,6 +48,19 @@ function Publish-Version {
     & (Join-Path $PSScriptRoot 'build.cmd') $exe
     if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
     if ([Reflection.AssemblyName]::GetAssemblyName($exe).Version -ne $version) { throw 'Build version mismatch' }
+    $signCert = $null
+    if ($env:WORDSPACE_SIGN_THUMBPRINT) {
+        $signCert = Get-ChildItem Cert:\CurrentUser\My, Cert:\LocalMachine\My -CodeSigningCert -ErrorAction SilentlyContinue |
+            Where-Object { $_.Thumbprint -eq $env:WORDSPACE_SIGN_THUMBPRINT } | Select-Object -First 1
+    } else {
+        $signCert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert -ErrorAction SilentlyContinue |
+            Where-Object { $_.Subject -like '*Wordspace*' } | Select-Object -First 1
+    }
+    if ($signCert) {
+        $sigRes = Set-AuthenticodeSignature -FilePath $exe -Certificate $signCert -HashAlgorithm SHA256 -TimestampServer 'http://timestamp.digicert.com'
+        if ($sigRes.Status -ne 'Valid') { Write-Warning ("Authenticode status: {0}" -f $sigRes.StatusMessage) }
+        else { Write-Output ("Signed with Authenticode: {0}" -f $signCert.Subject) }
+    }
     $size = (Get-Item -LiteralPath $exe).Length
     $sha = [Security.Cryptography.SHA256]::Create()
     $stream = [IO.File]::OpenRead($exe)
@@ -75,9 +89,9 @@ function Publish-Version {
             $null = Invoke-WebRequest "$base/upload" -UseBasicParsing -Method Put -InFile $exe -ContentType 'application/octet-stream' -Headers $headers -TimeoutSec 120
         }
         $publishedAnywhere = $true
-        Write-Output ("Uploaded to chatgpt.site: Wordspace {0}" -f $version)
+        Write-Output ("Uploaded to server: Wordspace {0}" -f $version)
     } catch {
-        Write-Warning ("chatgpt.site upload skipped/failed: {0}" -f $_)
+        Write-Warning ("Server upload skipped/failed: {0}" -f $_)
     }
 
     $gh = Get-Command gh -ErrorAction SilentlyContinue
@@ -99,7 +113,7 @@ function Publish-Version {
         }
     }
 
-    if (!$publishedAnywhere) { throw 'Failed to publish to both chatgpt.site and GitHub Releases' }
+    if (!$publishedAnywhere) { throw 'Failed to publish to both server and GitHub Releases' }
     Write-Output ("Published Wordspace {0}, SHA256 {1}" -f $version,$hash)
     [IO.File]::WriteAllText($stateFile,$snapshot)
     $installed = Join-Path $PSScriptRoot 'Wordspace.exe'
@@ -133,6 +147,8 @@ try {
         }
     } finally { $mutex.ReleaseMutex(); $mutex.Dispose() }
 } finally {
+    if ($null -ne $prevVersionSource) { $env:WORDSPACE_VERSION_SOURCE = $prevVersionSource }
+    else { Remove-Item Env:WORDSPACE_VERSION_SOURCE -ErrorAction SilentlyContinue }
     $key.Dispose()
     foreach ($name in @('Version.cs','Wordspace.exe','release.json')) {
         $file = Join-Path $work $name

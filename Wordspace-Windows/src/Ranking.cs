@@ -141,6 +141,10 @@ namespace Wordspace
                 {
                     lastError = new TaskCanceledException("Request timed out.", ex);
                 }
+                catch (ObjectDisposedException ex)
+                {
+                    lastError = new TaskCanceledException("Request timed out.", ex);
+                }
                 catch (HttpRequestException ex)
                 {
                     lastError = ex;
@@ -176,6 +180,10 @@ namespace Wordspace
                     return;
                 }
                 catch (OperationCanceledException ex)
+                {
+                    lastError = new TaskCanceledException("Download timed out.", ex);
+                }
+                catch (ObjectDisposedException ex)
                 {
                     lastError = new TaskCanceledException("Download timed out.", ex);
                 }
@@ -242,6 +250,22 @@ namespace Wordspace
             }
         }
 
+        private static bool CertificateMatchesHost(X509Certificate2 leaf)
+        {
+            string dns = leaf.GetNameInfo(X509NameType.DnsFromAlternativeName, false);
+            if (string.Equals(dns, Host, StringComparison.OrdinalIgnoreCase)) return true;
+            var san = leaf.Extensions["2.5.29.17"];
+            if (san != null)
+            {
+                string formatted = san.Format(false);
+                if (!string.IsNullOrEmpty(formatted) &&
+                    Regex.IsMatch(formatted, @"(?:^|[,;\s])(?:DNS Name|DNS-имя)\s*=\s*" + Regex.Escape(Host) + @"(?:$|[,;\s])", RegexOptions.IgnoreCase))
+                    return true;
+            }
+            string cn = leaf.GetNameInfo(X509NameType.DnsName, false);
+            return string.Equals(cn, Host, StringComparison.OrdinalIgnoreCase);
+        }
+
         private static bool ValidateServerCertificate(object sender, X509Certificate cert, X509Chain chain, SslPolicyErrors errors)
         {
             if (errors == SslPolicyErrors.None) return true;
@@ -251,9 +275,7 @@ namespace Wordspace
             {
                 DateTime now = DateTime.Now;
                 if (now < leaf.NotBefore || now > leaf.NotAfter) return false;
-                string dns = leaf.GetNameInfo(X509NameType.DnsFromAlternativeName, false);
-                if (string.IsNullOrEmpty(dns)) dns = leaf.GetNameInfo(X509NameType.DnsName, false);
-                if (!string.Equals(dns, Host, StringComparison.OrdinalIgnoreCase)) return false;
+                if (!CertificateMatchesHost(leaf)) return false;
 
                 if (chain == null || chain.ChainElements.Count < 2) return false;
                 const X509ChainStatusFlags allowedFlags =
@@ -480,6 +502,7 @@ namespace Wordspace
     internal sealed partial class RankingClient : IDisposable
     {
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
+        public int accountCapReached { get; private set; }
 
         public async Task<RankingPlayer[]> Read()
         {
@@ -549,8 +572,10 @@ namespace Wordspace
             var reply = await ServerTransport.SendAsync(HttpMethod.Put, "api/leaderboard/" + data.RankingId,
                 payload, data.RankingToken).ConfigureAwait(false);
             if (reply.StatusCode == HttpStatusCode.Conflict) throw new NicknameTakenException();
+            if ((int)reply.StatusCode == 422) throw new InvalidOperationException("score_rate_limit");
             if (!reply.IsSuccessStatusCode) throw new HttpRequestException("HTTP " + (int)reply.StatusCode);
             var parsed = string.IsNullOrWhiteSpace(reply.Body) ? null : json.Deserialize<AccountReply>(reply.Body);
+            if (parsed != null && parsed.requiresAccount) accountCapReached = parsed.cappedAt > 0 ? parsed.cappedAt : 1500;
             return parsed != null ? parsed.collection : null;
         }
 
@@ -569,32 +594,42 @@ namespace Wordspace
     {
         private readonly RankingClient rankingClient = new RankingClient();
         private DispatcherTimer rankingSyncTimer;
-        private bool rankingSyncBusy;
+        private Task rankingSyncTask;
         private string lastRankingSyncError = "";
         private string rankingSearch = "";
         private string rankingLevelFilter = "";
         private RankingPlayer[] cachedRankingPlayers;
-        private static readonly string RankingCachePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wordspace", "ranking-cache.json");
+        private static readonly string RankingCacheDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wordspace");
 
-        private static RankingPlayer[] LoadRankingDiskCache()
+        private string RankingCachePath()
+        {
+            string id = progress != null && !string.IsNullOrEmpty(progress.Data.RankingId) &&
+                Regex.IsMatch(progress.Data.RankingId, @"\A[0-9a-f]{32}\z")
+                ? progress.Data.RankingId : "local";
+            return Path.Combine(RankingCacheDir, "ranking-cache-" + id + ".json");
+        }
+
+        private RankingPlayer[] LoadRankingDiskCache()
         {
             try
             {
-                if (!File.Exists(RankingCachePath)) return null;
-                var table = new JavaScriptSerializer().Deserialize<RankingTable>(File.ReadAllText(RankingCachePath));
+                string path = RankingCachePath();
+                if (!File.Exists(path)) return null;
+                var table = new JavaScriptSerializer().Deserialize<RankingTable>(File.ReadAllText(path));
                 return table != null && table.players != null ? table.players : null;
             }
             catch (Exception) { return null; }
         }
 
-        private static void SaveRankingDiskCache(RankingPlayer[] players)
+        private void SaveRankingDiskCache(RankingPlayer[] players)
         {
             try
             {
                 if (players == null) return;
-                Directory.CreateDirectory(Path.GetDirectoryName(RankingCachePath));
-                File.WriteAllText(RankingCachePath, new JavaScriptSerializer().Serialize(new RankingTable { players = players, total = players.Length }));
+                string path = RankingCachePath();
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, new JavaScriptSerializer().Serialize(new RankingTable { players = players, total = players.Length }));
             }
             catch (Exception) { }
         }
@@ -681,11 +716,19 @@ namespace Wordspace
             rankingSyncTimer.Start();
         }
 
-        private async Task SyncRankingSilently()
+        private Task SyncRankingSilently()
         {
-            if (rankingSyncBusy || string.IsNullOrEmpty(progress.Data.RankingName)) return;
-            if (!progress.PrepareRankingIdentity()) return;
-            rankingSyncBusy = true;
+            if (rankingSyncTask != null && !rankingSyncTask.IsCompleted) return rankingSyncTask;
+            if (string.IsNullOrEmpty(progress.Data.RankingName)) return Task.FromResult(0);
+            if (!progress.PrepareRankingIdentity()) return Task.FromResult(0);
+            rankingSyncTask = RunRankingSyncAsync();
+            return rankingSyncTask;
+        }
+
+        private bool accountCapNotified;
+
+        private async Task RunRankingSyncAsync()
+        {
             try
             {
                 var wallet = await rankingClient.Publish(progress.Data, progress.Data.RankingName, RankingLevel(), false);
@@ -697,17 +740,24 @@ namespace Wordspace
                     else if (changed && currentPage == "avatars") ShowAvatars();
                     else if (changed) UpdateHeader();
                 }
+                if (IsLoaded && rankingClient.accountCapReached > 0 && !accountCapNotified && string.IsNullOrEmpty(progress.Data.AccountEmail))
+                {
+                    accountCapNotified = true;
+                    ShowNotice("Привяжи почту в Настройках, чтобы сохранять в рейтинге больше " + rankingClient.accountCapReached + " очков.");
+                }
                 lastRankingSyncError = "";
+                UpdateServerStatus(true);
             }
             catch (NicknameTakenException)
             {
                 lastRankingSyncError = "taken";
+                UpdateServerStatus(true);
             }
             catch (Exception)
             {
                 lastRankingSyncError = "offline";
+                UpdateServerStatus(false);
             }
-            finally { rankingSyncBusy = false; }
         }
 
         private static void AnimateEntrance(FrameworkElement element, int delayMs, double offsetY = 12, int durationMs = 300)
@@ -1034,7 +1084,12 @@ namespace Wordspace
             Focus(input);
         }
 
-        private async void ShowRanking()
+        private void ShowRanking()
+        {
+            ShowRanking(true);
+        }
+
+        private async void ShowRanking(bool reload)
         {
             if (string.IsNullOrEmpty(progress.Data.RankingName))
             {
@@ -1144,6 +1199,8 @@ namespace Wordspace
                 int total = players.Length;
                 totalLabel.Text = lastRankingSyncError == "taken"
                     ? "Ник «" + myName + "» уже занят другим игроком — нажми «Сменить ник», чтобы синхронизироваться"
+                    : lastRankingSyncError == "offline"
+                    ? "Сохранённый рейтинг (" + total + ") · обновится при подключении к серверу"
                     : "Все игроки Wordspace · Участников: " + total + " · Сервер подключён";
 
                 int myIndex = -1;
@@ -1261,6 +1318,8 @@ namespace Wordspace
                     await SyncRankingSilently();
                     var players = await rankingClient.Read();
                     if (body != view) return;
+                    if (lastRankingSyncError == "offline") lastRankingSyncError = "";
+                    UpdateServerStatus(true);
                     var merged = MergeSelfIntoPlayers(players);
                     SaveRankingDiskCache(merged);
                     cachedRankingPlayers = merged;
@@ -1271,6 +1330,7 @@ namespace Wordspace
                     if (!(error is HttpRequestException || error is TaskCanceledException ||
                         error is InvalidOperationException || error is ArgumentException)) throw;
                     if (body != view) return;
+                    UpdateServerStatus(false);
                     var fallback = MergeSelfIntoPlayers(cachedRankingPlayers ?? LoadRankingDiskCache());
                     cachedRankingPlayers = fallback;
                     renderBoard();
@@ -1287,7 +1347,8 @@ namespace Wordspace
             refreshBtn.Click += async (s, e) => await loadAll();
             rebuildPills();
             if (cachedRankingPlayers != null) renderBoard();
-            await loadAll();
+            if (reload) await loadAll();
+            else if (cachedRankingPlayers == null) await loadAll();
         }
 
         private void EnableProfileLink(Border card)

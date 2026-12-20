@@ -172,6 +172,11 @@ namespace Wordspace
             changingAvatar = true;
             try
             {
+                if (!progress.PrepareRankingIdentity())
+                {
+                    ShowNotice("Не удалось сохранить профиль на устройстве.");
+                    return;
+                }
                 var data = progress.Data;
                 var wallet = await rankingClient.Publish(data, data.RankingName, RankingLevel(), false);
                 if (!IsLoaded) return;
@@ -186,7 +191,19 @@ namespace Wordspace
                 if (result.error != null) ShowNotice(result.error == "insufficient" ? "Недостаточно кубков." : "Не удалось изменить аватарку. Повтори вход.");
                 else ShowNotice(buy ? "Аватарка куплена и установлена." : "Аватарка обновлена.");
             }
-            catch (Exception) { ShowNotice("Не удалось обновить аватарку. Проверь подключение и повтори вход."); }
+            catch (Exception)
+            {
+                if (!buy && IsLoaded)
+                {
+                    progress.Data.Wallet.selected = id;
+                    progress.StoreWallet(progress.Data.Wallet);
+                    if (currentPage == "avatars") ShowAvatars();
+                    else if (currentPage == "progress") ShowProgress();
+                    else UpdateHeader();
+                    ShowNotice("Аватарка обновлена локально (сервер недоступен).");
+                }
+                else ShowNotice("Не удалось обновить аватарку. Проверь подключение и повтори вход.");
+            }
             finally { changingAvatar = false; }
         }
     }

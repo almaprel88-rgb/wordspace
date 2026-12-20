@@ -5,8 +5,6 @@ using System.Linq;
 using System.Media;
 using System.Net;
 using System.Reflection;
-using System.Security.Cryptography;
-using System.Security.Principal;
 using System.Speech.Synthesis;
 using System.Text;
 using System.Threading;
@@ -21,16 +19,7 @@ namespace Wordspace
 {
     internal static class Program
     {
-        internal static bool IsOwner()
-        {
-            using (var identity = WindowsIdentity.GetCurrent())
-            using (var hash = SHA256.Create())
-            {
-                if (identity.User == null) return false;
-                var fingerprint = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(identity.User.Value))).Replace("-", "");
-                return fingerprint == "992F726CBA5F9FDEE5215DBC107A7ED4021175B15BF4640A4CEB9A309A430D6D";
-            }
-        }
+        internal static bool SessionExpiredOnStartup;
 
         internal static void ConfigureNetwork()
         {
@@ -64,7 +53,16 @@ namespace Wordspace
                 var progress = new LearningProgress(Path.Combine(folder, "progress.json"), () => DateTime.Now);
                 if (progress.SessionExpired)
                 {
-                    try { progress = progress.LeaveAccount(); }
+                    try
+                    {
+                        progress = progress.LeaveAccount();
+                        SessionExpiredOnStartup = true;
+                    }
+                    catch (InvalidDataException)
+                    {
+                        progress.ClearExpiredSession();
+                        SessionExpiredOnStartup = true;
+                    }
                     catch (IOException) { MessageBox.Show("Не удалось сохранить профиль перед повторным входом."); return; }
                 }
                 app.Run(new MainWindow(new Catalog(), progress));

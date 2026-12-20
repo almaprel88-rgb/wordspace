@@ -1,11 +1,12 @@
 """Visitor analytics (origin, geo, device/OS/browser) and admin dashboard data."""
+import ipaddress
 import json
 import os
 import re
 import threading
 import time
 import urllib.request
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 GEO_TTL_SECONDS = 7 * 24 * 3600
 DEDUP_WINDOW_SECONDS = 60
@@ -149,7 +150,23 @@ def _is_private_ip(ip):
                           "172.26.", "172.27.", "172.28.", "172.29.", "172.30.", "172.31."))
 
 
+def _valid_public_ip(ip):
+    if not ip or _is_private_ip(ip):
+        return False
+    try:
+        addr = ipaddress.ip_address(ip)
+        return not (addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved or addr.is_multicast)
+    except ValueError:
+        return False
+
+
+def _sanitize_text(val, limit=120):
+    return re.sub(r"[\r\n\t\x00-\x1f\x7f]+", " ", str(val or "")).strip()[:limit]
+
+
 def _lookup_geo_async(db, db_lock, ip):
+    if not _valid_public_ip(ip):
+        return
     with _geo_guard:
         if ip in _geo_inflight:
             return
@@ -157,11 +174,11 @@ def _lookup_geo_async(db, db_lock, ip):
 
     def worker():
         try:
-            url = f"http://ip-api.com/json/{ip}?fields=status,country,city&lang=ru"
+            url = f"https://ipwho.is/{quote(ip, safe=':.')}?lang=ru"
             req = urllib.request.Request(url, headers={"User-Agent": "WordspaceServer/1.0"})
-            with urllib.request.urlopen(req, timeout=2.5) as resp:
+            with urllib.request.urlopen(req, timeout=3.0) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
-            if payload.get("status") == "success":
+            if payload.get("success") is True:
                 country = str(payload.get("country") or "")[:64]
                 city = str(payload.get("city") or "")[:64]
                 now_s = int(time.time())
@@ -203,11 +220,11 @@ def record_visit(db, db_lock, ip, ua, data=None, cf_country="", trigger_geo=True
     screen = str(payload.get("screen") or "")[:32]
     if screen and not re.fullmatch(r"\d{2,5}x\d{2,5}", screen):
         screen = ""
-    referrer = str(payload.get("referrer") or "")[:512]
-    page_url = str(payload.get("pageUrl") or "")[:512]
-    utm_source = str(payload.get("utmSource") or "")[:64]
-    player_id = str(payload.get("playerId") or "")[:64]
-    player_name = str(payload.get("playerName") or "")[:64]
+    referrer = _sanitize_text(payload.get("referrer"), 512)
+    page_url = _sanitize_text(payload.get("pageUrl"), 512)
+    utm_source = _sanitize_text(payload.get("utmSource"), 64)
+    player_id = _sanitize_text(payload.get("playerId"), 64)
+    player_name = _sanitize_text(payload.get("playerName"), 64)
     source = extract_source(referrer, page_url, utm_source)
     if trigger_geo:
         country, city = get_cached_geo(db, db_lock, ip, cf_country)
@@ -287,7 +304,7 @@ def _load_tg_config():
     chat_id = os.environ.get("WORDSPACE_TG_CHAT_ID", "").strip()
     if token:
         return token, chat_id
-    cfg_path = os.path.join(_tg_base_dir, "tg_config.json")
+    cfg_path = os.environ.get("WORDSPACE_TG_CONFIG", "").strip() or os.path.join(_tg_base_dir, "tg_config.json")
     if os.path.exists(cfg_path):
         try:
             with open(cfg_path, "r", encoding="utf-8") as f:
@@ -363,17 +380,20 @@ def _notify_visit_async(db, db_lock, visit_id, ip):
         return
 
     def worker():
-        if not _is_private_ip(ip):
-            # Give async geo lookup a short moment to populate country/city
-            time.sleep(1.5)
-        with db_lock:
-            row = db.execute(
-                "SELECT id, visited_at, ip, country, city, device_type, os, browser, screen, source, referrer, player_name "
-                "FROM visits WHERE id=?",
-                (visit_id,),
-            ).fetchone()
-        if not row:
-            return
+        row = None
+        attempts = 1 if _is_private_ip(ip) else 6
+        for i in range(attempts):
+            with db_lock:
+                row = db.execute(
+                    "SELECT id, visited_at, ip, country, city, device_type, os, browser, screen, source, referrer, player_name "
+                    "FROM visits WHERE id=?",
+                    (visit_id,),
+                ).fetchone()
+            if not row:
+                return
+            if row["country"] or i == attempts - 1:
+                break
+            time.sleep(0.45)
         try:
             _tg_call(token, "sendMessage", {"chat_id": chat_id, "text": format_visit_message(dict(row))}, timeout=6)
         except Exception:
@@ -410,7 +430,7 @@ def start_telegram_bot(db, db_lock, base_dir=None):
                     if cmd == "/id":
                         _tg_call(tok, "sendMessage", {"chat_id": cid, "text": f"Твой chat_id: {cid}"})
                         continue
-                    if allowed_chat and cid != allowed_chat:
+                    if not allowed_chat or cid != allowed_chat:
                         continue
                     if cmd in ("/start", "/help"):
                         reply = (

@@ -42,7 +42,7 @@ class AvatarTests(unittest.TestCase):
         self.assertFalse(avatars.rename(self.db, self.pid, False))
 
     def test_account_and_session(self):
-        self.db.execute("INSERT INTO accounts VALUES ('a@example.org',?,1,1)", (self.pid,))
+        self.db.execute("INSERT INTO accounts(email, player_id, salt, verifier) VALUES ('a@example.org',?,1,1)", (self.pid,))
         session = accounts.session(self.db, self.pid)[0]
         self.assertEqual(self.change(7, "buy")[1], 401)
         self.assertEqual(self.change(7, "buy", session["token"])[1], 200)

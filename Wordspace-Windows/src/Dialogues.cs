@@ -592,6 +592,7 @@ namespace Wordspace
         private readonly string modelDirectory;
         private readonly HttpClient http = new HttpClient(new HttpClientHandler { UseProxy = false });
         private readonly SemaphoreSlim busy = new SemaphoreSlim(1);
+        private readonly CancellationTokenSource disposeCts = new CancellationTokenSource();
         private Process server;
         private Uri address;
         private bool disposed;
@@ -632,8 +633,8 @@ namespace Wordspace
             {
                 try
                 {
-                    if (!await busy.WaitAsync(0).ConfigureAwait(false)) return;
-                    try { await EnsureRunning(CancellationToken.None).ConfigureAwait(false); }
+                    if (!await busy.WaitAsync(0, disposeCts.Token).ConfigureAwait(false)) return;
+                    try { await EnsureRunning(disposeCts.Token).ConfigureAwait(false); }
                     finally { busy.Release(); }
                 }
                 catch (Exception) { }
@@ -807,7 +808,10 @@ namespace Wordspace
 
         public void Dispose()
         {
+            if (disposed) return;
             disposed = true;
+            try { disposeCts.Cancel(); } catch (Exception) { }
+            disposeCts.Dispose();
             http.Dispose();
             if (server == null) return;
             try { if (!server.HasExited) server.Kill(); }
