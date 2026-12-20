@@ -1,6 +1,7 @@
 """Email/password accounts for the existing Wordspace leaderboard."""
 import hashlib
 import hmac
+import logging
 import os
 import re
 import secrets
@@ -93,6 +94,7 @@ def _send_email(to_addr, subject, body_text):
     port = int(os.environ.get("WORDSPACE_SMTP_PORT", "587") or "587")
     user = os.environ.get("WORDSPACE_SMTP_USER", "").strip()
     password = os.environ.get("WORDSPACE_SMTP_PASS", "").strip()
+    tls_mode = os.environ.get("WORDSPACE_SMTP_TLS", "").strip().lower()
     msg = EmailMessage()
     msg["From"] = sender
     msg["To"] = to_addr
@@ -106,7 +108,8 @@ def _send_email(to_addr, subject, body_text):
             smtp.send_message(msg)
     else:
         with smtplib.SMTP(host, port, timeout=12) as smtp:
-            smtp.starttls(context=ctx)
+            if tls_mode not in ("0", "false", "no", "off") and (port != 25 or smtp.has_extn("starttls")):
+                smtp.starttls(context=ctx)
             if user:
                 smtp.login(user, password)
             smtp.send_message(msg)
@@ -181,7 +184,8 @@ def handle(action, data, token, ip, db, lock, clean_name, valid_name, taken):
                      else f"Код для сброса пароля в Wordspace: {code}\nКод действует 15 минут. Если это был не ты, просто игнорируй письмо.")
         try:
             _send_email(email, subject, body_text)
-        except Exception:
+        except Exception as exc:
+            logging.getLogger("wordspace").warning("SMTP send failed for %s: %s", purpose, exc)
             return {"error": "mail_unavailable"}, 503
         return {"ok": True, "delivery": "email"}, 200
     if action == "verify_email":

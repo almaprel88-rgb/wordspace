@@ -22,7 +22,7 @@ RELEASES_DIR = os.path.join(BASE_DIR, "releases")
 BACKUPS_DIR = os.path.join(BASE_DIR, "backups")
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
 DB_PATH = os.path.join(BASE_DIR, "wordspace.db")
-SITE_VERSION = "2.21.8"
+SITE_VERSION = "2.21.9"
 
 MAX_LEADERBOARD_POINTS = 250000
 UNLINKED_POINTS_CAP = 1500

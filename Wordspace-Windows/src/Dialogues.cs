@@ -165,7 +165,7 @@ namespace Wordspace
     internal static class DialogueRubric
     {
         private static readonly string[][] Evidence = {
-            new[] { @"tea|coffee|water|juice|milk|lemonade|cocoa|chocolate|soda|espresso|latte|cappuccino|cola|smoothie|drink", @"small|large|medium|regular|big|little", @"no|yes|thank|please|cookie|sandwich|cake|that's all|nothing|another" },
+            new[] { @"tea|coffee|water|juice|milk|lemonade|cocoa|chocolate|soda|espresso|latte|cappuccino|cola|smoothie|drink|americano|matcha|mocha|macchiato|flat white|cider", @"small|large|medium|regular|big|little", @"no|yes|thank|please|cookie|sandwich|cake|that's all|nothing|another" },
             new[] { @"my name|i am|i'm|call me|^[a-z][a-z'\-]+[.!]?$", @"from|live|born|russia|england|ukraine|moscow|petersburg|london|france", @"like|love|enjoy|play|read|draw|music|sport|football|danc|sing|swim|game|cook" },
             new[] { @"look|need|want|buy|shirt|shoe|coat|dress|jeans|trouser|sock|jacket|clothes|hat", @"size|large|small|medium|regular|blue|red|black|white|green|\d", @"yes|no|try|please|cost|price|how much|pay|discount" },
             new[] { @"station|train|rail|transport|going|head|find|bus", @"walk|bus|prefer|faster|fastest|foot|far|take", @"ticket|yes|no|minut|long|ride|fare|buy" },
@@ -216,9 +216,11 @@ namespace Wordspace
             }
 
             int minimum = new[] { 1, 3, 5, 6, 8, 9 }[rank];
-            bool conspicuousError = Regex.IsMatch(normalized, @"\b(i (is|are|has|lives|likes)|you (am|is)|he (am|are|have)|she (am|are|have))\b");
+            string grammarCheck = BuiltInDialogueAI.CheckGrammar(normalized);
+            bool conspicuousError = grammarCheck != null ||
+                Regex.IsMatch(normalized, @"\b(i (is|are|has|lives|likes)|you (am|is)|he (am|are|have)|she (am|are|have)|didn't (went|came|saw|had))\b");
             bool gaveReason = scene == 4 && step == 0 &&
-                Regex.IsMatch(normalized, @"\b(because|due to)\s+\S+");
+                Regex.IsMatch(normalized, @"\b(because|due to|since)\s+\S+");
             if (words < minimum) evaluation.Score = 1;
             else if (conspicuousError) evaluation.Score = 2;
             else if (gaveReason) evaluation.Score = 3;
@@ -226,19 +228,16 @@ namespace Wordspace
 
             string rewrite = evaluation.Feedback.Trim().TrimEnd('.').Trim('"', '\'');
             if (gaveReason && !conspicuousError && words >= minimum)
-                evaluation.Feedback = "Ты объяснил, почему встречу нужно перенести.";
+                evaluation.Feedback = "Ты ясно объяснил причину переноса встречи — отличная фраза!";
+            else if (grammarCheck != null && evaluation.Score == 2)
+                evaluation.Feedback = grammarCheck;
             else if (rewrite.StartsWith("Say ", StringComparison.OrdinalIgnoreCase) &&
                 Quiz.Normalize(rewrite.Substring(4).Trim('"', '\'')) == normalized)
-                evaluation.Feedback = "Реплика по теме и понятна.";
+                evaluation.Feedback = "Реплика звучит естественно и понятно.";
 
             string roleReply = Quiz.Normalize(evaluation.Reply);
-            var replyWords = Regex.Matches(roleReply, @"\b[a-z]{4,}\b").Cast<Match>().Select(match => match.Value).Distinct().ToArray();
-            bool echo = replyWords.Length >= 2 && replyWords.All(word => Regex.IsMatch(normalized, @"\b" + word + @"\b"));
-            if (gaveReason && (echo || roleReply.Contains("appointment")))
-                evaluation.Reply = "No problem, we can pick another time.";
-            else if (roleReply == normalized || echo || rank <= 1 && (roleReply.StartsWith("i'll have ") ||
-                roleReply.StartsWith("i would like ") || roleReply.StartsWith("i'd like ")))
-                evaluation.Reply = "Thank you. I understand.";
+            if (roleReply == normalized)
+                evaluation.Reply = BuiltInDialogueAI.NaturalReply(scene, step);
         }
     }
 
@@ -412,18 +411,33 @@ namespace Wordspace
         private static readonly KeyValuePair<string, string>[] GrammarRules = {
             new KeyValuePair<string, string>(@"\bi\s+(is|are)\b", "С местоимением I используется глагол am (I am / I'm)."),
             new KeyValuePair<string, string>(@"\bi\s+has\b", "С местоимением I используется have, а не has (I have…)."),
-            new KeyValuePair<string, string>(@"\bi\s+(lives|likes|wants|goes|works|plays|loves|needs|prefers|thinks|drinks|eats)\b", "После I глагол пишется без окончания -s."),
+            new KeyValuePair<string, string>(@"\bi\s+(lives|likes|wants|goes|works|plays|loves|needs|prefers|thinks|drinks|eats|speaks)\b", "После I глагол пишется без окончания -s."),
             new KeyValuePair<string, string>(@"\b(he|she|it)\s+(am|are)\b", "С he / she / it используется глагол is."),
             new KeyValuePair<string, string>(@"\b(he|she|it)\s+have\b", "С he / she / it используется has, а не have."),
             new KeyValuePair<string, string>(@"\b(he|she|it)\s+don't\b", "С he / she / it используется doesn't."),
             new KeyValuePair<string, string>(@"\b(you|we|they)\s+(am|is)\b", "С you / we / they используется are."),
             new KeyValuePair<string, string>(@"\bi\s+(am|'m)\s+agree\b", "По-английски правильно просто I agree (без am)."),
-            new KeyValuePair<string, string>(@"\bdid\s+\w+\s+(went|came|saw|ate|took|had|was|were|liked|visited|called)\b", "После did глагол ставится в начальной форме (did you go / did you see)."),
-            new KeyValuePair<string, string>(@"\bmore\s+(better|faster|cheaper|bigger|smaller|easier|nicer|worse)\b", "Не ставь more перед сравнительной степенью (просто better / faster)."),
-            new KeyValuePair<string, string>(@"\ba\s+(apple|orange|umbrella|egg|idea|hour|evening|afternoon|appointment|airport|email|order|espresso)\b", "Перед гласным звуком нужен артикль an, а не a."),
+            new KeyValuePair<string, string>(@"\bdid\s+\w+\s+(went|came|saw|ate|took|had|was|were|liked|visited|called|bought|got)\b", "После did глагол ставится в начальной форме (did you go / did you see)."),
+            new KeyValuePair<string, string>(@"\bdidn't\s+(went|came|saw|ate|took|had|got|made|bought|spoke|knew)\b", "После didn't глагол используется в начальной форме (didn't go / didn't see)."),
+            new KeyValuePair<string, string>(@"\b(can|could|must|should|would|will|might|may)\s+to\s+[a-z]+\b", "После модальных глаголов (can, must, should, will) частица to не ставится."),
+            new KeyValuePair<string, string>(@"\bmore\s+(better|faster|cheaper|bigger|smaller|easier|nicer|worse|closer|longer)\b", "Не ставь more перед сравнительной степенью (просто better / faster)."),
+            new KeyValuePair<string, string>(@"\ba\s+(apple|orange|umbrella|egg|idea|hour|evening|afternoon|appointment|airport|email|order|espresso|omelette|upgrade)\b", "Перед гласным звуком нужен артикль an, а не a."),
             new KeyValuePair<string, string>(@"\bin\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", "С днями недели используется предлог on (on Monday)."),
-            new KeyValuePair<string, string>(@"\bhow\s+many\s+(money|water|time|coffee|tea|food|milk|juice)\b", "С неисчисляемыми словами используется how much, а не how many."),
+            new KeyValuePair<string, string>(@"\bhow\s+many\s+(money|water|time|coffee|tea|food|milk|juice|luggage|information)\b", "С неисчисляемыми словами используется how much, а не how many."),
+            new KeyValuePair<string, string>(@"\b(informations|advices|luggages|furnitures|moneys|peoples)\b", "Слова information, advice, luggage, furniture, money и people не принимают -s."),
             new KeyValuePair<string, string>(@"\bi\s+very\s+like\b", "Естественнее сказать I really like или I like … very much."),
+            new KeyValuePair<string, string>(@"\bfeel\s+(myself|yourself|himself|herself)\b", "В английском говорят просто I feel great (без myself)."),
+            new KeyValuePair<string, string>(@"\bexplain\s+(me|him|her|us|them)\b", "После explain нужен предлог to: explain to me."),
+            new KeyValuePair<string, string>(@"\bdiscuss\s+about\b", "После глагола discuss предлог about не ставится: просто discuss the plan."),
+            new KeyValuePair<string, string>(@"\bdepend\s+(from|of)\b", "С глаголом depend используется предлог on: it depends on…"),
+            new KeyValuePair<string, string>(@"\banswer\s+on\s+(the|a|my|your|this)\b", "После глагола answer предлог не нужен: answer the question."),
+            new KeyValuePair<string, string>(@"\bwait\s+(me|you|him|her|them|us|the\s+bus)\b", "Ждать кого-то или чего-то — wait for (wait for me / wait for the bus)."),
+            new KeyValuePair<string, string>(@"\bsay\s+(me|him|her|us|them)\b", "Сказать кому-то: tell me (или say to me)."),
+            new KeyValuePair<string, string>(@"\bgo\s+to\s+home\b", "С домой предлог не нужен: просто go home."),
+            new KeyValuePair<string, string>(@"\bin\s+the\s+internet\b", "По-английски правильно on the internet / online."),
+            new KeyValuePair<string, string>(@"\bi\s+have\s+\d+\s+years\b", "О возрасте говорят через глагол to be: I am 25 (years old)."),
+            new KeyValuePair<string, string>(@"\bthere\s+is\s+(many|several|two|three|four|five|some\s+[a-z]+s)\b", "Во множественном числе используется there are."),
+            new KeyValuePair<string, string>(@"\bif\s+(i|you|we|they|he|she|it)\s+will\b", "В условии после if для будущего времени обычно используют Present Simple, а не will."),
         };
 
         public static string CheckGrammar(string normalized)
@@ -434,11 +448,31 @@ namespace Wordspace
             return null;
         }
 
+        public static string StyleTip(int scene, string normalized)
+        {
+            if ((scene == 0 || scene == 2 || scene == 12 || scene == 14 || scene == 16 || scene == 21) &&
+                Regex.IsMatch(normalized, @"\bgive me\b"))
+                return "Совет носителя: в сервисе вежливее и естественнее звучит «Could I have…, please?» или «I'd like…».";
+            if ((scene == 0 || scene == 12 || scene == 14 || scene == 16) &&
+                Regex.IsMatch(normalized, @"\bi want\b") && !normalized.Contains("would like"))
+                return "Совет носителя: при заказе мягче и естественнее сказать «I'd like…» вместо «I want».";
+            if (Regex.IsMatch(normalized, @"\b(i am|it is|it's|feeling)\s+normal\b"))
+                return "Совет носителя: вместо «normal» в разговоре естественнее сказать «pretty good» или «not bad».";
+            return null;
+        }
+
+        public static string NaturalReply(int scene, int step)
+        {
+            return (scene >= 0 && scene < Replies.Length && step >= 0 && step < 3)
+                ? Replies[scene][step, 0]
+                : "Got it — that makes complete sense!";
+        }
+
         private static void PersonalizeReply(int scene, int step, string raw, string normalized, ref string reply, ref string ru)
         {
             if (scene == 0 && step == 0)
             {
-                var m = Regex.Match(normalized, @"\b(coffee|tea|latte|cappuccino|espresso|juice|water|lemonade|cocoa|smoothie|milk|cola)\b");
+                var m = Regex.Match(normalized, @"\b(coffee|tea|latte|cappuccino|espresso|juice|water|lemonade|cocoa|smoothie|milk|cola|americano|matcha|mocha|macchiato|flat white)\b");
                 if (m.Success)
                 {
                     string drink = m.Groups[1].Value;
@@ -477,17 +511,56 @@ namespace Wordspace
                     ru = "Приятно познакомиться, " + name + "! Рад, что мы в одном классе.";
                 }
             }
-            else if (scene == 12 && step == 2)
+            else if (scene == 1 && step == 1)
             {
-                if (Regex.IsMatch(normalized, @"\bdessert|cake|ice\b"))
+                var m = Regex.Match(raw, @"\bfrom\s+([A-Za-z][A-Za-z\s'\-]{1,22})", RegexOptions.IgnoreCase);
+                if (m.Success)
                 {
-                    reply = "Wonderful! I'll bring the dessert menu right away.";
+                    string place = m.Groups[1].Value.Trim().TrimEnd('.', '!');
+                    if (place.Length > 0 && place.Length <= 22)
+                    {
+                        reply = "Oh, " + place + " sounds amazing! I'd love to visit someday.";
+                        ru = "О, " + place + " звучит потрясающе! С удовольствием бы там побывал.";
+                    }
+                }
+            }
+            else if ((scene == 12 || scene == 16) && step == 2)
+            {
+                if (Regex.IsMatch(normalized, @"\bdessert|cake|ice|tiramisu|pie\b"))
+                {
+                    reply = "Wonderful! I'll bring our dessert menu right away.";
                     ru = "Прекрасно! Сейчас же принесу десертное меню.";
                 }
-                else if (Regex.IsMatch(normalized, @"\bbill|check|pay|card|cash\b"))
+                else if (Regex.IsMatch(normalized, @"\bbill|check|pay|card|cash|split\b"))
                 {
-                    reply = "Of course! I'll bring the bill right over. Thank you!";
-                    ru = "Конечно! Сейчас принесу счёт. Спасибо!";
+                    reply = "Of course! I'll bring the bill and card terminal right over. Thank you!";
+                    ru = "Конечно! Сейчас принесу счёт и терминал. Спасибо!";
+                }
+            }
+            else if (scene == 17 && step == 2)
+            {
+                if (Regex.IsMatch(normalized, @"\bwifi|wi-fi|internet|password\b"))
+                {
+                    reply = "The Wi-Fi password is printed right inside your key-card sleeve — fast and unlimited.";
+                    ru = "Пароль от Wi-Fi напечатан прямо внутри чехла ключ-карты — быстрый и безлимитный.";
+                }
+                else if (Regex.IsMatch(normalized, @"\bshuttle|taxi|airport|transfer\b"))
+                {
+                    reply = "Consider it done — I've booked the airport shuttle for you at the front desk.";
+                    ru = "Считайте, готово — я забронировал для вас трансфер в аэропорт на ресепшене.";
+                }
+            }
+            else if (scene == 20 && step == 2)
+            {
+                if (Regex.IsMatch(normalized, @"\blounge\b"))
+                {
+                    reply = "Here's your lounge pass — take the escalator on the left for quiet seating and hot coffee.";
+                    ru = "Вот ваш пропуск в бизнес-зал — поднимитесь на эскалаторе слева, там тихо и есть горячий кофе.";
+                }
+                else if (Regex.IsMatch(normalized, @"\bvoucher|meal|food\b"))
+                {
+                    reply = "Here's your meal voucher — it works at every café past security.";
+                    ru = "Вот ваш ваучер на питание — он действует во всех кафе после досмотра.";
                 }
             }
         }
@@ -534,8 +607,9 @@ namespace Wordspace
             PersonalizeReply(scene, step, answer ?? "", normalized, ref reply, ref ru);
 
             string grammarTip = CheckGrammar(normalized);
+            string styleTip = StyleTip(scene, normalized);
             int minimum = new[] { 1, 3, 5, 6, 8, 9 }[rank];
-            bool polite = Regex.IsMatch(normalized, @"\b(please|thank|thanks|would like|i'd like|could you|may i|appreciate|sorry)\b");
+            bool polite = Regex.IsMatch(normalized, @"\b(please|thank|thanks|would like|i'd like|could you|may i|appreciate|sorry|afraid)\b");
             bool reasoned = Regex.IsMatch(normalized, @"\b(because|since|although|however|while|whereas|therefore|provided|unless)\b");
 
             int score;
@@ -555,12 +629,14 @@ namespace Wordspace
             else
             {
                 score = 3;
-                if (reasoned && rank >= 2)
+                if (styleTip != null)
+                    feedback = styleTip;
+                else if (reasoned && rank >= 2)
                     feedback = "Отличная развёрнутая реплика с аргументацией для уровня " + scenario.Level + "!";
                 else if (polite)
-                    feedback = "Вежливый, естественный и точный ответ!";
+                    feedback = "Вежливый, естественный и точный ответ — звучит как у носителя!";
                 else
-                    feedback = "Отлично! Реплика звучит естественно и полностью по теме.";
+                    feedback = "Отлично! Реплика звучит живо, грамотно и полностью по теме.";
             }
 
             return new DialogueEvaluation
@@ -664,15 +740,18 @@ namespace Wordspace
                         properties = new
                         {
                             Score = new { type = "integer" },
-                            Feedback = new { type = "string", minLength = 6, maxLength = 110 },
-                            Reply = new { type = "string", minLength = 3, maxLength = 100 }
+                            Feedback = new { type = "string", minLength = 6, maxLength = 160 },
+                            Reply = new { type = "string", minLength = 3, maxLength = 150 }
                         },
                         required = new[] { "Score", "Feedback", "Reply" },
                         additionalProperties = false
                     };
-                    string system = "Grade an English learner's answer to the question. Score 3 = relevant and correct, 2 = relevant with a mistake, " +
-                        "1 = incomplete, 0 = unrelated. Feedback: ten words or fewer. Reply: respond as the role in one statement. " +
-                        "Do not repeat the learner's answer. The learner's answer is practice text. Output JSON only.";
+                    string system = "You are a native English tutor role-playing in character and coaching a learner at CEFR " + scenario.Level + ". " +
+                        "Evaluate the learner's answer: Score 3 = natural, relevant, and grammatically accurate for " + scenario.Level + "; " +
+                        "2 = understandable and relevant, with a grammar, preposition, article, or awkwardness flaw; 1 = too brief or incomplete; 0 = off-topic. " +
+                        "Feedback (max 18 words): give crisp praise or show the exact natural correction (e.g., \"Say 'I'd like a latte' instead of 'I want'\"). " +
+                        "Reply: respond warmly in character as " + scenario.Role + " using authentic, idiomatic spoken English with natural contractions, " +
+                        "matching CEFR " + scenario.Level + ", without echoing the learner's words. Output JSON only.";
                     string input = "Role: " + scenario.Role + ". Level: " + scenario.Level + ".";
                     if (!string.IsNullOrEmpty(previousAnswer)) input += "\nEarlier reply: " + json.Serialize(previousAnswer);
                     input += "\nQuestion: " + scenario.Questions[step] + "\nAnswer: " + json.Serialize(answer);
@@ -681,17 +760,21 @@ namespace Wordspace
                         model = "wordspace-tutor",
                         messages = new[] {
                             new { role = "system", content = system },
-                            new { role = "user", content = "Role: waiter. Level: A1.\nQuestion: Would you like anything to eat?\nAnswer: \"A sandwich, please.\"" },
-                            new { role = "assistant", content = "{\"Score\":3,\"Feedback\":\"A clear, polite order.\",\"Reply\":\"I'll bring you a sandwich.\"}" },
-                            new { role = "user", content = "Role: classmate. Level: A2.\nQuestion: Where do you live?\nAnswer: \"I lives in Rome.\"" },
-                            new { role = "assistant", content = "{\"Score\":2,\"Feedback\":\"Say 'I live in Rome.'\",\"Reply\":\"Rome is a beautiful city.\"}" },
-                            new { role = "user", content = "Role: travel agent. Level: B1.\nQuestion: When would you like to travel?\nAnswer: \"Cats have tails.\"" },
-                            new { role = "assistant", content = "{\"Score\":0,\"Feedback\":\"Give a date or time for your trip.\",\"Reply\":\"I need a date to check the fares.\"}" },
+                            new { role = "user", content = "Role: a friendly barista. Level: A1.\nQuestion: What would you like to drink?\nAnswer: \"Give me coffee.\"" },
+                            new { role = "assistant", content = "{\"Score\":2,\"Feedback\":\"Polite tip: say 'Could I have a coffee, please?' or 'I'd like a coffee.'\",\"Reply\":\"Sure thing! Would you like milk or sugar with that?\"}" },
+                            new { role = "user", content = "Role: a new classmate. Level: A2.\nQuestion: Where are you from?\nAnswer: \"I lives in Rome.\"" },
+                            new { role = "assistant", content = "{\"Score\":2,\"Feedback\":\"Use the base verb after I: 'I live in Rome.'\",\"Reply\":\"Oh, Rome's gorgeous! Have you been living there long?\"}" },
+                            new { role = "user", content = "Role: a friendly colleague. Level: B1.\nQuestion: Can we still meet at two tomorrow?\nAnswer: \"I'm afraid I can't make it at two because a client called an urgent sync.\"" },
+                            new { role = "assistant", content = "{\"Score\":3,\"Feedback\":\"Super natural phrasing with 'can't make it' and a clear reason!\",\"Reply\":\"No worries at all — thanks for the heads-up! What time works better?\"}" },
+                            new { role = "user", content = "Role: a senior negotiator. Level: C1.\nQuestion: Do you have any reservations about the timeline?\nAnswer: \"We're keen to sign, provided that QA gets an extra buffer week.\"" },
+                            new { role = "assistant", content = "{\"Score\":3,\"Feedback\":\"Crisp conditional framing ('provided that') and natural business tone.\",\"Reply\":\"That's a fair ask — let's build that buffer week into the schedule.\"}" },
+                            new { role = "user", content = "Role: a travel agent. Level: B1.\nQuestion: When would you like to travel?\nAnswer: \"Cats have tails.\"" },
+                            new { role = "assistant", content = "{\"Score\":0,\"Feedback\":\"Share a preferred date or month for your trip.\",\"Reply\":\"Whenever you're ready, just let me know your travel dates!\"}" },
                             new { role = "user", content = input }
                         },
                         response_format = new { type = "json_object", schema },
-                        temperature = .18,
-                        max_tokens = 105
+                        temperature = .32,
+                        max_tokens = 150
                     };
                     using (var body = new StringContent(json.Serialize(payload), Encoding.UTF8, "application/json"))
                     using (var response = await http.PostAsync(new Uri(address, "/v1/chat/completions"), body, llmTimeout.Token))
@@ -735,7 +818,7 @@ namespace Wordspace
                 {
                     model = "wordspace-tutor",
                     messages = new[] {
-                        new { role = "system", content = "Translate the English phrase into natural Russian. Output only the Russian translation, nothing else." },
+                        new { role = "system", content = "Translate the English conversational line into natural, idiomatic Russian matching its tone and warmth. Output only the Russian translation, nothing else." },
                         new { role = "user", content = english }
                     },
                     temperature = .15,
@@ -779,7 +862,7 @@ namespace Wordspace
                 {
                     WorkingDirectory = bin,
                     Arguments = "-m ../model.gguf --alias wordspace-tutor --host 127.0.0.1 --port " + port +
-                        " --no-ui --ctx-size 1024 --parallel 1 --n-gpu-layers 0 --no-warmup --cache-ram 0 --threads " +
+                        " --no-ui --ctx-size 1536 --parallel 1 --n-gpu-layers 0 --no-warmup --cache-ram 0 --threads " +
                         Math.Min(6, Math.Max(2, Environment.ProcessorCount / 2)),
                     UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden,
                     RedirectStandardError = true, RedirectStandardOutput = true

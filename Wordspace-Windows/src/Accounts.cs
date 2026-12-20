@@ -296,13 +296,29 @@ namespace Wordspace
             var status = Text("", 14, Accent("peach"));
             var submit = Button("Отправить код", () => { }, "Primary");
             submit.IsDefault = true;
+            var resend = Button("Отправить повторно", () => { }, "Action");
+            resend.Visibility = Visibility.Collapsed;
             var back = Button("Назад ко входу", () => ShowAccount("login"));
             bool sent = false;
+            resend.Click += async (s, e) =>
+            {
+                string address = email.Text.Trim().ToLowerInvariant();
+                submit.IsEnabled = resend.IsEnabled = back.IsEnabled = false;
+                status.Text = "Отправляем код повторно…";
+                try
+                {
+                    var r = await rankingClient.Account("send_code", new { email = address, purpose = "reset" });
+                    if (body != view || !IsLoaded) return;
+                    status.Text = r.error != null ? AccountMessage(r.error) : "Если почта зарегистрирована, новый код отправлен.";
+                }
+                catch (Exception) { status.Text = AccountMessage(null); }
+                finally { submit.IsEnabled = resend.IsEnabled = back.IsEnabled = true; }
+            };
             submit.Click += async (s, e) =>
             {
                 string address = email.Text.Trim().ToLowerInvariant();
                 if (!Regex.IsMatch(address, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")) { status.Text = AccountMessage("invalid_email"); return; }
-                submit.IsEnabled = back.IsEnabled = false;
+                submit.IsEnabled = resend.IsEnabled = back.IsEnabled = false;
                 status.Text = "Подключаемся…";
                 try
                 {
@@ -314,6 +330,7 @@ namespace Wordspace
                         sent = true;
                         email.IsReadOnly = true;
                         step2.Visibility = Visibility.Visible;
+                        resend.Visibility = Visibility.Visible;
                         submit.Content = "Сменить пароль";
                         status.Text = "Если почта зарегистрирована, код отправлен.";
                         code.Focus();
@@ -331,11 +348,11 @@ namespace Wordspace
                 }
                 catch (IOException) { status.Text = "Не удалось сохранить профиль на устройстве."; }
                 catch (Exception) { status.Text = AccountMessage(null); }
-                finally { submit.IsEnabled = back.IsEnabled = true; }
+                finally { submit.IsEnabled = resend.IsEnabled = back.IsEnabled = true; }
             };
             view.Children.Add(Card(Stack(Text("Сброс пароля", 28, null, true),
                 Caption("Укажи почту аккаунта — отправим 6-значный код для задания нового пароля.", 8),
-                Field("Электронная почта", email), step2, status, WrapActions(submit, back)), 26));
+                Field("Электронная почта", email), step2, status, WrapActions(submit, resend, back)), 26));
             Focus(email);
         }
 
@@ -349,11 +366,26 @@ namespace Wordspace
             var status = Text("", 14, Accent("peach"));
             var submit = Button("Отправить код", () => { }, "Primary");
             submit.IsDefault = true;
+            var resend = Button("Отправить повторно", () => { }, "Action");
+            resend.Visibility = Visibility.Collapsed;
             var back = Button("Назад в Настройки", ShowSettings);
             bool sent = false;
+            resend.Click += async (s, e) =>
+            {
+                submit.IsEnabled = resend.IsEnabled = back.IsEnabled = false;
+                status.Text = "Отправляем код повторно…";
+                try
+                {
+                    var r = await rankingClient.Account("send_code", new { email = progress.Data.AccountEmail, purpose = "verify" });
+                    if (body != view || !IsLoaded) return;
+                    status.Text = r.error != null ? AccountMessage(r.error) : "Новый код отправлен на " + progress.Data.AccountEmail + ".";
+                }
+                catch (Exception) { status.Text = AccountMessage(null); }
+                finally { submit.IsEnabled = resend.IsEnabled = back.IsEnabled = true; }
+            };
             submit.Click += async (s, e) =>
             {
-                submit.IsEnabled = back.IsEnabled = false;
+                submit.IsEnabled = resend.IsEnabled = back.IsEnabled = false;
                 status.Text = "Подключаемся…";
                 try
                 {
@@ -364,6 +396,7 @@ namespace Wordspace
                         if (r.error != null) { status.Text = AccountMessage(r.error); return; }
                         sent = true;
                         codeField.Visibility = Visibility.Visible;
+                        resend.Visibility = Visibility.Visible;
                         submit.Content = "Подтвердить почту";
                         status.Text = "Код отправлен на " + progress.Data.AccountEmail + ".";
                         code.Focus();
@@ -381,11 +414,11 @@ namespace Wordspace
                     }
                 }
                 catch (Exception) { status.Text = AccountMessage(null); }
-                finally { submit.IsEnabled = back.IsEnabled = true; }
+                finally { submit.IsEnabled = resend.IsEnabled = back.IsEnabled = true; }
             };
             view.Children.Add(Card(Stack(Text("Подтверждение почты", 28, null, true),
                 Caption("Отправим 6-значный код на " + progress.Data.AccountEmail + ".", 8),
-                codeField, status, WrapActions(submit, back)), 26));
+                codeField, status, WrapActions(submit, resend, back)), 26));
         }
 
         private void ShowPrivacy()

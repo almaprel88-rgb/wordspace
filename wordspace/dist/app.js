@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.21.8';
+const SITE_VERSION = '2.21.9';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -2312,6 +2312,7 @@ function showPasswordReset(prefillEmail = '') {
         <p class="nick-status error" role="alert"></p>
         <div class="session-actions">
           <button type="submit" class="button primary">Отправить код</button>
+          <button type="button" class="button secondary" id="reset-resend" hidden>Отправить повторно</button>
           <button type="button" class="button secondary" id="reset-back">Назад ко входу</button>
         </div>
       </form>
@@ -2319,14 +2320,28 @@ function showPasswordReset(prefillEmail = '') {
   const form = content.querySelector('#reset-form');
   const { email, code, newPassword, repeat } = form.elements;
   const submit = form.querySelector('button[type="submit"]');
+  const resend = form.querySelector('#reset-resend');
   const status = form.querySelector('[role=alert]');
   let stage = 0;
   form.querySelector('#reset-back').onclick = () => showAccount('login');
+  resend.onclick = async () => {
+    if (submit.disabled || resend.disabled) return;
+    status.textContent = '';
+    submit.disabled = resend.disabled = true;
+    try {
+      await accountRequest('send_code', { email: email.value.trim(), purpose: 'reset' });
+      announce('Если почта зарегистрирована, новый код отправлен.');
+    } catch (error) {
+      status.textContent = accountErrors[error.message] || 'Не удалось отправить код повторно.';
+    } finally {
+      submit.disabled = resend.disabled = false;
+    }
+  };
   form.onsubmit = async event => {
     event.preventDefault();
     if (submit.disabled) return;
     status.textContent = '';
-    submit.disabled = true;
+    submit.disabled = resend.disabled = true;
     try {
       if (stage === 0) {
         await accountRequest('send_code', { email: email.value.trim(), purpose: 'reset' });
@@ -2335,6 +2350,7 @@ function showPasswordReset(prefillEmail = '') {
         code.parentElement.hidden = false;
         newPassword.parentElement.hidden = false;
         repeat.parentElement.hidden = false;
+        resend.hidden = false;
         code.required = newPassword.required = repeat.required = true;
         submit.textContent = 'Сменить пароль';
         announce('Если почта зарегистрирована, код отправлен.');
@@ -2351,7 +2367,7 @@ function showPasswordReset(prefillEmail = '') {
     } catch (error) {
       status.textContent = accountErrors[error.message] || 'Не удалось выполнить запрос. Проверь подключение.';
     } finally {
-      submit.disabled = false;
+      submit.disabled = resend.disabled = false;
     }
   };
   email.focus();
@@ -2360,7 +2376,7 @@ function showPasswordReset(prefillEmail = '') {
 function showEmailVerify() {
   if (!progress.accountEmail) { showAccount('link'); return; }
   content.innerHTML = `<div class="nickname-shell">
-    <a class="text-link" href="#settings">← Назад в Настройки</a>
+    <a class="text-link verify-back-settings" href="#settings">← Назад в Настройки</a>
     <section class="panel nickname-card">
       <div class="hero-label eyebrow">${icon('user')} Безопасность</div>
       <h1>Подтверждение почты</h1>
@@ -2372,25 +2388,52 @@ function showEmailVerify() {
         <p class="nick-status error" role="alert"></p>
         <div class="session-actions">
           <button type="submit" class="button primary">Отправить код</button>
-          <a class="button secondary" href="#settings">Отмена</a>
+          <button type="button" class="button secondary" id="verify-resend" hidden>Отправить повторно</button>
+          <a class="button secondary verify-back-settings" href="#settings">Отмена</a>
         </div>
       </form>
     </section></div>`;
+  const returnToSettings = () => {
+    if (window.location.hash === '#settings') {
+      activeRoute = '';
+      renderRoute({ focus: true });
+    } else {
+      window.location.hash = '#settings';
+    }
+  };
+  content.querySelectorAll('.verify-back-settings').forEach(el => {
+    el.addEventListener('click', ev => { ev.preventDefault(); returnToSettings(); });
+  });
   const form = content.querySelector('#verify-form');
   const { code } = form.elements;
   const submit = form.querySelector('button[type="submit"]');
+  const resend = form.querySelector('#verify-resend');
   const status = form.querySelector('[role=alert]');
   let sent = false;
+  resend.onclick = async () => {
+    if (submit.disabled || resend.disabled) return;
+    status.textContent = '';
+    submit.disabled = resend.disabled = true;
+    try {
+      await accountRequest('send_code', { email: progress.accountEmail, purpose: 'verify' });
+      announce('Новый код отправлен на почту.');
+    } catch (error) {
+      status.textContent = accountErrors[error.message] || 'Не удалось отправить код повторно.';
+    } finally {
+      submit.disabled = resend.disabled = false;
+    }
+  };
   form.onsubmit = async event => {
     event.preventDefault();
     if (submit.disabled) return;
     status.textContent = '';
-    submit.disabled = true;
+    submit.disabled = resend.disabled = true;
     try {
       if (!sent) {
         await accountRequest('send_code', { email: progress.accountEmail, purpose: 'verify' });
         sent = true;
         code.parentElement.hidden = false;
+        resend.hidden = false;
         code.required = true;
         submit.textContent = 'Подтвердить почту';
         announce('Код отправлен на почту.');
@@ -2400,12 +2443,12 @@ function showEmailVerify() {
         progress.emailVerified = true;
         persist();
         announce('Почта подтверждена!');
-        window.location.hash = '#settings';
+        returnToSettings();
       }
     } catch (error) {
       status.textContent = accountErrors[error.message] || 'Не удалось подтвердить почту.';
     } finally {
-      submit.disabled = false;
+      submit.disabled = resend.disabled = false;
     }
   };
 }
