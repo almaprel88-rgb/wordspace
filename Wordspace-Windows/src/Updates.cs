@@ -40,8 +40,7 @@ namespace Wordspace
 
         static Updates()
         {
-            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; }
-            catch (Exception) { }
+            Program.ConfigureNetwork();
         }
 
         public sealed class Release
@@ -126,12 +125,80 @@ namespace Wordspace
                 e is FormatException || e is InvalidOperationException || e is Win32Exception || e is BadImageFormatException;
         }
 
-        private static HttpClient CreateClient(bool allowRedirect, TimeSpan timeout)
+        private static HttpClient CreateClient(bool allowRedirect, TimeSpan timeout, bool useProxy = true)
         {
-            var handler = new HttpClientHandler { AllowAutoRedirect = allowRedirect };
+            var handler = new HttpClientHandler { AllowAutoRedirect = allowRedirect, UseProxy = useProxy };
             var client = new HttpClient(handler) { Timeout = timeout };
             client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Wordspace/" + Current.ToString(3));
             return client;
+        }
+
+        private static async Task<string> FetchManifestAsync(Mirror mirror)
+        {
+            if (mirror.ManifestUrl.StartsWith(ServerTransport.BaseUrl, StringComparison.OrdinalIgnoreCase))
+            {
+                string rel = mirror.ManifestUrl.Substring(ServerTransport.BaseUrl.Length);
+                var reply = await ServerTransport.SendAsync(HttpMethod.Get, rel, null, null, TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+                if (!reply.IsSuccessStatusCode) throw new HttpRequestException("HTTP " + (int)reply.StatusCode);
+                return reply.Body;
+            }
+            Exception last = null;
+            foreach (bool useProxy in new[] { true, false })
+            {
+                try
+                {
+                    using (var client = CreateClient(mirror.AllowRedirect, TimeSpan.FromSeconds(mirror.AllowRedirect ? 10 : 6), useProxy))
+                    {
+                        client.MaxResponseContentBufferSize = 64 * 1024;
+                        return await client.GetStringAsync(mirror.ManifestUrl).ConfigureAwait(false);
+                    }
+                }
+                catch (Exception e)
+                {
+                    if (!Recoverable(e)) throw;
+                    last = e;
+                }
+            }
+            throw last ?? new HttpRequestException("Failed to fetch manifest.");
+        }
+
+        private static async Task DownloadBinaryAsync(Mirror mirror, Release release, string temp)
+        {
+            string url = mirror.BinaryUrl(release);
+            if (url.StartsWith(ServerTransport.BaseUrl, StringComparison.OrdinalIgnoreCase))
+            {
+                string rel = url.Substring(ServerTransport.BaseUrl.Length);
+                await ServerTransport.DownloadToFileAsync(rel, temp, release.size, TimeSpan.FromMinutes(4)).ConfigureAwait(false);
+                return;
+            }
+            Exception last = null;
+            foreach (bool useProxy in new[] { true, false })
+            {
+                try
+                {
+                    using (var client = CreateClient(mirror.AllowRedirect, TimeSpan.FromMinutes(4), useProxy))
+                    using (var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                    using (var stream = await response.EnsureSuccessStatusCode().Content.ReadAsStreamAsync().ConfigureAwait(false))
+                    using (var file = File.Create(temp))
+                    {
+                        var buffer = new byte[81920];
+                        int n;
+                        while ((n = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+                        {
+                            if (file.Length + n > release.size) throw new IOException("Oversize binary.");
+                            await file.WriteAsync(buffer, 0, n).ConfigureAwait(false);
+                        }
+                    }
+                    return;
+                }
+                catch (Exception e)
+                {
+                    if (!Recoverable(e)) throw;
+                    last = e;
+                    TryDelete(temp);
+                }
+            }
+            throw last ?? new HttpRequestException("Failed to download binary.");
         }
 
         internal static bool CanOverwriteCurrent()
@@ -161,23 +228,19 @@ namespace Wordspace
             {
                 try
                 {
-                    using (var client = CreateClient(mirror.AllowRedirect, TimeSpan.FromSeconds(mirror.AllowRedirect ? 10 : 6)))
+                    var json = await FetchManifestAsync(mirror).ConfigureAwait(false);
+                    Release r;
+                    bool isNewer;
+                    if (!TryVerifyManifest(json, out r, out isNewer)) continue;
+                    anyValidManifest = true;
+                    Version v;
+                    if (isNewer && Version.TryParse(r.version, out v) && v > bestVersion)
                     {
-                        client.MaxResponseContentBufferSize = 64 * 1024;
-                        var json = await client.GetStringAsync(mirror.ManifestUrl).ConfigureAwait(false);
-                        Release r;
-                        bool isNewer;
-                        if (!TryVerifyManifest(json, out r, out isNewer)) continue;
-                        anyValidManifest = true;
-                        Version v;
-                        if (isNewer && Version.TryParse(r.version, out v) && v > bestVersion)
-                        {
-                            bestVersion = v;
-                            bestRelease = r;
-                            bestJson = json;
-                            bestMirror = mirror;
-                            break;
-                        }
+                        bestVersion = v;
+                        bestRelease = r;
+                        bestJson = json;
+                        bestMirror = mirror;
+                        break;
                     }
                 }
                 catch (Exception e) { if (!Recoverable(e)) throw; }
@@ -214,21 +277,7 @@ namespace Wordspace
                         try
                         {
                             temp = Path.Combine(Cache, Guid.NewGuid().ToString("N") + ".part");
-                            using (var client = CreateClient(m.AllowRedirect, TimeSpan.FromMinutes(4)))
-                            using (var response = await client.GetAsync(m.BinaryUrl(bestRelease), HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
-                            using (var stream = await response.EnsureSuccessStatusCode().Content.ReadAsStreamAsync().ConfigureAwait(false))
-                            using (var file = File.Create(temp))
-                            {
-                                var buffer = new byte[81920];
-                                int n;
-                                bool oversize = false;
-                                while ((n = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
-                                {
-                                    if (file.Length + n > bestRelease.size) { oversize = true; break; }
-                                    await file.WriteAsync(buffer, 0, n).ConfigureAwait(false);
-                                }
-                                if (oversize) { TryDelete(temp); temp = null; continue; }
-                            }
+                            await DownloadBinaryAsync(m, bestRelease, temp).ConfigureAwait(false);
                             if (!Matches(temp, bestRelease)) { TryDelete(temp); temp = null; continue; }
                             if (File.Exists(target)) File.Replace(temp, target, null); else File.Move(temp, target);
                             temp = null;

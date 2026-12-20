@@ -1,12 +1,18 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows;
@@ -44,25 +50,436 @@ namespace Wordspace
         public NicknameTakenException() : base("Nickname is already taken.") { }
     }
 
+    internal sealed class ServerReply
+    {
+        public HttpStatusCode StatusCode { get; set; }
+        public string Body { get; set; }
+        public bool IsSuccessStatusCode
+        {
+            get
+            {
+                int code = (int)StatusCode;
+                return code >= 200 && code <= 299;
+            }
+        }
+    }
+
+    internal static class ServerTransport
+    {
+        internal const string Host = "wordspace.185-70-184-64.sslip.io";
+        internal const string FallbackIp = "185.70.184.64";
+        internal const string BaseUrl = "https://" + Host + "/";
+        private const int MaxApiBytes = 4 * 1024 * 1024;
+        private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(18);
+        private static readonly string UserAgentValue = "Wordspace/" + Updates.Current.ToString(3);
+        private static readonly string[] TrustedRootThumbprints =
+        {
+            "CABD2A79A1076A31F21D253635CB039D4329A5E8", // ISRG Root X1
+            "BDB1B93CD5978D45C6261455F8DB95C75AD153AF", // ISRG Root X2
+            "3C34E356C7FC17F5ACF04824BC587C6C623951A2"  // ISRG Root X2 (cross-signed by X1)
+        };
+        private static readonly HttpClient ProxyClient = CreateHttpClient(true);
+        private static readonly HttpClient DirectClient = CreateHttpClient(false);
+        private static volatile int preferredTier;
+
+        static ServerTransport()
+        {
+            Program.ConfigureNetwork();
+        }
+
+        private static HttpClient CreateHttpClient(bool useProxy)
+        {
+            var handler = new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                UseProxy = useProxy
+            };
+            var client = new HttpClient(handler)
+            {
+                BaseAddress = new Uri(BaseUrl),
+                Timeout = Timeout.InfiniteTimeSpan
+            };
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgentValue);
+            return client;
+        }
+
+        private static int[] OrderedTiers()
+        {
+            int first = preferredTier;
+            if (first == 1) return new[] { 1, 2, 0 };
+            if (first == 2) return new[] { 2, 1, 0 };
+            return new[] { 0, 1, 2 };
+        }
+
+        private static bool IsTransientStatus(HttpStatusCode status)
+        {
+            int code = (int)status;
+            return code == 502 || code == 503 || code == 504;
+        }
+
+        internal static async Task<ServerReply> SendAsync(HttpMethod method, string relativePathAndQuery,
+            string jsonBody = null, string bearerToken = null, TimeSpan? timeout = null, bool idempotent = true)
+        {
+            TimeSpan effectiveTimeout = timeout ?? DefaultTimeout;
+            Exception lastError = null;
+            int[] tiers = OrderedTiers();
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                int tier = tiers[i];
+                try
+                {
+                    var reply = await SendWithTierAsync(tier, method, relativePathAndQuery, jsonBody, bearerToken, effectiveTimeout, null, MaxApiBytes).ConfigureAwait(false);
+                    if (IsTransientStatus(reply.StatusCode) && idempotent && i + 1 < tiers.Length)
+                    {
+                        await Task.Delay(250).ConfigureAwait(false);
+                        continue;
+                    }
+                    preferredTier = tier;
+                    return reply;
+                }
+                catch (OperationCanceledException ex)
+                {
+                    lastError = new TaskCanceledException("Request timed out.", ex);
+                }
+                catch (HttpRequestException ex)
+                {
+                    lastError = ex;
+                }
+                catch (Exception ex)
+                {
+                    if (ex is IOException || ex is SocketException || ex is AuthenticationException || ex is WebException)
+                        lastError = new HttpRequestException("Server connection failed.", ex);
+                    else
+                        throw;
+                }
+                // For non-idempotent POST (register/link), fall through to bypass proxy/DNS ONLY if no HTTP status was received.
+            }
+            throw lastError ?? new HttpRequestException("Unable to connect to Wordspace server.");
+        }
+
+        internal static async Task DownloadToFileAsync(string relativePathAndQuery, string destinationPath, long maxBytes, TimeSpan timeout)
+        {
+            Exception lastError = null;
+            int[] tiers = OrderedTiers();
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                int tier = tiers[i];
+                try
+                {
+                    using (var file = File.Create(destinationPath))
+                    {
+                        var reply = await SendWithTierAsync(tier, HttpMethod.Get, relativePathAndQuery, null, null, timeout, file, maxBytes).ConfigureAwait(false);
+                        if (!reply.IsSuccessStatusCode)
+                            throw new HttpRequestException("Server returned HTTP " + (int)reply.StatusCode);
+                    }
+                    preferredTier = tier;
+                    return;
+                }
+                catch (OperationCanceledException ex)
+                {
+                    lastError = new TaskCanceledException("Download timed out.", ex);
+                }
+                catch (HttpRequestException ex)
+                {
+                    lastError = ex;
+                }
+                catch (Exception ex)
+                {
+                    if (ex is IOException || ex is SocketException || ex is AuthenticationException || ex is WebException)
+                        lastError = new HttpRequestException("Download failed.", ex);
+                    else
+                        throw;
+                }
+            }
+            throw lastError ?? new HttpRequestException("Unable to download from Wordspace server.");
+        }
+
+        private static async Task<ServerReply> SendWithTierAsync(int tier, HttpMethod method, string relativePathAndQuery,
+            string jsonBody, string bearerToken, TimeSpan timeout, Stream fileDestination, long maxBytes)
+        {
+            if (tier == 2)
+                return await DirectSslSendAsync(method, relativePathAndQuery, jsonBody, bearerToken, timeout, fileDestination, maxBytes).ConfigureAwait(false);
+
+            var client = tier == 0 ? ProxyClient : DirectClient;
+            using (var cts = new CancellationTokenSource(timeout))
+            using (var request = new HttpRequestMessage(method, relativePathAndQuery.TrimStart('/')))
+            {
+                if (!string.IsNullOrEmpty(bearerToken))
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearerToken);
+                if (jsonBody != null)
+                    request.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
+
+                var completion = fileDestination != null ? HttpCompletionOption.ResponseHeadersRead : HttpCompletionOption.ResponseContentRead;
+                using (var response = await client.SendAsync(request, completion, cts.Token).ConfigureAwait(false))
+                {
+                    if (fileDestination != null)
+                    {
+                        if (response.IsSuccessStatusCode)
+                        {
+                            using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                            {
+                                await CopyLimitedAsync(stream, fileDestination, maxBytes, cts.Token).ConfigureAwait(false);
+                            }
+                        }
+                        return new ServerReply { StatusCode = response.StatusCode, Body = "" };
+                    }
+                    string text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    return new ServerReply { StatusCode = response.StatusCode, Body = text };
+                }
+            }
+        }
+
+        private static async Task CopyLimitedAsync(Stream source, Stream destination, long maxBytes, CancellationToken token)
+        {
+            var buffer = new byte[81920];
+            long total = 0;
+            int read;
+            while ((read = await source.ReadAsync(buffer, 0, buffer.Length, token).ConfigureAwait(false)) > 0)
+            {
+                total += read;
+                if (total > maxBytes) throw new IOException("Response exceeded allowed size.");
+                await destination.WriteAsync(buffer, 0, read, token).ConfigureAwait(false);
+            }
+        }
+
+        private static bool ValidateServerCertificate(object sender, X509Certificate cert, X509Chain chain, SslPolicyErrors errors)
+        {
+            if (errors == SslPolicyErrors.None) return true;
+            if ((errors & ~SslPolicyErrors.RemoteCertificateChainErrors) != 0 || cert == null) return false;
+
+            using (var leaf = new X509Certificate2(cert))
+            {
+                DateTime now = DateTime.Now;
+                if (now < leaf.NotBefore || now > leaf.NotAfter) return false;
+                string dns = leaf.GetNameInfo(X509NameType.DnsFromAlternativeName, false);
+                if (string.IsNullOrEmpty(dns)) dns = leaf.GetNameInfo(X509NameType.DnsName, false);
+                if (!string.Equals(dns, Host, StringComparison.OrdinalIgnoreCase)) return false;
+
+                if (chain == null || chain.ChainElements.Count < 2) return false;
+                const X509ChainStatusFlags allowedFlags =
+                    X509ChainStatusFlags.UntrustedRoot |
+                    X509ChainStatusFlags.PartialChain |
+                    X509ChainStatusFlags.OfflineRevocation |
+                    X509ChainStatusFlags.RevocationStatusUnknown;
+
+                foreach (var st in chain.ChainStatus)
+                {
+                    if ((st.Status & ~allowedFlags) != 0) return false;
+                }
+                foreach (var el in chain.ChainElements)
+                {
+                    foreach (var st in el.ChainElementStatus)
+                    {
+                        if ((st.Status & ~allowedFlags) != 0) return false;
+                    }
+                }
+                var top = chain.ChainElements[chain.ChainElements.Count - 1].Certificate;
+                string thumb = (top.Thumbprint ?? "").ToUpperInvariant();
+                return TrustedRootThumbprints.Contains(thumb);
+            }
+        }
+
+        private sealed class BufferedPrefixStream
+        {
+            private readonly Stream inner;
+            private readonly byte[] prefix;
+            private int offset;
+            private readonly int count;
+
+            public BufferedPrefixStream(Stream inner, byte[] prefix, int offset, int count)
+            {
+                this.inner = inner;
+                this.prefix = prefix;
+                this.offset = offset;
+                this.count = count;
+            }
+
+            public async Task<int> ReadAsync(byte[] buffer, int destOffset, int maxCount)
+            {
+                if (offset < count)
+                {
+                    int n = Math.Min(maxCount, count - offset);
+                    Buffer.BlockCopy(prefix, offset, buffer, destOffset, n);
+                    offset += n;
+                    return n;
+                }
+                return await inner.ReadAsync(buffer, destOffset, maxCount).ConfigureAwait(false);
+            }
+
+            public async Task<string> ReadLineAsciiAsync()
+            {
+                var sb = new StringBuilder();
+                var single = new byte[1];
+                while (true)
+                {
+                    int n = await ReadAsync(single, 0, 1).ConfigureAwait(false);
+                    if (n == 0) break;
+                    char ch = (char)single[0];
+                    if (ch == '\n') break;
+                    if (ch != '\r') sb.Append(ch);
+                    if (sb.Length > 1024) throw new IOException("Malformed HTTP line.");
+                }
+                return sb.ToString();
+            }
+        }
+
+        private static async Task<ServerReply> DirectSslSendAsync(HttpMethod method, string relativePathAndQuery,
+            string jsonBody, string bearerToken, TimeSpan timeout, Stream fileDestination, long maxBytes)
+        {
+            string path = relativePathAndQuery.StartsWith("/") ? relativePathAndQuery : "/" + relativePathAndQuery;
+            byte[] bodyBytes = jsonBody != null ? Encoding.UTF8.GetBytes(jsonBody) : null;
+            var headerBuilder = new StringBuilder();
+            headerBuilder.Append(method.Method).Append(' ').Append(path).Append(" HTTP/1.1\r\n");
+            headerBuilder.Append("Host: ").Append(Host).Append("\r\n");
+            headerBuilder.Append("User-Agent: ").Append(UserAgentValue).Append("\r\n");
+            headerBuilder.Append("Accept: application/json, */*\r\n");
+            headerBuilder.Append("Accept-Encoding: identity\r\n");
+            headerBuilder.Append("Connection: close\r\n");
+            if (!string.IsNullOrEmpty(bearerToken))
+                headerBuilder.Append("Authorization: Bearer ").Append(bearerToken).Append("\r\n");
+            if (bodyBytes != null)
+            {
+                headerBuilder.Append("Content-Type: application/json; charset=utf-8\r\n");
+                headerBuilder.Append("Content-Length: ").Append(bodyBytes.Length).Append("\r\n");
+            }
+            headerBuilder.Append("\r\n");
+            byte[] headerBytes = Encoding.ASCII.GetBytes(headerBuilder.ToString());
+
+            using (var tcp = new TcpClient())
+            using (var cts = new CancellationTokenSource(timeout))
+            using (cts.Token.Register(() => { try { tcp.Close(); } catch (Exception) { } }))
+            {
+                await tcp.ConnectAsync(IPAddress.Parse(FallbackIp), 443).ConfigureAwait(false);
+                using (var ssl = new SslStream(tcp.GetStream(), false, ValidateServerCertificate))
+                {
+                    await ssl.AuthenticateAsClientAsync(Host, null, SslProtocols.Tls12, false).ConfigureAwait(false);
+                    await ssl.WriteAsync(headerBytes, 0, headerBytes.Length).ConfigureAwait(false);
+                    if (bodyBytes != null && bodyBytes.Length > 0)
+                        await ssl.WriteAsync(bodyBytes, 0, bodyBytes.Length).ConfigureAwait(false);
+                    await ssl.FlushAsync().ConfigureAwait(false);
+
+                    var rawHeader = new byte[32768];
+                    int filled = 0;
+                    int headerEnd = -1;
+                    while (headerEnd < 0)
+                    {
+                        if (filled == rawHeader.Length) throw new IOException("HTTP header too large.");
+                        int n = await ssl.ReadAsync(rawHeader, filled, rawHeader.Length - filled).ConfigureAwait(false);
+                        if (n == 0) throw new IOException("Connection closed before HTTP headers.");
+                        filled += n;
+                        for (int idx = 3; idx < filled; idx++)
+                        {
+                            if (rawHeader[idx - 3] == '\r' && rawHeader[idx - 2] == '\n' &&
+                                rawHeader[idx - 1] == '\r' && rawHeader[idx] == '\n')
+                            {
+                                headerEnd = idx + 1;
+                                break;
+                            }
+                        }
+                    }
+
+                    string headerText = Encoding.ASCII.GetString(rawHeader, 0, headerEnd - 4);
+                    var lines = headerText.Split(new[] { "\r\n" }, StringSplitOptions.None);
+                    if (lines.Length == 0 || !lines[0].StartsWith("HTTP/", StringComparison.OrdinalIgnoreCase))
+                        throw new IOException("Invalid HTTP status line.");
+                    var statusParts = lines[0].Split(' ');
+                    int statusCode;
+                    if (statusParts.Length < 2 || !int.TryParse(statusParts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out statusCode))
+                        throw new IOException("Invalid HTTP status code.");
+
+                    long? contentLength = null;
+                    bool chunked = false;
+                    for (int li = 1; li < lines.Length; li++)
+                    {
+                        int colon = lines[li].IndexOf(':');
+                        if (colon <= 0) continue;
+                        string name = lines[li].Substring(0, colon).Trim();
+                        string val = lines[li].Substring(colon + 1).Trim();
+                        if (name.Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
+                        {
+                            long parsedLen;
+                            if (long.TryParse(val, NumberStyles.Integer, CultureInfo.InvariantCulture, out parsedLen) && parsedLen >= 0)
+                                contentLength = parsedLen;
+                        }
+                        else if (name.Equals("Transfer-Encoding", StringComparison.OrdinalIgnoreCase) &&
+                            val.IndexOf("chunked", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            chunked = true;
+                        }
+                    }
+
+                    bool isSuccess = statusCode >= 200 && statusCode <= 299;
+                    var prefixStream = new BufferedPrefixStream(ssl, rawHeader, headerEnd, filled);
+                    using (var memoryTarget = fileDestination == null ? new MemoryStream() : null)
+                    {
+                        Stream target = fileDestination != null && isSuccess ? fileDestination : memoryTarget;
+                        if (method != HttpMethod.Head && statusCode != 204 && statusCode != 304 && target != null)
+                        {
+                            await ReadHttpBodyAsync(prefixStream, target, chunked, contentLength, maxBytes).ConfigureAwait(false);
+                        }
+                        string bodyText = memoryTarget != null ? Encoding.UTF8.GetString(memoryTarget.ToArray()) : "";
+                        return new ServerReply { StatusCode = (HttpStatusCode)statusCode, Body = bodyText };
+                    }
+                }
+            }
+        }
+
+        private static async Task ReadHttpBodyAsync(BufferedPrefixStream stream, Stream destination, bool chunked, long? contentLength, long maxBytes)
+        {
+            var buf = new byte[81920];
+            long total = 0;
+            if (chunked)
+            {
+                while (true)
+                {
+                    string sizeLine = await stream.ReadLineAsciiAsync().ConfigureAwait(false);
+                    int semi = sizeLine.IndexOf(';');
+                    if (semi >= 0) sizeLine = sizeLine.Substring(0, semi);
+                    int chunkSize;
+                    if (!int.TryParse(sizeLine.Trim(), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out chunkSize) || chunkSize < 0)
+                        throw new IOException("Invalid HTTP chunk size.");
+                    if (chunkSize == 0) break;
+                    int remaining = chunkSize;
+                    while (remaining > 0)
+                    {
+                        int n = await stream.ReadAsync(buf, 0, Math.Min(buf.Length, remaining)).ConfigureAwait(false);
+                        if (n == 0) throw new IOException("Unexpected EOF in chunked HTTP response.");
+                        total += n;
+                        if (total > maxBytes) throw new IOException("HTTP response exceeded allowed size.");
+                        await destination.WriteAsync(buf, 0, n).ConfigureAwait(false);
+                        remaining -= n;
+                    }
+                    await stream.ReadLineAsciiAsync().ConfigureAwait(false);
+                }
+                return;
+            }
+            if (contentLength.HasValue)
+            {
+                long remaining = contentLength.Value;
+                if (remaining > maxBytes) throw new IOException("HTTP response exceeded allowed size.");
+                while (remaining > 0)
+                {
+                    int n = await stream.ReadAsync(buf, 0, (int)Math.Min(buf.Length, remaining)).ConfigureAwait(false);
+                    if (n == 0) throw new IOException("Unexpected EOF in HTTP response.");
+                    await destination.WriteAsync(buf, 0, n).ConfigureAwait(false);
+                    remaining -= n;
+                }
+                return;
+            }
+            while (true)
+            {
+                int n = await stream.ReadAsync(buf, 0, buf.Length).ConfigureAwait(false);
+                if (n == 0) break;
+                total += n;
+                if (total > maxBytes) throw new IOException("HTTP response exceeded allowed size.");
+                await destination.WriteAsync(buf, 0, n).ConfigureAwait(false);
+            }
+        }
+    }
+
     internal sealed partial class RankingClient : IDisposable
     {
-        static RankingClient()
-        {
-            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; }
-            catch (Exception) { }
-        }
-
-        private readonly HttpClient http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
-        {
-            BaseAddress = new Uri("https://wordspace.185-70-184-64.sslip.io/"),
-            Timeout = TimeSpan.FromSeconds(14)
-        };
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
-
-        public RankingClient()
-        {
-            http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Wordspace/" + Updates.Current.ToString(3));
-        }
 
         public async Task<RankingPlayer[]> Read()
         {
@@ -72,17 +489,19 @@ namespace Wordspace
                 bool failed = false;
                 try
                 {
-                    var table = json.Deserialize<RankingTable>(await http.GetStringAsync("api/leaderboard"));
+                    var reply = await ServerTransport.SendAsync(HttpMethod.Get, "api/leaderboard").ConfigureAwait(false);
+                    if (!reply.IsSuccessStatusCode) throw new HttpRequestException("HTTP " + (int)reply.StatusCode);
+                    var table = json.Deserialize<RankingTable>(reply.Body);
                     if (table == null || table.players == null) throw new InvalidOperationException("Ranking is unavailable.");
                     return table.players;
                 }
                 catch (Exception ex)
                 {
-                    if (!(ex is HttpRequestException || ex is TaskCanceledException || ex is InvalidOperationException)) throw;
+                    if (!(ex is HttpRequestException || ex is TaskCanceledException || ex is InvalidOperationException || ex is ArgumentException)) throw;
                     last = ex;
                     failed = true;
                 }
-                if (failed && attempt == 0) await Task.Delay(450);
+                if (failed && attempt == 0) await Task.Delay(450).ConfigureAwait(false);
             }
             throw last ?? new InvalidOperationException("Ranking is unavailable.");
         }
@@ -93,21 +512,18 @@ namespace Wordspace
                 "&player_id=" + Uri.EscapeDataString(playerId ?? "");
             try
             {
-                using (var reply = await http.GetAsync(query))
+                var reply = await ServerTransport.SendAsync(HttpMethod.Get, query).ConfigureAwait(false);
+                if (reply.IsSuccessStatusCode)
                 {
-                    if (reply.IsSuccessStatusCode)
-                    {
-                        var body = await reply.Content.ReadAsStringAsync();
-                        var parsed = json.Deserialize<NicknameCheckResponse>(body);
-                        if (parsed != null) return parsed.valid && parsed.available;
-                    }
+                    var parsed = json.Deserialize<NicknameCheckResponse>(reply.Body);
+                    if (parsed != null) return parsed.valid && parsed.available;
                 }
             }
             catch (HttpRequestException) { throw; }
             catch (TaskCanceledException) { throw; }
             catch (Exception) { }
 
-            var players = await Read();
+            var players = await Read().ConfigureAwait(false);
             return players.All(player =>
                 !string.Equals(player.name, name, StringComparison.OrdinalIgnoreCase) ||
                 (!string.IsNullOrEmpty(ownCurrentName) && string.Equals(player.name, ownCurrentName, StringComparison.OrdinalIgnoreCase)));
@@ -117,44 +533,36 @@ namespace Wordspace
         {
             if (checkUniqueness)
             {
-                bool free = await IsNameAvailable(name, data.RankingId, data.RankingName);
+                bool free = await IsNameAvailable(name, data.RankingId, data.RankingName).ConfigureAwait(false);
                 if (!free) throw new NicknameTakenException();
             }
             string levelId = level != null ? level.Id : "A1";
             int safePoints = Math.Max(0, data.Points);
-            using (var request = Create(HttpMethod.Put, data))
+            string payload = json.Serialize(new
             {
-                request.Content = new StringContent(json.Serialize(new { name, level = levelId, points = safePoints, rename = checkUniqueness, renamedBefore = data.NicknameChanges > 0 }),
-                    Encoding.UTF8, "application/json");
-                using (var reply = await http.SendAsync(request))
-                {
-                    if (reply.StatusCode == HttpStatusCode.Conflict) throw new NicknameTakenException();
-                    reply.EnsureSuccessStatusCode();
-                    return json.Deserialize<AccountReply>(await reply.Content.ReadAsStringAsync()).collection;
-                }
-            }
+                name,
+                level = levelId,
+                points = safePoints,
+                rename = checkUniqueness,
+                renamedBefore = data.NicknameChanges > 0
+            });
+            var reply = await ServerTransport.SendAsync(HttpMethod.Put, "api/leaderboard/" + data.RankingId,
+                payload, data.RankingToken).ConfigureAwait(false);
+            if (reply.StatusCode == HttpStatusCode.Conflict) throw new NicknameTakenException();
+            if (!reply.IsSuccessStatusCode) throw new HttpRequestException("HTTP " + (int)reply.StatusCode);
+            var parsed = string.IsNullOrWhiteSpace(reply.Body) ? null : json.Deserialize<AccountReply>(reply.Body);
+            return parsed != null ? parsed.collection : null;
         }
 
         public async Task Hide(ProgressData data)
         {
-            using (var request = Create(HttpMethod.Delete, data))
-            using (var reply = await http.SendAsync(request))
-            {
-                if (reply.StatusCode != HttpStatusCode.NotFound) reply.EnsureSuccessStatusCode();
-            }
+            var reply = await ServerTransport.SendAsync(HttpMethod.Delete, "api/leaderboard/" + data.RankingId,
+                null, data.RankingToken).ConfigureAwait(false);
+            if (reply.StatusCode != HttpStatusCode.NotFound && !reply.IsSuccessStatusCode)
+                throw new HttpRequestException("HTTP " + (int)reply.StatusCode);
         }
 
-        private static HttpRequestMessage Create(HttpMethod verb, ProgressData data)
-        {
-            var request = new HttpRequestMessage(verb, "api/leaderboard/" + data.RankingId);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", data.RankingToken);
-            return request;
-        }
-
-        public void Dispose()
-        {
-            http.Dispose();
-        }
+        public void Dispose() { }
     }
 
     internal sealed partial class MainWindow

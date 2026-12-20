@@ -26,23 +26,23 @@ namespace Wordspace
     {
         public async Task<AccountReply> Account(string mode, object data, string token = null)
         {
-            using (var request = new HttpRequestMessage(HttpMethod.Post, "api/account/" + mode))
+            bool idempotent = mode != "register" && mode != "link";
+            var response = await ServerTransport.SendAsync(
+                HttpMethod.Post, "api/account/" + mode, json.Serialize(data), token,
+                TimeSpan.FromSeconds(20), idempotent).ConfigureAwait(false);
+            AccountReply result = null;
+            if (!string.IsNullOrWhiteSpace(response.Body))
             {
-                if (!string.IsNullOrEmpty(token))
-                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                request.Content = new StringContent(json.Serialize(data), Encoding.UTF8, "application/json");
-                using (var response = await http.SendAsync(request))
-                {
-                    var result = json.Deserialize<AccountReply>(await response.Content.ReadAsStringAsync());
-                    if (result != null && !string.IsNullOrEmpty(result.error)) return result;
-                    response.EnsureSuccessStatusCode();
-                    if (mode == "avatar" && (result == null || result.collection == null)) throw new InvalidDataException();
-                    if (mode != "avatar" && mode != "logout" && (result == null || !Regex.IsMatch(result.playerId ?? "", "^[a-f0-9]{32}$") ||
-                        !Regex.IsMatch(result.token ?? "", "^[a-f0-9]{64}$") || string.IsNullOrEmpty(result.name)))
-                        throw new InvalidDataException();
-                    return result;
-                }
+                try { result = json.Deserialize<AccountReply>(response.Body); }
+                catch (ArgumentException) { result = null; }
             }
+            if (result != null && !string.IsNullOrEmpty(result.error)) return result;
+            if (!response.IsSuccessStatusCode) throw new HttpRequestException("HTTP " + (int)response.StatusCode);
+            if (mode == "avatar" && (result == null || result.collection == null)) throw new InvalidDataException();
+            if (mode != "avatar" && mode != "logout" && (result == null || !Regex.IsMatch(result.playerId ?? "", "^[a-f0-9]{32}$") ||
+                !Regex.IsMatch(result.token ?? "", "^[a-f0-9]{64}$") || string.IsNullOrEmpty(result.name)))
+                throw new InvalidDataException();
+            return result;
         }
     }
 
@@ -162,6 +162,20 @@ namespace Wordspace
             var submit = Button(create ? "Далее" : link ? "Привязать почту" : "Войти", () => {}, "Primary");
             submit.IsDefault = true;
             var alternate = Button(link ? "Назад" : create ? "Уже есть аккаунт" : "Создать аккаунт", () => {});
+            var offline = Button("Продолжить без сети", () =>
+            {
+                string chosen = create ? CleanNickname(alias.Text) : "";
+                if (IsValidNickname(chosen) && progress.PrepareRankingIdentity())
+                {
+                    progress.SetRankingName(chosen);
+                    ShowNotice("Ник «" + chosen + "» сохранён локально и автоматически отправится в рейтинг при подключении.");
+                    OpenCoursePage(ShowOverview);
+                    if (!progress.Data.GuideCompleted && StudyLevel != null) ShowAstronautGuide(0);
+                    return;
+                }
+                ShowNicknameSetup(ShowOverview, false);
+            }, "Action");
+            offline.Visibility = Visibility.Collapsed;
             Action<bool> step = chooseName =>
             {
                 credentials.Visibility = chooseName ? Visibility.Collapsed : Visibility.Visible;
@@ -172,23 +186,29 @@ namespace Wordspace
             };
             alternate.Click += (s, e) =>
             {
+                offline.Visibility = Visibility.Collapsed;
                 if (nick.Visibility == Visibility.Visible) { step(false); status.Text = ""; }
                 else if (link) OpenCoursePage(ShowOverview);
                 else ShowAccount(create ? "login" : "register");
             };
             submit.Click += async (s, e) =>
             {
+                offline.Visibility = Visibility.Collapsed;
                 string address = email.Text.Trim().ToLowerInvariant();
                 if (!Regex.IsMatch(address, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")) { status.Text = AccountMessage("invalid_email"); return; }
                 if (password.Password.Length < 12) { status.Text = AccountMessage("invalid_password"); return; }
                 if (mode != "login" && password.Password != repeat.Password) { status.Text = "Пароли не совпадают."; return; }
                 if (create && nick.Visibility != Visibility.Visible) { status.Text = ""; step(true); return; }
                 if (create && !IsValidNickname(CleanNickname(alias.Text))) { status.Text = AccountMessage("invalid_name"); return; }
-                submit.IsEnabled = alternate.IsEnabled = credentials.IsEnabled = nick.IsEnabled = false;
+                submit.IsEnabled = alternate.IsEnabled = offline.IsEnabled = credentials.IsEnabled = nick.IsEnabled = false;
                 status.Text = "Подключаемся…";
                 try
                 {
-                    if (link) await rankingClient.Publish(progress.Data, progress.Data.RankingName, RankingLevel(), false);
+                    if (link)
+                    {
+                        if (!progress.PrepareRankingIdentity()) throw new IOException();
+                        await rankingClient.Publish(progress.Data, progress.Data.RankingName, RankingLevel(), false);
+                    }
                     var reply = await rankingClient.Account(mode,
                         new { email = address, password = password.Password, name = alias.Text, playerId = link ? progress.Data.RankingId : null },
                         link ? progress.Data.RankingToken : null);
@@ -201,15 +221,20 @@ namespace Wordspace
                     }
                     SwitchProfile(progress.EnterAccount(reply, address, link));
                 }
+                catch (NicknameTakenException) { status.Text = AccountMessage("name_taken"); }
                 catch (IOException) { status.Text = "Не удалось сохранить профиль на устройстве."; }
-                catch (Exception) { status.Text = AccountMessage(null); }
-                finally { submit.IsEnabled = alternate.IsEnabled = credentials.IsEnabled = nick.IsEnabled = true; }
+                catch (Exception)
+                {
+                    status.Text = AccountMessage(null);
+                    if (!link) offline.Visibility = Visibility.Visible;
+                }
+                finally { submit.IsEnabled = alternate.IsEnabled = offline.IsEnabled = credentials.IsEnabled = nick.IsEnabled = true; }
             };
             var desc = link ? "Сохраним ник «" + progress.Data.RankingName + "», очки и уроки на этом устройстве."
                 : create ? "Сначала укажи почту и пароль, затем выбери ник. Письма не отправляются. Сохрани пароль, восстановление пока недоступно."
                 : "Ник и очки загрузятся из аккаунта. Пройденные уроки хранятся на этом устройстве.";
             view.Children.Add(Card(Stack(Text(title, 28, null, true), Caption(desc, 8), credentials, nick, status,
-                WrapActions(submit, alternate)), 26));
+                WrapActions(submit, alternate, offline)), 26));
             Focus(email);
         }
     }

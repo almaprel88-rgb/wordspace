@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Media;
+using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Security.Principal;
@@ -31,9 +32,21 @@ namespace Wordspace
             }
         }
 
+        internal static void ConfigureNetwork()
+        {
+            try
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                ServicePointManager.Expect100Continue = false;
+                ServicePointManager.DefaultConnectionLimit = Math.Max(ServicePointManager.DefaultConnectionLimit, 12);
+            }
+            catch (Exception) { }
+        }
+
         [STAThread]
         public static void Main(string[] args)
         {
+            ConfigureNetwork();
             if (args.Length == 3 && args[0] == "--apply") { Updates.Apply(args[1], args[2]); return; }
             bool first;
             using (var instance = new Mutex(true, @"Local\Wordspace.Windows", out first))
