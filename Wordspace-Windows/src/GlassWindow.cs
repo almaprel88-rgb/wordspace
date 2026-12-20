@@ -76,7 +76,7 @@ namespace Wordspace
             if (micaActive)
             {
                 Background = Brushes.Transparent;
-                shellRoot.Background = TranslucentBrush(palette.Background, 0xC2);
+                shellRoot.Background = TranslucentBrush(palette.Background, 0xDF);
             }
             else
             {
@@ -88,10 +88,10 @@ namespace Wordspace
         private static Grid GlassBackdrop(AppTheme palette)
         {
             var background = new Grid { IsHitTestVisible = false, CacheMode = new BitmapCache() };
-            background.Children.Add(Glow(palette.Glow1, new Point(.08, .04), .60, .70));
-            background.Children.Add(Glow(palette.Glow2, new Point(.93, .12), .58, .66));
-            background.Children.Add(Glow(palette.Glow3, new Point(.18, .92), .52, .48));
-            background.Children.Add(Glow(palette.Glow4, new Point(.82, .88), .56, .52));
+            background.Children.Add(Glow(palette.Glow1, new Point(.08, .04), .56, .66));
+            background.Children.Add(Glow(palette.Glow2, new Point(.93, .12), .54, .62));
+            background.Children.Add(Glow(palette.Glow3, new Point(.18, .92), .48, .44));
+            background.Children.Add(Glow(palette.Glow4, new Point(.82, .88), .52, .48));
             return background;
         }
 

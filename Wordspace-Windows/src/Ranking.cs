@@ -898,7 +898,7 @@ namespace Wordspace
             Put(previewGrid, previewPill, 0, 4);
             var previewCard = new Border
             {
-                Background = Color("#68201D36"),
+                Background = Color("#960E0F1C"),
                 BorderBrush = Theme("Border"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(16),
@@ -1447,9 +1447,9 @@ namespace Wordspace
                 bool isMe = string.Equals(player.name, myName, StringComparison.OrdinalIgnoreCase);
 
                 string medalColor = place == 1 ? "#FFE184" : place == 2 ? "#DCE6F7" : "#F5BC9E";
-                string bgTop = place == 1 ? "#584422" : place == 2 ? "#323A4E" : "#4A312C";
-                string bgMid = place == 1 ? "#2B2542" : place == 2 ? "#21253B" : "#292038";
-                string bgBot = "#18192C";
+                string bgTop = place == 1 ? "#3B2D15" : place == 2 ? "#1E2536" : "#331E1B";
+                string bgMid = place == 1 ? "#19172B" : place == 2 ? "#131726" : "#1A1424";
+                string bgBot = "#0A0B15";
                 string badgeLabel = place == 1 ? "1 МЕСТО" : place == 2 ? "2 МЕСТО" : "3 МЕСТО";
 
                 var rankRow = Row();
@@ -1568,8 +1568,8 @@ namespace Wordspace
             if (isMe)
             {
                 EnableProfileLink(card);
-                card.Background = Color("#7A1F3730");
-                card.BorderBrush = Color("#5CA886");
+                card.Background = Color("#A8112822");
+                card.BorderBrush = Color("#4B9C7A");
                 card.BorderThickness = new Thickness(1.5);
             }
             return card;

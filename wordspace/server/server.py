@@ -22,7 +22,7 @@ RELEASES_DIR = os.path.join(BASE_DIR, "releases")
 BACKUPS_DIR = os.path.join(BASE_DIR, "backups")
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
 DB_PATH = os.path.join(BASE_DIR, "wordspace.db")
-SITE_VERSION = "2.21.7"
+SITE_VERSION = "2.21.8"
 
 MAX_LEADERBOARD_POINTS = 250000
 UNLINKED_POINTS_CAP = 1500
@@ -292,33 +292,33 @@ def render_ranking_html(players):
 
     return f"""<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d0e19"><title>Общий рейтинг · Wordspace</title>
+<meta name="theme-color" content="#05060c"><title>Общий рейтинг · Wordspace</title>
 <style>
-*{{box-sizing:border-box}}body{{margin:0;background:#0d0e19;color:#f8f6ff;font:16px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
-background-image:radial-gradient(ellipse 52% 45% at 10% 4%,rgba(114,78,206,.36),transparent 72%),radial-gradient(ellipse 48% 44% at 92% 10%,rgba(56,128,198,.28),transparent 72%);min-height:100vh}}
-header{{background:rgba(16,17,30,.78);backdrop-filter:blur(16px);border-bottom:1px solid rgba(182,168,232,.2);padding:18px max(5%,calc((100vw - 880px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}}
-a{{color:#d1baff;font-weight:700;text-decoration:none}}a:hover{{text-decoration:underline}}
-.refresh-btn{{background:rgba(182,247,198,.14);color:#b6f7c6;border:1px solid rgba(182,247,198,.38);border-radius:12px;padding:7px 14px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}}
-.refresh-btn:hover{{background:rgba(182,247,198,.24)}}
+*{{box-sizing:border-box}}body{{margin:0;background:#05060c;color:#f6f7ff;font:16px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+background-image:radial-gradient(ellipse 52% 45% at 10% 4%,rgba(106,74,194,.28),transparent 72%),radial-gradient(ellipse 48% 44% at 92% 10%,rgba(44,116,174,.22),transparent 72%);min-height:100vh}}
+header{{background:rgba(8,9,18,.84);backdrop-filter:blur(18px);border-bottom:1px solid rgba(206,190,255,.14);padding:18px max(5%,calc((100vw - 880px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}}
+a{{color:#d8c4ff;font-weight:700;text-decoration:none}}a:hover{{text-decoration:underline}}
+.refresh-btn{{background:rgba(174,246,200,.12);color:#aef6c8;border:1px solid rgba(174,246,200,.30);border-radius:12px;padding:7px 14px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}}
+.refresh-btn:hover{{background:rgba(174,246,200,.22)}}
 main{{max-width:900px;margin:38px auto 64px;padding:0 20px}}h1{{font-size:clamp(2rem,5.5vw,3.1rem);line-height:1.06;margin:0 0 8px;letter-spacing:-.045em}}
-.sub{{color:#b5b2cc;margin:0 0 26px}}
+.sub{{color:#a3a6c4;margin:0 0 26px}}
 .podium{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin-bottom:22px}}
-.pod{{position:relative;display:grid;justify-items:center;gap:8px;padding:20px 14px;border-radius:22px;background:rgba(32,29,52,.82);border:1px solid rgba(182,168,232,.26);backdrop-filter:blur(14px);text-align:center;animation:rise .45s ease both}}
-.pod-1{{padding:26px 14px;border-color:rgba(247,219,144,.65);background:linear-gradient(155deg,rgba(78,60,28,.75),rgba(30,27,50,.9));box-shadow:0 16px 40px rgba(247,212,124,.14)}}
-.pod-2{{border-color:rgba(215,224,242,.45);animation-delay:70ms}}.pod-3{{border-color:rgba(245,188,158,.45);animation-delay:140ms}}
-.pod-rank{{font-size:.82rem;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08)}}
-.pod-1 .pod-rank{{background:rgba(247,219,144,.2);color:#ffe49c}}.pod-2 .pod-rank{{color:#dce6f7}}.pod-3 .pod-rank{{color:#f5bc9e}}
-.pod-avatar{{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.2rem;background:rgba(209,186,255,.16);border:2px solid rgba(209,186,255,.45)}}
-.pod-1 .pod-avatar{{width:66px;height:66px;font-size:1.35rem;border-color:#ffd977;color:#ffe49c;background:rgba(247,212,124,.18)}}
-.pod strong{{font-size:1.05rem;overflow-wrap:anywhere}}.pod b{{color:#b6f7c6;font-size:1.25rem}}
-.board,.empty{{background:rgba(27,27,44,.78);border:1px solid rgba(182,168,232,.22);border-radius:22px;padding:10px 18px;backdrop-filter:blur(12px);margin:0}}
-.board{{list-style:none}}.board li{{display:grid;grid-template-columns:34px 38px minmax(0,1fr) 52px auto;align-items:center;gap:12px;border-bottom:1px solid rgba(182,168,232,.13);padding:12px 4px;animation:rise .36s ease both}}
-.board li:last-child{{border-bottom:0}}.rank{{font-weight:800;color:#9a97b6;text-align:center}}
-.avatar-mini{{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:.82rem;font-weight:800;background:rgba(209,186,255,.15);border:1px solid rgba(209,186,255,.32);color:#e6dcff}}
+.pod{{position:relative;display:grid;justify-items:center;gap:8px;padding:20px 14px;border-radius:22px;background:rgba(14,15,28,.86);border:1px solid rgba(206,190,255,.16);backdrop-filter:blur(16px);text-align:center;animation:rise .45s ease both}}
+.pod-1{{padding:26px 14px;border-color:rgba(247,219,144,.55);background:linear-gradient(155deg,rgba(59,45,21,.84),rgba(16,17,30,.94));box-shadow:0 18px 46px rgba(247,212,124,.10)}}
+.pod-2{{border-color:rgba(215,224,242,.36);animation-delay:70ms}}.pod-3{{border-color:rgba(245,188,158,.36);animation-delay:140ms}}
+.pod-rank{{font-size:.82rem;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.07)}}
+.pod-1 .pod-rank{{background:rgba(247,219,144,.16);color:#ffe49c}}.pod-2 .pod-rank{{color:#dce6f7}}.pod-3 .pod-rank{{color:#f5bc9e}}
+.pod-avatar{{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.2rem;background:rgba(209,186,255,.12);border:2px solid rgba(209,186,255,.38)}}
+.pod-1 .pod-avatar{{width:66px;height:66px;font-size:1.35rem;border-color:#ffd977;color:#ffe49c;background:rgba(247,212,124,.15)}}
+.pod strong{{font-size:1.05rem;overflow-wrap:anywhere}}.pod b{{color:#aef6c8;font-size:1.25rem}}
+.board,.empty{{background:rgba(13,14,26,.86);border:1px solid rgba(206,190,255,.14);border-radius:22px;padding:10px 18px;backdrop-filter:blur(14px);margin:0}}
+.board{{list-style:none}}.board li{{display:grid;grid-template-columns:34px 38px minmax(0,1fr) 52px auto;align-items:center;gap:12px;border-bottom:1px solid rgba(206,190,255,.10);padding:12px 4px;animation:rise .36s ease both}}
+.board li:last-child{{border-bottom:0}}.rank{{font-weight:800;color:#8285a8;text-align:center}}
+.avatar-mini{{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:.82rem;font-weight:800;background:rgba(209,186,255,.12);border:1px solid rgba(209,186,255,.26);color:#e6dcff}}
 .who{{min-width:0}}.who strong{{display:block;overflow-wrap:anywhere}}
-.bar{{height:4px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}}.bar i{{display:block;height:100%;background:linear-gradient(90deg,#d1baff,#b6f7c6);border-radius:99px}}
-.lvl{{color:#d1baff;background:rgba(62,46,88,.6);border:1px solid rgba(209,186,255,.25);border-radius:8px;padding:2px 8px;text-align:center;font-size:.82rem;font-weight:700}}
-.board b{{color:#b6f7c6;font-size:1.05rem}}
+.bar{{height:4px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:5px;overflow:hidden}}.bar i{{display:block;height:100%;background:linear-gradient(90deg,#d8c4ff,#aef6c8);border-radius:99px}}
+.lvl{{color:#d8c4ff;background:rgba(36,28,58,.65);border:1px solid rgba(209,186,255,.20);border-radius:8px;padding:2px 8px;text-align:center;font-size:.82rem;font-weight:700}}
+.board b{{color:#aef6c8;font-size:1.05rem}}
 @keyframes rise{{from{{opacity:0;transform:translateY(10px)}}to{{opacity:1;transform:none}}}}
 @media(max-width:620px){{.podium{{grid-template-columns:1fr}}.pod-1{{order:-1}}}}
 </style></head><body><header><a href="/">← Wordspace</a><div style="display:flex;gap:12px;align-items:center"><button class="refresh-btn" onclick="location.reload()">↻ Обновить</button><a href="/windows/Wordspace.exe" download>Скачать для Windows</a></div></header><main><h1>Общий рейтинг Wordspace</h1>
@@ -328,11 +328,11 @@ main{{max-width:900px;margin:38px auto 64px;padding:0 20px}}h1{{font-size:clamp(
 def render_privacy_html():
     return """<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d0e19"><title>Политика конфиденциальности · Wordspace</title>
+<meta name="theme-color" content="#05060c"><title>Политика конфиденциальности · Wordspace</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0d0e19;color:#f8f6ff;font:16px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;padding:24px}
-main{max-width:760px;margin:20px auto;background:rgba(27,27,44,.82);border:1px solid rgba(182,168,232,.24);border-radius:22px;padding:28px}
-h1{margin:0 0 12px;font-size:1.85rem}h2{margin:22px 0 8px;font-size:1.15rem;color:#d1baff}p,li{color:#c9c6de}a{color:#b6f7c6}
+*{box-sizing:border-box}body{margin:0;background:#05060c;color:#f6f7ff;font:16px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;padding:24px}
+main{max-width:760px;margin:20px auto;background:rgba(13,14,26,.88);border:1px solid rgba(206,190,255,.15);border-radius:22px;padding:28px}
+h1{margin:0 0 12px;font-size:1.85rem}h2{margin:22px 0 8px;font-size:1.15rem;color:#d8c4ff}p,li{color:#a3a6c4}a{color:#aef6c8}
 </style></head><body><main>
 <p><a href="/">← Вернуться в Wordspace</a></p>
 <h1>Политика конфиденциальности Wordspace</h1>

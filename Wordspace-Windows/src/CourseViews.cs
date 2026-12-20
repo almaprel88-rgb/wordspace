@@ -63,116 +63,116 @@ namespace Wordspace
 
         public static readonly AppTheme[] All = {
             new AppTheme(
-                "violet", "Космос", "Классический фиолетовый и мята",
-                "#0C0D18", "#68242640", "#E21A1B30", "#78423466", "#6872669A", "#B4B29CE0",
-                "#D6C2FF", "#B6F7C6", "#C2BEDA", "#11241A", "#DEFFE9",
-                "#742C2848", "#5C1E2038", "#6A17192C",
-                "#923A325C", "#78262444", "#841D223A",
-                "#AA3A2B5E", "#8E242042", "#981B2642",
-                "#8A282244", "#76191B30", "#821B243C",
-                "#8CE2D2FF", "#36626296", "#727098C8",
-                "#6CBCAEFF", "#347E6FD4", "#2C8CD8FF",
-                "#F6ECFF", "#CCB4FF", "#829CF8",
-                "#E8FFF0", "#B8F8CE", "#8CEEBA",
-                "#F4FFF8", "#CCFDDC", "#A6F5CA",
-                "#7A6A4AC2", "#662C74AE", "#4A2A7E6B", "#52763E96",
-                "#D6C2FF", "#B6F7C6", "#829CF8"),
+                "violet", "Космос", "Глубокий обсидиан и аметист",
+                "#05060C", "#161829", "#0D0E1B", "#782E264D", "#44625A8E", "#B4B6A4E6",
+                "#D8C4FF", "#AEF6C8", "#A3A6C4", "#0C1D15", "#DCFFE9",
+                "#B810111F", "#A60B0C16", "#96080912",
+                "#CA16162A", "#BA101120", "#AC0C0E1B",
+                "#D61B1531", "#C6121023", "#BA0D1224",
+                "#C4111222", "#B20B0C17", "#A40A0D19",
+                "#46E0CEFF", "#22FFFFFF", "#546F96C8",
+                "#880D0E1C", "#307A6BD2", "#2C8CD8FF",
+                "#F6ECFF", "#C4A8FF", "#768FF4",
+                "#E8FFF0", "#AAFAC6", "#7CE8B4",
+                "#F4FFF8", "#C8FCE0", "#9AF2C6",
+                "#4E6A4AC2", "#422C74AE", "#2C2A7E6B", "#32763E96",
+                "#D8C4FF", "#AEF6C8", "#768FF4"),
 
             new AppTheme(
-                "ocean", "Океан", "Глубокий синий и бирюза",
-                "#070F1B", "#68142640", "#E20E1C32", "#781E446C", "#68426A98", "#B47AB8F0",
-                "#84D4FF", "#72F5DE", "#AFC6DF", "#082329", "#CCFFF6",
-                "#74142A48", "#5C10223C", "#6A0D1A2F",
-                "#92193860", "#78132B4C", "#84102442",
-                "#AA143866", "#8E10284C", "#980E384E",
-                "#8A102646", "#760D1D36", "#820E2840",
-                "#8C8ED6FF", "#36406E9E", "#7264C4D8",
-                "#6C76CEFF", "#343B8CD4", "#2C64ECDA",
-                "#E4F7FF", "#84D4FF", "#4BBCEB",
-                "#DDFFF9", "#82F3E2", "#58DCED",
-                "#EEFFFC", "#9EF9EC", "#78E8F4",
-                "#762888E8", "#6428C0BC", "#4A2066C6", "#4E3CA2DE",
-                "#84D4FF", "#72F5DE", "#4BBCEB"),
+                "ocean", "Океан", "Ночная бездна и циан",
+                "#040811", "#111A2C", "#08101C", "#781B395A", "#44365C88", "#B47AB8F0",
+                "#7CD0FF", "#68F2DB", "#9AB4CE", "#061C22", "#CCFFF6",
+                "#B809111E", "#A6070D17", "#96050A13",
+                "#CA0D192D", "#BA091323", "#AC080F1D",
+                "#D60B1D36", "#C6081529", "#BA071B2A",
+                "#C4081222", "#B2060E1B", "#A406101E",
+                "#4688D4FF", "#22FFFFFF", "#5458B4CC",
+                "#8808101D", "#303686CE", "#2C5EE8D6",
+                "#E4F7FF", "#7CD0FF", "#46B6E8",
+                "#DDFFF9", "#78F0DF", "#52D8EA",
+                "#EEFFFC", "#9AF8EB", "#72E6F2",
+                "#4E2888E8", "#4028C0BC", "#2C2066C6", "#303CA2DE",
+                "#7CD0FF", "#68F2DB", "#46B6E8"),
 
             new AppTheme(
-                "emerald", "Изумруд", "Ночной лес и свежая мята",
-                "#07130F", "#68132C24", "#E20D201A", "#781F5442", "#683E7A66", "#B476C8AC",
-                "#84F5BC", "#AEF9E8", "#B0D2C4", "#082418", "#DAFFEC",
-                "#7416342A", "#5C102820", "#6A0C1F1A",
-                "#921C4436", "#7815342A", "#84112C26",
-                "#AA164636", "#8E113228", "#98103C3E",
-                "#8A103026", "#760D241E", "#820E2E2A",
-                "#8C8AF5C2", "#363E7A64", "#7262C2AC",
-                "#6C74ECB8", "#3434A278", "#2C64E6CE",
-                "#E6FFF2", "#84F5BC", "#48CFA0",
-                "#E9FFF4", "#92F7C5", "#5EE3B0",
-                "#F4FFF9", "#AEFCD4", "#7CECC2",
-                "#7428BE80", "#622CB4B6", "#4A369C66", "#4A288C84",
-                "#84F5BC", "#AEF9E8", "#48CFA0"),
+                "emerald", "Изумруд", "Тёмный нефрит и мята",
+                "#040B09", "#10201A", "#07130F", "#781B4537", "#44326A58", "#B476C8AC",
+                "#7EF2B8", "#A2F6E4", "#9AC0B2", "#061D13", "#DAFFEC",
+                "#B8081611", "#A606100C", "#96050D0A",
+                "#CA0C2018", "#BA091813", "#AC071410",
+                "#D60B241C", "#C6081B15", "#BA071F20",
+                "#C4081813", "#B206120E", "#A4061412",
+                "#4684F2BE", "#22FFFFFF", "#5454B49E",
+                "#8807140F", "#302F9A70", "#2C5CE2C8",
+                "#E6FFF2", "#7EF2B8", "#42C898",
+                "#E9FFF4", "#8BF5C0", "#58DDA8",
+                "#F4FFF9", "#A8FAD0", "#76E8BE",
+                "#4C28BE80", "#3E2CB4B6", "#2C369C66", "#2C288C84",
+                "#7EF2B8", "#A2F6E4", "#42C898"),
 
             new AppTheme(
-                "sunset", "Закат", "Тёплый коралл и персик",
-                "#160D11", "#68321C24", "#E224141B", "#78622E38", "#688C525C", "#B4D48892",
-                "#FFB490", "#FFDD92", "#D8BAC0", "#2B130A", "#FFEAD2",
-                "#743A222A", "#5C2C1A22", "#6A22141B",
-                "#924C2B34", "#7838202A", "#842E1C25",
-                "#AA562A30", "#8E3A1E28", "#98442A24",
-                "#8A381C24", "#7628161E", "#82361F20",
-                "#8CFFC098", "#36945460", "#72D48A6C",
-                "#6CF8A480", "#34C45E4E", "#2CF8C076",
-                "#FFF3DE", "#FFB992", "#F48484",
-                "#FFF4DF", "#FFC796", "#FA9E80",
-                "#FFF9EC", "#FFD7B0", "#FCB098",
-                "#76E86646", "#64EE9A48", "#4EC04268", "#50DA744E",
-                "#FFB490", "#FFDD92", "#F48484"),
+                "sunset", "Закат", "Чёрный обсидиан и неон-коралл",
+                "#0C0609", "#241319", "#160B10", "#78522630", "#4478444E", "#B4D48892",
+                "#FFAD86", "#FFD786", "#C4A6AE", "#220E07", "#FFEAD2",
+                "#B8170B10", "#A611080C", "#960D0609",
+                "#CA221118", "#BA1A0D13", "#AC140B10",
+                "#D6281218", "#C61D0D14", "#BA221211",
+                "#C41A0D12", "#B213090E", "#A4180C0F",
+                "#46FFBC92", "#22FFFFFF", "#54C47C60",
+                "#88160B10", "#30B85646", "#2CF0B86E",
+                "#FFF3DE", "#FFB48C", "#F07E7E",
+                "#FFF4DF", "#FFC290", "#F6987A",
+                "#FFF9EC", "#FFD2AA", "#FAA890",
+                "#4CE86646", "#40EE9A48", "#30C04268", "#32DA744E",
+                "#FFAD86", "#FFD786", "#F07E7E"),
 
             new AppTheme(
-                "rose", "Рубин", "Бархатный розовый и малина",
-                "#150B14", "#68301A2E", "#E2231322", "#78602852", "#68884C7C", "#B4CE82BA",
-                "#FFAAD6", "#FFD7EC", "#D6B6CC", "#2C0D1F", "#FFE2F4",
-                "#74381E36", "#5C2A162A", "#6A201120",
-                "#924A2646", "#78361C36", "#842C182E",
-                "#AA54224A", "#8E381836", "#98401E44",
-                "#8A361832", "#76261326", "#82321834",
-                "#8CFFB2DC", "#368C507C", "#72C67CC0",
-                "#6CF698CA", "#34BC4C8E", "#2CD282E8",
-                "#FFEAF5", "#FFA6D4", "#E67AC0",
-                "#FFECF6", "#FFB2DA", "#F88CC4",
-                "#FFF4FA", "#FFC8E4", "#FCA6D4",
-                "#76E648A0", "#64C458CE", "#4EDC5E88", "#4EA442B0",
-                "#FFAAD6", "#FFD7EC", "#E67AC0"),
+                "rose", "Рубин", "Тёмный бархат и малина",
+                "#0B050B", "#22101F", "#150914", "#78502046", "#4476406E", "#B4CE82BA",
+                "#FFA2D0", "#FFD0E8", "#C2A2B8", "#220816", "#FFE2F4",
+                "#B8150914", "#A60F070F", "#960C050C",
+                "#CA200E1F", "#BA180B18", "#AC130914",
+                "#D6260E22", "#C61B0A1B", "#BA1E0D20",
+                "#C4180A17", "#B2110811", "#A4160A16",
+                "#46FFACD6", "#22FFFFFF", "#54BC72B4",
+                "#88140914", "#30B24486", "#2CC87AE0",
+                "#FFEAF5", "#FFA0CE", "#E274BA",
+                "#FFECF6", "#FFACD6", "#F284BE",
+                "#FFF4FA", "#FFC2E0", "#F89ECE",
+                "#4CE648A0", "#40C458CE", "#30DC5E88", "#30A442B0",
+                "#FFA2D0", "#FFD0E8", "#E274BA"),
 
             new AppTheme(
-                "amber", "Золото", "Тёплый янтарь и шампань",
-                "#13100A", "#682F2719", "#E2211B11", "#78584522", "#68826B3F", "#B4C6A668",
-                "#FAD984", "#FFC082", "#D2C8B0", "#261B06", "#FFF2CA",
-                "#74362E1E", "#5C292317", "#6A201A12",
-                "#92483A25", "#78362B1C", "#842C2418",
-                "#AA4E3C1E", "#8E342A19", "#98402C1A",
-                "#8A322818", "#76241E12", "#822F2416",
-                "#8CFADC86", "#36887448", "#72D49E56",
-                "#6CF4CE70", "#34C08C34", "#2CEEA45C",
-                "#FFF7DC", "#FAD984", "#E8A652",
-                "#FFF8E0", "#FADA86", "#F0B05A",
-                "#FFFBEC", "#FCE4A4", "#F6C47A",
-                "#74DE9E2E", "#62DE7838", "#4AB08834", "#4EC46C34",
-                "#FAD984", "#FFC082", "#E8A652"),
+                "amber", "Золото", "Чёрный оникс и жидкое золото",
+                "#0A0805", "#20190F", "#140F09", "#784A3A1C", "#44705C36", "#B4C6A668",
+                "#F8D27A", "#FFB878", "#BFB49C", "#1E1504", "#FFF2CA",
+                "#B814100A", "#A60F0C07", "#960C0906",
+                "#CA1E180F", "#BA17120C", "#AC120F0A",
+                "#D6231B0E", "#C619140B", "#BA1E150B",
+                "#C416120B", "#B2100D08", "#A4151009",
+                "#46F8D680", "#22FFFFFF", "#54C4904C",
+                "#88130E08", "#30B4822E", "#2CE49C54",
+                "#FFF7DC", "#F8D27A", "#E4A04C",
+                "#FFF8E0", "#F8D47E", "#EAAC54",
+                "#FFFBEC", "#FAE09C", "#F2BC72",
+                "#4ADE9E2E", "#3EDE7838", "#2EB08834", "#30C46C34",
+                "#F8D27A", "#FFB878", "#E4A04C"),
 
             new AppTheme(
-                "slate", "Графит", "Строгий стальной минимализм",
-                "#0E1016", "#68222734", "#E2171B25", "#783E485E", "#685E6B86", "#B49AA8C8",
-                "#DAE4FA", "#AEECD5", "#B8C0D2", "#131824", "#F2F7FF",
-                "#74282E3E", "#5C202532", "#6A191D28",
-                "#92343C50", "#78282E3E", "#84222836",
-                "#AA363E52", "#8E262C3C", "#98222F3E",
-                "#8A252A38", "#761C202C", "#82212836",
-                "#8CDCE6FF", "#3662708C", "#7284A0C0",
-                "#6CC2D0EC", "#347486A8", "#2C92B4D6",
-                "#FFFFFF", "#DAE4F4", "#A2B4D0",
-                "#FFFFFF", "#E2ECFC", "#C0D2EE",
-                "#FFFFFF", "#F0F5FF", "#D2E0F6",
-                "#5E889CC8", "#546892B8", "#446C9490", "#4A7888AC",
-                "#DAE4FA", "#AEECD5", "#A2B4D0"),
+                "slate", "Графит", "Чёрная сталь и хром",
+                "#06070B", "#141822", "#0B0D14", "#78323B4E", "#44525E76", "#B49AA8C8",
+                "#D4E0FA", "#A4E8CE", "#9BA4B8", "#0E131D", "#F2F7FF",
+                "#B80C0F16", "#A6080A10", "#9607080D",
+                "#CA131722", "#BA0E121B", "#AC0B0D14",
+                "#D6161B28", "#C610141E", "#BA0F1620",
+                "#C40E121A", "#B20A0D13", "#A40C1018",
+                "#46D8E4FF", "#22FFFFFF", "#547692B2",
+                "#880B0D14", "#30687AA0", "#2C88AAD0",
+                "#FFFFFF", "#D6E0F2", "#9AAEC8",
+                "#FFFFFF", "#DEEAFA", "#B8CCE8",
+                "#FFFFFF", "#EDF2FF", "#CCDCF2",
+                "#3E889CC8", "#366892B8", "#2C6C9490", "#307888AC",
+                "#D4E0FA", "#A4E8CE", "#9AAEC8"),
         };
 
         public static AppTheme Find(string id)
@@ -638,8 +638,8 @@ namespace Wordspace
                 {
                     Height = 40,
                     CornerRadius = new CornerRadius(11),
-                    Background = active ? Color("#234237") : Color("#222336"),
-                    BorderBrush = isToday ? Theme("Violet") : active ? Color("#59A882") : Color("#3A3B55"),
+                    Background = active ? Color("#132A22") : Color("#0F111E"),
+                    BorderBrush = isToday ? Theme("Violet") : active ? Color("#479674") : Color("#25273E"),
                     BorderThickness = new Thickness(isToday ? 1.5 : 1),
                     Margin = new Thickness(3, 6, 3, 0),
                     Child = active
@@ -704,22 +704,22 @@ namespace Wordspace
                     Put(head, Row(lockIcon, Text(lvl.Id + " · " + lvl.Title, 14, Color("#9A97B5"), true)), 0, 0);
                     var lockPill = new Border
                     {
-                        Background = Color("#6624253B"),
-                        BorderBrush = Color("#46476A"),
+                        Background = Color("#88111322"),
+                        BorderBrush = Color("#343652"),
                         BorderThickness = new Thickness(1),
                         CornerRadius = new CornerRadius(7),
                         Padding = new Thickness(6, 2, 6, 2),
-                        Child = Text("Закрыт", 10, Color("#A9A6C4"), true)
+                        Child = Text("Закрыт", 10, Color("#8E90B0"), true)
                     };
                     Put(head, lockPill, 0, 1);
-                    var meter = Meter(0, Math.Max(1, lvlWords.Length), Color("#4A4B6C"), lvl.Id, 6);
+                    var meter = Meter(0, Math.Max(1, lvlWords.Length), Color("#2E304A"), lvl.Id, 6);
                     meter.Margin = new Thickness(0, 7, 0, 0);
                     var tile = Button("", () => ShowLockedLevelModal(lvl), "Tile");
                     tile.Padding = new Thickness(12);
                     tile.Margin = new Thickness(4);
-                    tile.Background = Color("#5818192B");
-                    tile.BorderBrush = Color("#393B58");
-                    tile.Opacity = 0.68;
+                    tile.Background = Color("#840C0D18");
+                    tile.BorderBrush = Color("#24263E");
+                    tile.Opacity = 0.62;
                     tile.Content = Stack(head, meter, Caption("Откроется после сдачи " + (prev != null ? prev.Id : ""), 5));
                     grid.Children.Add(tile);
                 }
@@ -798,7 +798,7 @@ namespace Wordspace
             var banner = Card(row, 14);
             banner.MinWidth = 360;
             banner.MaxWidth = 540;
-            banner.Background = MakeGradient("#3D2B5E", "#221E3D", "#182936");
+            banner.Background = MakeGradient("#24193A", "#121222", "#0C1822");
             banner.BorderBrush = Accent(reward.Theme);
             banner.BorderThickness = new Thickness(1.8);
             banner.Cursor = System.Windows.Input.Cursors.Hand;
@@ -1005,7 +1005,7 @@ namespace Wordspace
 
             var scrim = new Border
             {
-                Background = Color("#88070814"),
+                Background = Color("#C204050B"),
                 Margin = new Thickness(0, TitleBarHeight, 0, 0),
                 Cursor = System.Windows.Input.Cursors.Hand
             };
@@ -1063,7 +1063,7 @@ namespace Wordspace
             progBar.Margin = new Thickness(0, 7, 0, 0);
             var progBox = new Border
             {
-                Background = Color("#721B192E"),
+                Background = Color("#A80D0E1B"),
                 BorderBrush = Theme("Border"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),
@@ -1249,7 +1249,7 @@ namespace Wordspace
                 {
                     Width = winW,
                     Height = Math.Max(0, winH - TitleBarHeight),
-                    Background = Color("#66080915")
+                    Background = Color("#A404050B")
                 };
                 Canvas.SetTop(scrim, TitleBarHeight);
                 canvas.Children.Add(scrim);

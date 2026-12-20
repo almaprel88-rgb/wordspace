@@ -668,7 +668,7 @@ namespace Wordspace
                     Put(exRow, speakBtn, 0, 2);
                     var itemBox = new Border
                     {
-                        Background = Color("#661B192B"),
+                        Background = Color("#9E0D0E1B"),
                         BorderBrush = Theme("Border"),
                         BorderThickness = new Thickness(1),
                         CornerRadius = new CornerRadius(14),
@@ -706,7 +706,7 @@ namespace Wordspace
                 Put(row, snd, 0, 2);
                 var box = new Border
                 {
-                    Background = Color("#661B192B"),
+                    Background = Color("#9E0D0E1B"),
                     BorderBrush = Theme("Border"),
                     BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(13),
@@ -890,9 +890,9 @@ namespace Wordspace
                 btn.HorizontalContentAlignment = HorizontalAlignment.Left;
                 btn.Padding = new Thickness(12, 11, 12, 11);
                 btn.IsEnabled = !matched && !quiz.Correct.HasValue;
-                if (matched) { btn.Background = Color("#244238"); btn.BorderBrush = Color("#73B591"); btn.Foreground = Theme("Mint"); }
-                else if (errored) { btn.Background = Color("#673B51"); btn.BorderBrush = Color("#AE6C86"); }
-                else if (selected) { btn.Background = Color("#3D305E"); btn.BorderBrush = Theme("Violet"); btn.BorderThickness = new Thickness(2); }
+                if (matched) { btn.Background = Color("#153026"); btn.BorderBrush = Color("#5AA482"); btn.Foreground = Theme("Mint"); }
+                else if (errored) { btn.Background = Color("#481F31"); btn.BorderBrush = Color("#9C5470"); }
+                else if (selected) { btn.Background = Color("#241D40"); btn.BorderBrush = Theme("Violet"); btn.BorderThickness = new Thickness(2); }
                 AutomationProperties.SetName(btn, w.English);
                 var miniAudio = Sound(w);
                 miniAudio.MinHeight = 40;
@@ -915,9 +915,9 @@ namespace Wordspace
                 btn.Padding = new Thickness(14, 11, 14, 11);
                 btn.Margin = new Thickness(0, 0, 0, 8);
                 btn.IsEnabled = !matched && !quiz.Correct.HasValue;
-                if (matched) { btn.Background = Color("#244238"); btn.BorderBrush = Color("#73B591"); btn.Foreground = Theme("Mint"); }
-                else if (errored) { btn.Background = Color("#673B51"); btn.BorderBrush = Color("#AE6C86"); }
-                else if (selected) { btn.Background = Color("#3D305E"); btn.BorderBrush = Theme("Violet"); btn.BorderThickness = new Thickness(2); }
+                if (matched) { btn.Background = Color("#153026"); btn.BorderBrush = Color("#5AA482"); btn.Foreground = Theme("Mint"); }
+                else if (errored) { btn.Background = Color("#481F31"); btn.BorderBrush = Color("#9C5470"); }
+                else if (selected) { btn.Background = Color("#241D40"); btn.BorderBrush = Theme("Violet"); btn.BorderThickness = new Thickness(2); }
                 rightCol.Children.Add(btn);
             }
 
@@ -936,7 +936,7 @@ namespace Wordspace
                     ? "Отличная скорость и точность!"
                     : "Слова с ошибками добавлены в повторение.";
                 var fb = Card(Stack(Text(headline, 16, null, true), Caption(detail, 3)), 12);
-                fb.Background = clean ? Color("#244238") : Color("#3D3A24");
+                fb.Background = clean ? Color("#153026") : Color("#2A2615");
                 fb.Margin = new Thickness(0, 12, 0, 0);
                 stack.Children.Add(fb);
                 var next = Button(quiz.Index + 1 == quiz.Questions.Length ? "Показать результат" : "Следующий раунд",
@@ -1021,7 +1021,7 @@ namespace Wordspace
             }
             var tray = new Border
             {
-                Background = Color("#661B192B"),
+                Background = Color("#9E0D0E1B"),
                 BorderBrush = Theme("Violet"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),
@@ -1112,7 +1112,7 @@ namespace Wordspace
             }
             var tray = new Border
             {
-                Background = Color("#661B192B"),
+                Background = Color("#9E0D0E1B"),
                 BorderBrush = Accent("blue"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),
@@ -1235,7 +1235,7 @@ namespace Wordspace
             pairCard.Children.Add(arrow);
             pairCard.Children.Add(Text(question.BlitzShown.Russian, 28, Accent("yellow"), true));
             var pairBox = Card(pairCard, 18);
-            pairBox.Background = Color("#6E241F36");
+            pairBox.Background = Color("#A6100F1E");
             stack.Children.Add(pairBox);
 
             var buttons = new UniformGrid { Columns = 2, Margin = new Thickness(-5, 14, -5, 0) };
@@ -1251,15 +1251,15 @@ namespace Wordspace
             noBtn.IsEnabled = !quiz.Correct.HasValue;
             if (!quiz.Correct.HasValue)
             {
-                yesBtn.Background = Color("#78213B32");
-                yesBtn.BorderBrush = Color("#5CA886");
-                noBtn.Background = Color("#78462839");
-                noBtn.BorderBrush = Color("#A8607D");
+                yesBtn.Background = Color("#92142B22");
+                yesBtn.BorderBrush = Color("#489270");
+                noBtn.Background = Color("#92301725");
+                noBtn.BorderBrush = Color("#8E4E68");
             }
             else
             {
-                if (question.BlitzIsTrue) { yesBtn.Background = Color("#2A5141"); yesBtn.BorderBrush = Color("#73B591"); }
-                else { noBtn.Background = Color("#2A5141"); noBtn.BorderBrush = Color("#73B591"); }
+                if (question.BlitzIsTrue) { yesBtn.Background = Color("#19372B"); yesBtn.BorderBrush = Color("#5AA482"); }
+                else { noBtn.Background = Color("#19372B"); noBtn.BorderBrush = Color("#5AA482"); }
             }
             buttons.Children.Add(yesBtn);
             buttons.Children.Add(noBtn);
@@ -1327,26 +1327,26 @@ namespace Wordspace
             {
                 headline = quiz.TimedOut ? "Время вышло" : "Правильный ответ";
                 detail = question.Format == Mode.SentenceBuilder ? question.Example : meaning;
-                feedbackBg = Color("#482E3C");
+                feedbackBg = Color("#361926");
             }
             else if (quiz.Match == AnswerMatch.Close)
             {
                 headline = "Почти точно (небольшая опечатка) · +" + PointsText(quiz.LastPoints) + hintSuffix;
                 detail = "Точное написание: " + meaning;
-                feedbackBg = Color("#3D3A24");
+                feedbackBg = Color("#2A2615");
             }
             else if (quiz.Match == AnswerMatch.Equivalent)
             {
                 headline = "Правильно · +" + PointsText(quiz.LastPoints) + hintSuffix;
                 detail = "Засчитано · в словаре: " + meaning;
-                feedbackBg = Color("#244238");
+                feedbackBg = Color("#153026");
             }
             else
             {
                 string streakNote = quiz.Streak >= 3 && quiz.LastHintsUsed == 0 ? " · Серия x" + quiz.Streak : "";
                 headline = "Правильно · +" + PointsText(quiz.LastPoints) + streakNote + hintSuffix;
                 detail = question.Format == Mode.SentenceBuilder ? question.Example : meaning;
-                feedbackBg = Color("#244238");
+                feedbackBg = Color("#153026");
             }
 
             var fbContent = Stack(Text(headline, 16, null, true), Caption(detail, 3));
@@ -1392,7 +1392,7 @@ namespace Wordspace
             var key = new Border
             {
                 Width = 24, Height = 24, CornerRadius = new CornerRadius(5),
-                BorderBrush = Color("#504A67"), BorderThickness = new Thickness(1), Child = number
+                BorderBrush = Color("#363856"), BorderThickness = new Thickness(1), Child = number
             };
             var row = Columns(GridLength.Auto, new GridLength(8), Star());
             Put(row, key, 0, 0);
@@ -1404,14 +1404,14 @@ namespace Wordspace
             if (quiz.Correct.HasValue && word == question.Word)
             {
                 status = ", правильный вариант";
-                option.Background = Color("#2A5141");
-                option.BorderBrush = Color("#73B591");
+                option.Background = Color("#19372B");
+                option.BorderBrush = Color("#5AA482");
             }
             else if (quiz.Correct.HasValue && word == quiz.Picked)
             {
                 status = ", ошибочный вариант";
-                option.Background = Color("#673B51");
-                option.BorderBrush = Color("#AE6C86");
+                option.Background = Color("#481F31");
+                option.BorderBrush = Color("#9C5470");
             }
             AutomationProperties.SetName(option, (position + 1) + ", " + label + status);
             return option;
@@ -1511,8 +1511,8 @@ namespace Wordspace
                 actionList.Add(Button("К обзору", ShowOverview));
                 results.Children.Add(WrapActions(actionList.ToArray()));
                 var card = Card(results, 24);
-                card.Background = Color("#761F382F");
-                card.BorderBrush = Color("#5CA886");
+                card.Background = Color("#98122820");
+                card.BorderBrush = Color("#4B9C7A");
                 body.Children.Add(card);
                 if (focusMain) Focus(primary);
                 return;

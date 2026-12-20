@@ -158,7 +158,7 @@ namespace Wordspace
             notice = Text("");
             noticeBar = new Border
             {
-                Background = Theme("SurfaceElevated"), BorderBrush = Theme("Border"),
+                Background = Color("#EC0E101C"), BorderBrush = Theme("Border"),
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14),
                 Padding = new Thickness(18, 9, 18, 9), Margin = new Thickness(24, 4, 24, 6),
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -340,12 +340,12 @@ namespace Wordspace
         {
             switch (theme)
             {
-                case "mint": return Color("#562A4E42");
-                case "peach": return Color("#5656363E");
-                case "blue": return Color("#56284466");
-                case "pink": return Color("#56522C54");
-                case "yellow": return Color("#56524426");
-                default: return Color("#56443266");
+                case "mint": return Color("#421E3B31");
+                case "peach": return Color("#4242242C");
+                case "blue": return Color("#421B324C");
+                case "pink": return Color("#423E1E40");
+                case "yellow": return Color("#423E3219");
+                default: return Color("#422F224A");
             }
         }
 
@@ -484,9 +484,9 @@ namespace Wordspace
                     var lockIcon = Glyph("lock", Color("#8E8BA8"), 13);
                     lockIcon.Margin = new Thickness(0, 0, 5, 0);
                     lockPill.Content = Row(lockIcon, Text(lvl.Id, 13, Color("#8E8BA8"), true));
-                    lockPill.Background = Color("#541A1B2E");
-                    lockPill.BorderBrush = Color("#66626492");
-                    lockPill.Opacity = 0.64;
+                    lockPill.Background = Color("#780E101C");
+                    lockPill.BorderBrush = Color("#4444476B");
+                    lockPill.Opacity = 0.62;
                     lockPill.Margin = new Thickness(0, 0, 6, 6);
                     lockPill.ToolTip = lvl.Id + " — " + lvl.Title + " · Заблокирован (сначала пройди " + (prev != null ? prev.Id : "") + " и итоговую контрольную)";
                     AutomationProperties.SetName(lockPill, lvl.Id + ", заблокирован");
@@ -577,8 +577,8 @@ namespace Wordspace
             var logo = new Border
             {
                 Width = 36, Height = 36, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 0, 9, 0),
-                Background = Theme("LogoGlass"), BorderBrush = Color("#A2FCF1FF"), BorderThickness = new Thickness(1),
-                Child = Glyph("orbit", Color("#181624"), 22)
+                Background = Theme("LogoGlass"), BorderBrush = Color("#58FCF1FF"), BorderThickness = new Thickness(1),
+                Child = Glyph("orbit", Color("#0D0E18"), 22)
             };
             var brandName = Text("wordspace", 22, Theme("Ink"), true);
             brandName.VerticalAlignment = VerticalAlignment.Center;
@@ -603,8 +603,8 @@ namespace Wordspace
             streakButton.MinWidth = 44;
             streakButton.Margin = new Thickness(0, 0, 6, 0);
             streakButton.Padding = new Thickness(8, 6, 8, 6);
-            streakButton.Background = Color("#583A2937");
-            streakButton.BorderBrush = Color("#886E4B5E");
+            streakButton.Background = Color("#881B121C");
+            streakButton.BorderBrush = Color("#666E4B5E");
             WindowChrome.SetIsHitTestVisibleInChrome(streakButton, true);
 
             scoreButton.VerticalAlignment = VerticalAlignment.Center;
@@ -1062,6 +1062,14 @@ namespace Wordspace
             copy.Margin = new Thickness(28, 14, 0, 14);
             copy.SetValue(Panel.ZIndexProperty, 1);
             Put(hero, copy, 0, 0);
+            var reflection = new Border
+            {
+                Height = 1, VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(24, 0, 24, 0),
+                Background = Theme("GlassReflection"), IsHitTestVisible = false
+            };
+            Grid.SetColumnSpan(reflection, 2);
+            hero.Children.Add(reflection);
             return new Border
             {
                 Background = Theme("HeroGlass"), BorderBrush = Theme("Border"),
@@ -1072,9 +1080,9 @@ namespace Wordspace
 
         private Border SpaceArtwork()
         {
-            var art = new ImageBrush(heroArt) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Center };
+            var art = new ImageBrush(heroArt) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Center, Opacity = 0.78 };
             var mask = new LinearGradientBrush(Colors.Transparent, Colors.Black, 0);
-            mask.GradientStops[1].Offset = .37;
+            mask.GradientStops[1].Offset = .48;
             return new Border { Background = art, OpacityMask = mask, CornerRadius = new CornerRadius(0, 18, 18, 0) };
         }
 
@@ -1090,8 +1098,8 @@ namespace Wordspace
             string status = completed ? "✓ Пройдено" : topic.Level + " · " + PointsText(CourseLevel.Find(topic.Level).LessonPoints);
             var statusPill = new Border
             {
-                Background = completed ? Tint("mint") : Color("#44242642"),
-                BorderBrush = completed ? Color("#885CA886") : Color("#54626492"),
+                Background = completed ? Tint("mint") : Color("#74111322"),
+                BorderBrush = completed ? Color("#583E7D60") : Color("#38525478"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(9),
                 Padding = new Thickness(8, 3, 8, 3),
