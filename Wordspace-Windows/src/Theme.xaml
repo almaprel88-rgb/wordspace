@@ -84,16 +84,18 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="16"
-                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                  Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-            <Border.RenderTransform>
-              <TranslateTransform x:Name="Shift" Y="0"/>
-            </Border.RenderTransform>
-            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                              RecognizesAccessKey="True"/>
-          </Border>
+          <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="16"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                    Padding="{TemplateBinding Padding}" Margin="0,2,0,0" SnapsToDevicePixels="True">
+              <Border.RenderTransform>
+                <TranslateTransform x:Name="Shift" Y="0"/>
+              </Border.RenderTransform>
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                RecognizesAccessKey="True"/>
+            </Border>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Violet}"/>
@@ -228,16 +230,18 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="20"
-                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                  Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-            <Border.RenderTransform>
-              <TranslateTransform x:Name="Shift" Y="0"/>
-            </Border.RenderTransform>
-            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                              RecognizesAccessKey="True"/>
-          </Border>
+          <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="20"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                    Padding="{TemplateBinding Padding}" Margin="0,3,0,0" SnapsToDevicePixels="True">
+              <Border.RenderTransform>
+                <TranslateTransform x:Name="Shift" Y="0"/>
+              </Border.RenderTransform>
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                RecognizesAccessKey="True"/>
+            </Border>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SurfaceElevated}"/>

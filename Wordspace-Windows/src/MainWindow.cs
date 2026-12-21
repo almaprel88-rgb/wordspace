@@ -153,6 +153,7 @@ namespace Wordspace
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Focusable = false,
+                ClipToBounds = true,
             };
             Put(shellRoot, scroller, 1, 0);
             notice = Text("");
@@ -648,7 +649,7 @@ namespace Wordspace
             Put(header, right, 0, 2);
             return new Border
             {
-                Height = TitleBarHeight, Background = Theme("WindowGlass"), BorderBrush = Theme("Border"),
+                Height = TitleBarHeight, Background = Theme("WindowGlass"), BorderBrush = Theme("GlassReflection"),
                 BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(17, 0, 11, 0), Child = header
             };
         }
@@ -824,7 +825,7 @@ namespace Wordspace
             var board = Columns(Star(compact ? 1 : 2.65), new GridLength(compact ? 0 : 17), Star(compact ? 0 : 1));
             board.Margin = new Thickness(0, 20, 0, 0);
             var results = Stack();
-            var tiles = new UniformGrid { Columns = compact ? 2 : 3, Margin = new Thickness(-5, 6, -5, 0) };
+            var tiles = new UniformGrid { Columns = compact ? 2 : 3, Margin = new Thickness(-5, 3, -5, 0) };
             var query = new TextBox { Text = topicSearch, MaxLength = 100 };
             AutomationProperties.SetName(query, "Поиск по темам и словам");
             var topics = catalog.Topics.Where(topic => topic.Level == StudyLevel.Id).ToArray();
@@ -1091,7 +1092,7 @@ namespace Wordspace
             int seen = topic.Words.Count(progress.HasSeen);
             bool completed = progress.Data.CompletedTopics.Contains(topic.Id) || seen == topic.Words.Length;
             var tile = Button("", () => OpenLesson(topic, null, ShowOverview), "Tile");
-            tile.Margin = new Thickness(5, 5, 5, 5);
+            tile.Margin = new Thickness(5, 2, 5, 5);
             tile.MinHeight = 144;
             var header = Columns(Star(), GridLength.Auto);
             Put(header, Badge(topic.Icon, topic.Theme, 40), 0, 0);
