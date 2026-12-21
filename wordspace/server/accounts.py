@@ -1,6 +1,7 @@
 """Email/password accounts for the existing Wordspace leaderboard."""
 import hashlib
 import hmac
+import json
 import logging
 import os
 import re
@@ -10,6 +11,7 @@ import sqlite3
 import ssl
 import threading
 import time
+import urllib.request
 from collections import OrderedDict
 from email.message import EmailMessage
 
@@ -82,13 +84,77 @@ def session(db, player_id):
     return dict(profile, playerId=player_id, token=token, expires=now + SESSION_SECONDS, verified=verified), 200
 
 
+def _mail_sender():
+    return (os.environ.get("WORDSPACE_MAIL_FROM", "") or os.environ.get("WORDSPACE_SMTP_FROM", "")).strip()
+
+
+def _webhook_url():
+    url = os.environ.get("WORDSPACE_MAIL_WEBHOOK_URL", "").strip()
+    return url if url.startswith("https://") else ""
+
+
 def smtp_configured():
-    return bool(os.environ.get("WORDSPACE_SMTP_HOST", "").strip() and os.environ.get("WORDSPACE_SMTP_FROM", "").strip())
+    sender = _mail_sender()
+    if _webhook_url():
+        return True
+    if os.environ.get("WORDSPACE_BREVO_API_KEY", "").strip() and sender:
+        return True
+    if os.environ.get("WORDSPACE_RESEND_API_KEY", "").strip() and sender:
+        return True
+    return bool(os.environ.get("WORDSPACE_SMTP_HOST", "").strip() and sender)
+
+
+def _post_json(url, payload, headers=None):
+    data = json.dumps(payload).encode("utf-8")
+    req_headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Wordspace/1.0"}
+    if headers:
+        req_headers.update(headers)
+    req = urllib.request.Request(url, data=data, headers=req_headers, method="POST")
+    ctx = ssl.create_default_context()
+    with urllib.request.urlopen(req, timeout=12, context=ctx) as resp:
+        if resp.status >= 400:
+            raise RuntimeError(f"HTTP {resp.status}")
+        return resp.read()
 
 
 def _send_email(to_addr, subject, body_text):
+    webhook = _webhook_url()
+    if webhook:
+        token = os.environ.get("WORDSPACE_MAIL_WEBHOOK_TOKEN", "").strip()
+        raw = _post_json(webhook, {"token": token, "to": to_addr, "subject": subject, "text": body_text})
+        try:
+            parsed = json.loads(raw.decode("utf-8"))
+            if isinstance(parsed, dict) and parsed.get("ok") is False:
+                raise RuntimeError(parsed.get("error") or "webhook_rejected")
+        except (ValueError, UnicodeDecodeError):
+            pass
+        return True
+
+    sender = _mail_sender()
+    brevo_key = os.environ.get("WORDSPACE_BREVO_API_KEY", "").strip()
+    if brevo_key and sender:
+        _post_json(
+            "https://api.brevo.com/v3/smtp/email",
+            {
+                "sender": {"name": "Wordspace", "email": sender},
+                "to": [{"email": to_addr}],
+                "subject": subject,
+                "textContent": body_text,
+            },
+            {"api-key": brevo_key},
+        )
+        return True
+
+    resend_key = os.environ.get("WORDSPACE_RESEND_API_KEY", "").strip()
+    if resend_key and sender:
+        _post_json(
+            "https://api.resend.com/emails",
+            {"from": sender, "to": [to_addr], "subject": subject, "text": body_text},
+            {"Authorization": f"Bearer {resend_key}"},
+        )
+        return True
+
     host = os.environ.get("WORDSPACE_SMTP_HOST", "").strip()
-    sender = os.environ.get("WORDSPACE_SMTP_FROM", "").strip()
     if not host or not sender:
         return False
     port = int(os.environ.get("WORDSPACE_SMTP_PORT", "587") or "587")

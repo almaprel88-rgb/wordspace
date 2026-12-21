@@ -112,6 +112,44 @@ class AccountTests(unittest.TestCase):
             accounts._slots.release()
             accounts._slots.release()
 
+    def test_https_email_providers(self):
+        orig = dict(accounts.os.environ)
+        captured = []
+
+        class _DummyResp:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b"{}"
+
+        orig_urlopen = accounts.urllib.request.urlopen
+        def fake_urlopen(req, timeout=None, context=None):
+            captured.append((req.full_url, dict(req.header_items()), accounts.json.loads(req.data.decode("utf-8"))))
+            return _DummyResp()
+
+        accounts.urllib.request.urlopen = fake_urlopen
+        try:
+            accounts.os.environ.clear()
+            accounts.os.environ.update(orig)
+            accounts.os.environ["WORDSPACE_BREVO_API_KEY"] = "test-brevo-key"
+            accounts.os.environ["WORDSPACE_SMTP_FROM"] = "sender@gmail.com"
+            self.assertTrue(accounts.smtp_configured())
+            self.assertTrue(accounts._send_email("user@example.org", "Subj", "Body"))
+            self.assertEqual(captured[-1][0], "https://api.brevo.com/v3/smtp/email")
+            self.assertEqual(captured[-1][2]["sender"]["email"], "sender@gmail.com")
+
+            accounts.os.environ.pop("WORDSPACE_BREVO_API_KEY", None)
+            accounts.os.environ["WORDSPACE_MAIL_WEBHOOK_URL"] = "https://script.google.com/macros/s/test/exec"
+            accounts.os.environ["WORDSPACE_MAIL_WEBHOOK_TOKEN"] = "sec"
+            self.assertTrue(accounts.smtp_configured())
+            self.assertTrue(accounts._send_email("user@example.org", "Subj2", "Body2"))
+            self.assertEqual(captured[-1][0], "https://script.google.com/macros/s/test/exec")
+            self.assertEqual(captured[-1][2]["token"], "sec")
+        finally:
+            accounts.urllib.request.urlopen = orig_urlopen
+            accounts.os.environ.clear()
+            accounts.os.environ.update(orig)
+
 
 if __name__ == "__main__":
     unittest.main()
