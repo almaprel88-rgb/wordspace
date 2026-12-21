@@ -259,6 +259,8 @@ def record_visit(db, db_lock, ip, ua, data=None, cf_country="", trigger_geo=True
 
 
 def _group_counts(db, column, limit=10):
+    if column not in {"country", "source", "device_type", "os", "browser"}:
+        raise ValueError(f"Unsupported analytics column: {column}")
     rows = db.execute(
         f"SELECT COALESCE(NULLIF({column}, ''), 'Не определено') AS label, COUNT(*) AS cnt "
         f"FROM visits GROUP BY label ORDER BY cnt DESC LIMIT ?",

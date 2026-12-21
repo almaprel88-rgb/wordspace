@@ -136,7 +136,7 @@ def _issue_code(db, email, purpose):
     return code
 
 
-def _verify_code(db, email, purpose, code):
+def _verify_code(db, email, purpose, code, consume=True):
     if not isinstance(code, str) or not re.fullmatch(r"\d{6}", code.strip()):
         return "bad_code"
     now = int(time.time())
@@ -151,7 +151,8 @@ def _verify_code(db, email, purpose, code):
     if not hmac.compare_digest(row["code_hash"], expected):
         db.execute("UPDATE email_codes SET attempts=attempts+1 WHERE email=? AND purpose=?", (email, purpose))
         return "bad_code"
-    db.execute("DELETE FROM email_codes WHERE email=? AND purpose=?", (email, purpose))
+    if consume:
+        db.execute("DELETE FROM email_codes WHERE email=? AND purpose=?", (email, purpose))
     return None
 
 
@@ -173,8 +174,6 @@ def handle(action, data, token, ip, db, lock, clean_name, valid_name, taken):
             return {"error": "mail_unavailable"}, 503
         with lock, db:
             account = db.execute("SELECT verified FROM accounts WHERE email=?", (email,)).fetchone()
-            if purpose == "verify" and not account:
-                return {"error": "unavailable"}, 404
             if not account:
                 return {"ok": True, "delivery": "email"}, 200
             code = _issue_code(db, email, purpose)
@@ -192,7 +191,7 @@ def handle(action, data, token, ip, db, lock, clean_name, valid_name, taken):
         email = _valid_email(data.get("email"))
         if not email:
             return {"error": "invalid_email"}, 400
-        if not allowed(("verify_ip", ip), 20):
+        if not allowed(("verify_ip", ip), 20) or not allowed(("verify_email", email), 10):
             return {"error": "slow_down"}, 429
         with lock, db:
             err = _verify_code(db, email, "verify", data.get("code"))
@@ -207,7 +206,16 @@ def handle(action, data, token, ip, db, lock, clean_name, valid_name, taken):
             return {"error": "invalid_email"}, 400
         if not isinstance(password, str) or not 12 <= len(password) <= 128 or not password.strip():
             return {"error": "invalid_password"}, 400
-        if not allowed(("reset_ip", ip), 20) or not _slots.acquire(timeout=3.0):
+        if not allowed(("reset_ip", ip), 20) or not allowed(("reset_email", email), 10):
+            return {"error": "slow_down"}, 429
+        with lock, db:
+            err = _verify_code(db, email, "reset", data.get("code"), consume=False)
+            if err:
+                return {"error": err}, 429 if err == "slow_down" else 400
+            acct = db.execute("SELECT player_id FROM accounts WHERE email=?", (email,)).fetchone()
+            if not acct:
+                return {"error": "bad_code"}, 400
+        if not _slots.acquire(timeout=3.0):
             return {"error": "slow_down"}, 429
         try:
             salt = secrets.token_bytes(16)
@@ -215,7 +223,7 @@ def handle(action, data, token, ip, db, lock, clean_name, valid_name, taken):
         finally:
             _slots.release()
         with lock, db:
-            err = _verify_code(db, email, "reset", data.get("code"))
+            err = _verify_code(db, email, "reset", data.get("code"), consume=True)
             if err:
                 return {"error": err}, 429 if err == "slow_down" else 400
             acct = db.execute("SELECT player_id FROM accounts WHERE email=?", (email,)).fetchone()

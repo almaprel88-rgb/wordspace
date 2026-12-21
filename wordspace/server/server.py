@@ -3,6 +3,7 @@ import analytics
 import avatars
 import base64
 import hashlib
+import ipaddress
 import json
 import logging
 import os
@@ -21,8 +22,8 @@ DIST_DIR = os.path.join(BASE_DIR, "dist")
 RELEASES_DIR = os.path.join(BASE_DIR, "releases")
 BACKUPS_DIR = os.path.join(BASE_DIR, "backups")
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
-DB_PATH = os.path.join(BASE_DIR, "wordspace.db")
-SITE_VERSION = "2.21.9"
+DB_PATH = os.environ.get("WORDSPACE_DB_PATH") or os.path.join(BASE_DIR, "wordspace.db")
+SITE_VERSION = "2.21.10"
 
 MAX_LEADERBOARD_POINTS = 250000
 UNLINKED_POINTS_CAP = 1500
@@ -142,7 +143,8 @@ with db_lock:
     accounts.initialize(DB_CONN)
     avatars.initialize(DB_CONN)
     analytics.initialize(DB_CONN)
-analytics.start_telegram_bot(DB_CONN, db_lock, BASE_DIR)
+if os.environ.get("WORDSPACE_DISABLE_BOT", "").strip() != "1":
+    analytics.start_telegram_bot(DB_CONN, db_lock, BASE_DIR)
 
 
 def clean_name(raw):
@@ -321,7 +323,7 @@ main{{max-width:900px;margin:38px auto 64px;padding:0 20px}}h1{{font-size:clamp(
 .board b{{color:#aef6c8;font-size:1.05rem}}
 @keyframes rise{{from{{opacity:0;transform:translateY(10px)}}to{{opacity:1;transform:none}}}}
 @media(max-width:620px){{.podium{{grid-template-columns:1fr}}.pod-1{{order:-1}}}}
-</style></head><body><header><a href="/">← Wordspace</a><div style="display:flex;gap:12px;align-items:center"><button class="refresh-btn" onclick="location.reload()">↻ Обновить</button><a href="/windows/Wordspace.exe" download>Скачать для Windows</a></div></header><main><h1>Общий рейтинг Wordspace</h1>
+</style></head><body><header><a href="/">← Wordspace</a><div style="display:flex;gap:12px;align-items:center"><a class="refresh-btn" href="/ranking">↻ Обновить</a><a href="/windows/Wordspace.exe" download>Скачать для Windows</a></div></header><main><h1>Общий рейтинг Wordspace</h1>
 <p class="sub">Все игроки Wordspace · Участников: {len(players)}</p>{podium_html}{list_html}</main></body></html>"""
 
 
@@ -362,11 +364,31 @@ class WordspaceHandler(BaseHTTPRequestHandler):
     def _is_allowed_origin(self, origin):
         return bool(origin and (origin in ALLOWED_ORIGINS or LOCAL_ORIGIN_RE.fullmatch(origin)))
 
+    def _security_headers(self, content_type=""):
+        headers = {
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        }
+        if content_type.startswith("text/html"):
+            headers["Content-Security-Policy"] = (
+                "default-src 'self'; "
+                "script-src 'self'; "
+                "style-src 'self' 'unsafe-inline'; "
+                "img-src 'self' data:; "
+                "connect-src 'self' https://wordspace.185-70-184-64.sslip.io; "
+                "frame-ancestors 'none'; "
+                "base-uri 'self'; "
+                "form-action 'self'"
+            )
+        return headers
+
     def _cors_headers(self):
         origin = self.headers.get("Origin")
         headers = {
             "Cache-Control": "no-store",
-            "X-Content-Type-Options": "nosniff",
+            **self._security_headers(),
         }
         if self._is_allowed_origin(origin):
             headers.update({
@@ -397,7 +419,8 @@ class WordspaceHandler(BaseHTTPRequestHandler):
     def _send_bytes(self, data, content_type, status=200, extra_headers=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
-        self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in self._security_headers(content_type).items():
+            self.send_header(k, v)
         self.send_header("Content-Length", str(len(data)))
         if extra_headers:
             for k, v in extra_headers.items():
@@ -421,16 +444,29 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         except Exception:
             return None
 
+    def _parse_ip(self, raw):
+        candidate = (raw or "").strip()
+        if not candidate:
+            return ""
+        try:
+            return str(ipaddress.ip_address(candidate))
+        except ValueError:
+            return ""
+
     def _client_ip(self):
-        cf_ip = self.headers.get("CF-Connecting-IP", "").strip()
-        if cf_ip:
-            return cf_ip
-        real_ip = self.headers.get("X-Real-IP", "").strip()
+        if os.environ.get("WORDSPACE_TRUST_CF", "").strip() == "1":
+            cf_ip = self._parse_ip(self.headers.get("CF-Connecting-IP"))
+            if cf_ip:
+                return cf_ip
+        real_ip = self._parse_ip(self.headers.get("X-Real-IP"))
         if real_ip:
             return real_ip
         xff = self.headers.get("X-Forwarded-For", "")
         if xff:
-            return xff.split(",")[0].strip()
+            for part in reversed(xff.split(",")):
+                parsed = self._parse_ip(part)
+                if parsed:
+                    return parsed
         return self.client_address[0]
 
     def do_OPTIONS(self):
@@ -518,7 +554,15 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             return
 
         rel_path = "index.html" if path == "/" else path.lstrip("/")
-        if rel_path.replace("\\", "/").startswith("server/"):
+        norm_rel = rel_path.replace("\\", "/").lstrip("/")
+        parts = [p for p in norm_rel.split("/") if p]
+        ext = os.path.splitext(norm_rel)[1].lower()
+        if (
+            not parts
+            or parts[0] in {"server", "releases", "backups", "logs"}
+            or any(p.startswith(".") for p in parts)
+            or ext in {".py", ".pyc", ".db", ".sqlite", ".bak", ".log", ".tmp"}
+        ):
             self._send_bytes("Страница не найдена".encode("utf-8"), "text/plain; charset=utf-8", 404)
             return
         safe_path = os.path.normpath(os.path.join(DIST_DIR, rel_path))
@@ -526,7 +570,6 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             self._send_bytes("Страница не найдена".encode("utf-8"), "text/plain; charset=utf-8", 404)
             return
 
-        ext = os.path.splitext(safe_path)[1].lower()
         ctype = MIME_TYPES.get(ext, "application/octet-stream")
         cache = "no-cache" if ext in (".html", ".js", ".css", ".json") else "public, max-age=300"
         with open(safe_path, "rb") as f:
@@ -649,7 +692,8 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         if not m:
             self._send_json({"error": "method_not_allowed"}, 405)
             return
-        if not accounts.allowed(("put", self._client_ip()), 120):
+        client_ip = self._client_ip()
+        if not accounts.allowed(("put", client_ip), 120):
             self._send_json({"error": "slow_down"}, 429)
             return
         player_id = m.group(1)
@@ -684,7 +728,7 @@ class WordspaceHandler(BaseHTTPRequestHandler):
                 if score.get("rename") is not True:
                     name = current["name"]
                 elapsed_min = max(0.0, (now_ms - current["updated_at"]) / 60000.0)
-                max_allowed = max(current["points"] + 500, int(current["points"] + elapsed_min * 60))
+                max_allowed = max(current["points"] + 500, min(current["points"] + 5000, int(current["points"] + elapsed_min * 60)))
                 if points > max_allowed and points > 2500:
                     logger.warning("Score rate limit rejected for %s: %d -> %d", player_id, current["points"], points)
                     self._send_json({"error": "score_rate_limit"}, 422)
@@ -692,6 +736,9 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             else:
                 if current and current["token_hash"] != token_hash:
                     self._send_json({"error": "wrong_player_token"}, 403)
+                    return
+                if not current and not accounts.allowed(("guest_create", client_ip), 12, window=3600):
+                    self._send_json({"error": "slow_down"}, 429)
                     return
                 if points > UNLINKED_POINTS_CAP:
                     requires_account = True

@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05060c">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://wordspace.185-70-184-64.sslip.io; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Wordspace — 144 темы, 2 304 слова от A1 до C2, карточки с озвучкой, интерактивные тренажёры, общий рейтинг, грамматика и приложение для Windows.">
   <title>Wordspace — английский каждый день</title>
-  <script>try{var p=JSON.parse(localStorage.getItem('wordspace.progress.v1')||'null');if(p&&p.theme&&p.theme!=='violet')document.documentElement.dataset.theme=p.theme;}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=2.21.9">
-  <script defer src="words.js?v=2.21.9"></script>
-  <script defer src="app.js?v=2.21.9"></script>
+  <script src="theme-init.js?v=2.21.10"></script>
+  <link rel="stylesheet" href="styles.css?v=2.21.10">
+  <script defer src="words.js?v=2.21.10"></script>
+  <script defer src="app.js?v=2.21.10"></script>
 </head>
 <body>
   <div class="ambient" aria-hidden="true"></div>
@@ -42,7 +43,7 @@
       </div>
       <div class="download-links">
         <a class="button primary small" href="https://wordspace.185-70-184-64.sslip.io/windows/Wordspace.exe" download><span data-icon="play"></span>Скачать для Windows</a>
-        <a class="button secondary small" href="https://github.com/almaprel88-rgb/wordspace" target="_blank" rel="noopener">GitHub</a>
+        <a class="button secondary small" href="https://github.com/almaprel88-rgb/wordspace" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </aside>

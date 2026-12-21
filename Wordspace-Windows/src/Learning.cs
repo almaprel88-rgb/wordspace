@@ -319,6 +319,8 @@ namespace Wordspace
                         if (!string.IsNullOrEmpty(decrypted)) loaded.RankingToken = decrypted;
                         loaded.EncryptedRankingToken = null;
                     }
+                    if (!string.IsNullOrEmpty(loaded.RankingToken) && !Regex.IsMatch(loaded.RankingToken, @"\A[0-9a-f]{64}\z"))
+                        loaded.RankingToken = null;
                     return loaded;
                 }
             }
@@ -555,13 +557,21 @@ namespace Wordspace
             return points;
         }
 
+        private static string RandomHex(int byteCount)
+        {
+            var bytes = new byte[byteCount];
+            using (var rng = new RNGCryptoServiceProvider())
+                rng.GetBytes(bytes);
+            return BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+        }
+
         public bool PrepareRankingIdentity()
         {
             if (string.IsNullOrEmpty(Data.RankingId) || !Regex.IsMatch(Data.RankingId, @"\A[0-9a-f]{32}\z") ||
                 string.IsNullOrEmpty(Data.RankingToken) || !Regex.IsMatch(Data.RankingToken, @"\A[0-9a-f]{64}\z"))
             {
-                Data.RankingId = Guid.NewGuid().ToString("N").ToLowerInvariant();
-                Data.RankingToken = (Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N")).ToLowerInvariant();
+                Data.RankingId = RandomHex(16);
+                Data.RankingToken = RandomHex(32);
             }
             Save();
             return Saved;

@@ -349,6 +349,10 @@ namespace Wordspace
             string jsonBody, string bearerToken, TimeSpan timeout, Stream fileDestination, long maxBytes)
         {
             string path = relativePathAndQuery.StartsWith("/") ? relativePathAndQuery : "/" + relativePathAndQuery;
+            if (path.IndexOfAny(new[] { '\r', '\n', '\0' }) >= 0)
+                throw new ArgumentException("Invalid request path.", "relativePathAndQuery");
+            if (!string.IsNullOrEmpty(bearerToken) && bearerToken.IndexOfAny(new[] { '\r', '\n', '\0' }) >= 0)
+                throw new ArgumentException("Invalid authorization token.", "bearerToken");
             byte[] bodyBytes = jsonBody != null ? Encoding.UTF8.GetBytes(jsonBody) : null;
             var headerBuilder = new StringBuilder();
             headerBuilder.Append(method.Method).Append(' ').Append(path).Append(" HTTP/1.1\r\n");

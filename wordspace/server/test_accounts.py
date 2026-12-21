@@ -80,6 +80,38 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(self.request("login", password="a long test phrase")[1], 401)
         self.assertEqual(self.request("login", password="brand new long phrase")[1], 200)
 
+    def test_verify_enumeration_and_reset_dos_guard(self):
+        orig_host = accounts.os.environ.get("WORDSPACE_SMTP_HOST")
+        orig_from = accounts.os.environ.get("WORDSPACE_SMTP_FROM")
+        accounts.os.environ["WORDSPACE_SMTP_HOST"] = "127.0.0.1"
+        accounts.os.environ["WORDSPACE_SMTP_FROM"] = "noreply@example.org"
+        try:
+            res, st = self.request("send_code", email="missing@example.org", purpose="verify")
+            self.assertEqual(st, 200)
+            self.assertTrue(res["ok"])
+        finally:
+            if orig_host is None:
+                accounts.os.environ.pop("WORDSPACE_SMTP_HOST", None)
+            else:
+                accounts.os.environ["WORDSPACE_SMTP_HOST"] = orig_host
+            if orig_from is None:
+                accounts.os.environ.pop("WORDSPACE_SMTP_FROM", None)
+            else:
+                accounts.os.environ["WORDSPACE_SMTP_FROM"] = orig_from
+
+        self.request("register")
+        # Acquire both scrypt slots; reset_password with bad code should still reject 400 immediately
+        # without waiting on or exhausting scrypt semaphore slots.
+        self.assertTrue(accounts._slots.acquire(timeout=0.5))
+        self.assertTrue(accounts._slots.acquire(timeout=0.5))
+        try:
+            res, st = self.request("reset_password", code="000000", newPassword="brand new long phrase")
+            self.assertEqual(st, 400)
+            self.assertEqual(res["error"], "bad_code")
+        finally:
+            accounts._slots.release()
+            accounts._slots.release()
+
 
 if __name__ == "__main__":
     unittest.main()

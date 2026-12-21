@@ -180,14 +180,19 @@ namespace Wordspace
                     using (var client = CreateClient(mirror.AllowRedirect, TimeSpan.FromMinutes(4), useProxy))
                     using (var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
                     using (var stream = await response.EnsureSuccessStatusCode().Content.ReadAsStreamAsync().ConfigureAwait(false))
-                    using (var file = File.Create(temp))
                     {
-                        var buffer = new byte[81920];
-                        int n;
-                        while ((n = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+                        var finalUri = response.RequestMessage != null ? response.RequestMessage.RequestUri : null;
+                        if (finalUri != null && !string.Equals(finalUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+                            throw new HttpRequestException("Insecure redirect blocked.");
+                        using (var file = File.Create(temp))
                         {
-                            if (file.Length + n > release.size) throw new IOException("Oversize binary.");
-                            await file.WriteAsync(buffer, 0, n).ConfigureAwait(false);
+                            var buffer = new byte[81920];
+                            int n;
+                            while ((n = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+                            {
+                                if (file.Length + n > release.size) throw new IOException("Oversize binary.");
+                                await file.WriteAsync(buffer, 0, n).ConfigureAwait(false);
+                            }
                         }
                     }
                     return;

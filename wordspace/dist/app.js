@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.21.9';
+const SITE_VERSION = '2.21.10';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -2191,7 +2191,7 @@ function showAccount(mode = 'login') {
       <div class="hero-label eyebrow">${icon('user')} Профиль игрока</div>
       <h1>${title}</h1>
       <p class="nickname-desc">${link ? 'Сохраним ник «' + esc(progress.rankingName) + '», очки и уроки на этом устройстве.'
-        : create ? 'Сначала укажи почту и пароль, затем выбери ник. Письма не отправляются. Сохрани пароль, восстановление пока недоступно.'
+        : create ? 'Сначала укажи почту и пароль, затем выбери ник. Почту можно подтвердить по коду для восстановления пароля.'
         : 'Ник и очки загрузятся из аккаунта. Пройденные уроки хранятся на этом устройстве.'}</p>
       <form class="nick-form account-form">
         <div class="credentials">
@@ -2712,11 +2712,6 @@ async function loadRankingData() {
 }
 
 function showRanking() {
-  if (page === 'privacy') {
-    showPrivacy();
-    if (focus) { window.scrollTo(0, 0); content.focus({ preventScroll: true }); }
-    return;
-  }
   if (!progress.rankingName) {
     pendingRouteAfterNick = '#ranking';
     showAccount();
