@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.21.12';
+const SITE_VERSION = '2.21.13';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -3494,8 +3494,8 @@ function showWindowsDownloadGuide() {
     <div class="panel locked-modal download-modal theme-mint" role="dialog" aria-modal="true" aria-labelledby="download-guide-title">
       <div class="locked-emblem">${icon('play')}</div>
       <div class="locked-pill">Windows · Wordspace.exe (~30 МБ)</div>
-      <h2 id="download-guide-title">Загрузка Wordspace для Windows</h2>
-      <p>Файл <code>Wordspace.exe</code> уже начал скачиваться. Установка не требуется — просто выполни 3 простых шага:</p>
+      <h2 id="download-guide-title">Установка Wordspace для Windows</h2>
+      <p>Установка не требуется — приложение работает из одного файла <code>Wordspace.exe</code>. Прочитай 3 шага и нажми кнопку загрузки:</p>
       <ol class="download-steps">
         <li class="download-step">
           <span class="download-step-num">1</span>
@@ -3511,9 +3511,9 @@ function showWindowsDownloadGuide() {
         </li>
       </ol>
       <div class="locked-actions">
-        <button type="button" class="button primary small" data-download-close="1">Понятно</button>
-        <a class="button secondary small" href="https://wordspace.185-70-184-64.sslip.io/windows/Wordspace.exe" download>Скачать снова</a>
+        <a class="button primary small" href="https://wordspace.185-70-184-64.sslip.io/windows/Wordspace.exe" download>${icon('play')}Скачать Wordspace.exe</a>
         <a class="button secondary small" href="https://github.com/almaprel88-rgb/wordspace/releases/latest" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button type="button" class="button secondary small" data-download-close="1">Закрыть</button>
       </div>
     </div>`;
   const close = () => {
@@ -3524,12 +3524,10 @@ function showWindowsDownloadGuide() {
     if (event.target === overlay || event.target.closest('[data-download-close]')) close();
   };
   document.body.appendChild(overlay);
-  overlay.querySelector('[data-download-close]')?.focus();
+  overlay.querySelector('.locked-actions a')?.focus();
 }
 
-document.getElementById('download-windows-btn')?.addEventListener('click', () => {
-  window.setTimeout(showWindowsDownloadGuide, 80);
-});
+document.getElementById('download-windows-btn')?.addEventListener('click', showWindowsDownloadGuide);
 document.getElementById('site-update-btn')?.addEventListener('click', performManualSiteUpdate);
 document.getElementById('site-update-modal-btn')?.addEventListener('click', performManualSiteUpdate);
 window.setTimeout(() => {
