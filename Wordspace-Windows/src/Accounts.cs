@@ -49,6 +49,25 @@ namespace Wordspace
                 throw new InvalidDataException();
             return result;
         }
+
+        public async Task<CloudProgressEnvelope> GetCloudProgressAsync(string bearerToken)
+        {
+            var reply = await ServerTransport.SendAsync(
+                HttpMethod.Get, "api/progress", null, bearerToken, TimeSpan.FromSeconds(10), true).ConfigureAwait(false);
+            if (!reply.IsSuccessStatusCode || string.IsNullOrWhiteSpace(reply.Body)) return null;
+            try { return json.Deserialize<CloudProgressEnvelope>(reply.Body); }
+            catch (ArgumentException) { return null; }
+        }
+
+        public async Task<CloudProgressEnvelope> PutCloudProgressAsync(string bearerToken, int baseRevision, CloudProgressDto payload)
+        {
+            string body = json.Serialize(new { baseRevision = baseRevision, progress = payload });
+            var reply = await ServerTransport.SendAsync(
+                HttpMethod.Put, "api/progress", body, bearerToken, TimeSpan.FromSeconds(12), true).ConfigureAwait(false);
+            if (!reply.IsSuccessStatusCode || string.IsNullOrWhiteSpace(reply.Body)) return null;
+            try { return json.Deserialize<CloudProgressEnvelope>(reply.Body); }
+            catch (ArgumentException) { return null; }
+        }
     }
 
     internal sealed partial class LearningProgress
@@ -81,7 +100,7 @@ namespace Wordspace
             active.Data.Points = Math.Max(active.Data.Points, result.points);
             if (active.Data.Placement == null && result.level != "A1" && CourseLevel.Find(result.level) != null)
                 active.Data.Placement = new PlacementResult { Level = result.level };
-            active.Save();
+            active.Save(false);
             if (!active.Saved) throw new IOException();
             return active;
         }
@@ -117,6 +136,25 @@ namespace Wordspace
 
     internal sealed partial class MainWindow
     {
+        private async Task BootstrapCloudProgressAsync(LearningProgress target, string token, bool pushLocalFirst)
+        {
+            if (target == null || string.IsNullOrEmpty(token)) return;
+            try
+            {
+                if (pushLocalFirst || target.HasAnyStudyData())
+                {
+                    var pushed = await rankingClient.PutCloudProgressAsync(token, 0, target.BuildCloudProgressDto());
+                    if (pushed != null && pushed.progress != null)
+                        target.ApplyCloudProgress(pushed.progress, pushed.revision);
+                    return;
+                }
+                var pulled = await rankingClient.GetCloudProgressAsync(token);
+                if (pulled != null && pulled.revision > 0 && pulled.progress != null)
+                    target.ApplyCloudProgress(pulled.progress, pulled.revision);
+            }
+            catch (Exception) { /* Offline login still works and syncs later. */ }
+        }
+
         private void SwitchProfile(LearningProgress next)
         {
             var window = new MainWindow(catalog, next);
@@ -252,7 +290,10 @@ namespace Wordspace
                         status.Text = AccountMessage(reply.error);
                         return;
                     }
-                    SwitchProfile(progress.EnterAccount(reply, address, link));
+                    var next = progress.EnterAccount(reply, address, link);
+                    await BootstrapCloudProgressAsync(next, reply.token, link);
+                    if (!IsLoaded) return;
+                    SwitchProfile(next);
                 }
                 catch (NicknameTakenException) { status.Text = AccountMessage("name_taken"); }
                 catch (IOException) { status.Text = "Не удалось сохранить профиль на устройстве."; }
@@ -263,9 +304,9 @@ namespace Wordspace
                 }
                 finally { submit.IsEnabled = alternate.IsEnabled = offline.IsEnabled = credentials.IsEnabled = nick.IsEnabled = true; }
             };
-            var desc = link ? "Сохраним ник «" + progress.Data.RankingName + "», очки и уроки на этом устройстве."
+            var desc = link ? "Сохраним ник «" + progress.Data.RankingName + "», очки, слова и уроки в облаке."
                 : create ? "Сначала укажи почту и пароль, затем выбери ник. При наличии SMTP придёт код подтверждения."
-                : "Ник и очки загрузятся из аккаунта. Пройденные уроки хранятся на этом устройстве.";
+                : "Ник, очки, слова и пройденные уроки загрузятся из облака на это устройство.";
             var privacyLink = Button("Политика конфиденциальности", ShowPrivacy, "Nav");
             privacyLink.HorizontalAlignment = HorizontalAlignment.Left;
             privacyLink.Margin = new Thickness(-8, 6, 0, 0);
@@ -343,7 +384,10 @@ namespace Wordspace
                         var r = await rankingClient.Account("reset_password", new { email = address, code = code.Text.Trim(), newPassword = pass.Password });
                         if (body != view || !IsLoaded) return;
                         if (r.error != null) { status.Text = AccountMessage(r.error); return; }
-                        SwitchProfile(progress.EnterAccount(r, address, false));
+                        var next = progress.EnterAccount(r, address, false);
+                        await BootstrapCloudProgressAsync(next, r.token, false);
+                        if (!IsLoaded) return;
+                        SwitchProfile(next);
                     }
                 }
                 catch (IOException) { status.Text = "Не удалось сохранить профиль на устройстве."; }

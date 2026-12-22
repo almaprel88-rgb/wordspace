@@ -180,6 +180,39 @@ namespace Wordspace
         public bool Difficult { get; set; }
     }
 
+    public sealed class CloudWordState
+    {
+        public int level { get; set; }
+        public string due { get; set; }
+        public bool difficult { get; set; }
+    }
+
+    public sealed class CloudProgressDto
+    {
+        public Dictionary<string, CloudWordState> words { get; set; }
+        public Dictionary<string, int> days { get; set; }
+        public string[] favorites { get; set; }
+        public string[] completedTopics { get; set; }
+        public string[] passedExams { get; set; }
+        public string level { get; set; }
+        public string maxUnlockedLevel { get; set; }
+        public int answers { get; set; }
+        public int correct { get; set; }
+        public int dialogueReplies { get; set; }
+        public int dailyGoal { get; set; }
+        public bool autoSpeak { get; set; }
+        public string theme { get; set; }
+        public bool guideDone { get; set; }
+    }
+
+    public sealed class CloudProgressEnvelope
+    {
+        public int revision { get; set; }
+        public long updatedAt { get; set; }
+        public CloudProgressDto progress { get; set; }
+        public string error { get; set; }
+    }
+
     public sealed class ProgressData
     {
         public Dictionary<string, WordProgress> Words { get; set; }
@@ -209,6 +242,8 @@ namespace Wordspace
         public int SpeechRate { get; set; }
         public int Correct { get; set; }
         public int Answers { get; set; }
+        public int ProgressRevision { get; set; }
+        public bool ProgressDirty { get; set; }
 
         public ProgressData()
         {
@@ -236,6 +271,7 @@ namespace Wordspace
         public const int RenameCostPoints = 100;
         public bool Saved { get; private set; }
         public event Action ScoreOrLevelChanged;
+        public event Action ProgressChanged;
         public event Action<Reward> RewardUnlocked;
         public event Action<int, int> PointsEarned;
         public DateTime Today { get { return clock().Date; } }
@@ -565,6 +601,104 @@ namespace Wordspace
             return BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
         }
 
+        public bool HasAnyStudyData()
+        {
+            return (Data.Words != null && Data.Words.Count > 0) ||
+                (Data.Favorites != null && Data.Favorites.Count > 0) ||
+                (Data.PassedLevelExams != null && Data.PassedLevelExams.Count > 0) ||
+                (Data.CompletedTopics != null && Data.CompletedTopics.Count > 0) ||
+                (Data.Days != null && Data.Days.Count > 0);
+        }
+
+        public CloudProgressDto BuildCloudProgressDto()
+        {
+            var wordsOut = new Dictionary<string, CloudWordState>(StringComparer.Ordinal);
+            if (Data.Words != null)
+            {
+                foreach (var kv in Data.Words)
+                {
+                    if (string.IsNullOrEmpty(kv.Key) || kv.Value == null) continue;
+                    wordsOut[kv.Key] = new CloudWordState
+                    {
+                        level = kv.Value.Level,
+                        due = string.IsNullOrEmpty(kv.Value.Due) ? "1970-01-01" : kv.Value.Due,
+                        difficult = kv.Value.Difficult
+                    };
+                }
+            }
+            string activeLvl = !string.IsNullOrEmpty(Data.SelectedLevel) && CourseLevel.Find(Data.SelectedLevel) != null
+                ? Data.SelectedLevel
+                : (Level != null ? Level.Id : "");
+            return new CloudProgressDto
+            {
+                words = wordsOut,
+                days = Data.Days != null ? new Dictionary<string, int>(Data.Days, StringComparer.Ordinal) : new Dictionary<string, int>(StringComparer.Ordinal),
+                favorites = Data.Favorites != null ? Data.Favorites.ToArray() : new string[0],
+                completedTopics = Data.CompletedTopics != null ? Data.CompletedTopics.ToArray() : new string[0],
+                passedExams = Data.PassedLevelExams != null ? Data.PassedLevelExams.ToArray() : new string[0],
+                level = activeLvl,
+                maxUnlockedLevel = MaxUnlockedLevel != null ? MaxUnlockedLevel.Id : activeLvl,
+                answers = Math.Max(0, Data.Answers),
+                correct = Math.Max(0, Math.Min(Data.Answers, Data.Correct)),
+                dialogueReplies = Math.Max(0, Data.DialogueReplies),
+                dailyGoal = Goal,
+                autoSpeak = Data.AutoPronounce,
+                theme = ActiveThemeId,
+                guideDone = Data.GuideCompleted
+            };
+        }
+
+        public bool ApplyCloudProgress(CloudProgressDto cloud, int revision)
+        {
+            if (cloud == null) return false;
+            var wordsOut = new Dictionary<string, WordProgress>(StringComparer.Ordinal);
+            if (cloud.words != null)
+            {
+                foreach (var kv in cloud.words)
+                {
+                    if (string.IsNullOrEmpty(kv.Key) || kv.Value == null) continue;
+                    wordsOut[kv.Key] = new WordProgress
+                    {
+                        Level = Math.Max(0, Math.Min(10, kv.Value.level)),
+                        Due = string.IsNullOrEmpty(kv.Value.due) ? "1970-01-01" : kv.Value.due,
+                        Difficult = kv.Value.difficult
+                    };
+                }
+            }
+            Data.Words = wordsOut;
+            Data.Days = cloud.days != null ? new Dictionary<string, int>(cloud.days, StringComparer.Ordinal) : new Dictionary<string, int>(StringComparer.Ordinal);
+            Data.Favorites = cloud.favorites != null ? cloud.favorites.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList() : new List<string>();
+            Data.CompletedTopics = cloud.completedTopics != null ? cloud.completedTopics.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList() : new List<string>();
+            Data.PassedLevelExams = cloud.passedExams != null ? cloud.passedExams.Where(s => CourseLevel.Find(s) != null).Distinct(StringComparer.Ordinal).ToList() : new List<string>();
+            if (!string.IsNullOrEmpty(cloud.level) && CourseLevel.Find(cloud.level) != null)
+                Data.SelectedLevel = cloud.level;
+            string placementLvl = !string.IsNullOrEmpty(cloud.maxUnlockedLevel) && CourseLevel.Find(cloud.maxUnlockedLevel) != null
+                ? cloud.maxUnlockedLevel
+                : (!string.IsNullOrEmpty(cloud.level) && CourseLevel.Find(cloud.level) != null ? cloud.level : "");
+            if (!string.IsNullOrEmpty(placementLvl))
+            {
+                if (Data.Placement == null) Data.Placement = new PlacementResult { Level = placementLvl };
+                else
+                {
+                    var curPl = CourseLevel.Find(Data.Placement.Level);
+                    var nextPl = CourseLevel.Find(placementLvl);
+                    if (curPl == null || (nextPl != null && nextPl.Rank > curPl.Rank))
+                        Data.Placement.Level = placementLvl;
+                }
+            }
+            if (cloud.answers > Data.Answers) Data.Answers = cloud.answers;
+            if (cloud.correct > Data.Correct) Data.Correct = Math.Min(Data.Answers, cloud.correct);
+            if (cloud.dialogueReplies > Data.DialogueReplies) Data.DialogueReplies = cloud.dialogueReplies;
+            if (cloud.dailyGoal >= 3 && cloud.dailyGoal <= 100) Data.DailyGoalCount = cloud.dailyGoal;
+            Data.AutoPronounce = cloud.autoSpeak;
+            if (!string.IsNullOrEmpty(cloud.theme)) Data.ThemeId = cloud.theme;
+            if (cloud.guideDone) Data.GuideCompleted = true;
+            if (revision > Data.ProgressRevision) Data.ProgressRevision = revision;
+            Data.ProgressDirty = false;
+            Save(false);
+            return Saved;
+        }
+
         public bool PrepareRankingIdentity()
         {
             if (string.IsNullOrEmpty(Data.RankingId) || !Regex.IsMatch(Data.RankingId, @"\A[0-9a-f]{32}\z") ||
@@ -573,7 +707,7 @@ namespace Wordspace
                 Data.RankingId = RandomHex(16);
                 Data.RankingToken = RandomHex(32);
             }
-            Save();
+            Save(false);
             return Saved;
         }
 
@@ -624,7 +758,13 @@ namespace Wordspace
 
         private void Save()
         {
+            Save(true);
+        }
+
+        private void Save(bool markDirty)
+        {
             Saved = false;
+            if (markDirty) Data.ProgressDirty = true;
             string plainToken = Data.RankingToken;
             string encrypted = EncryptToken(plainToken);
             try
@@ -647,6 +787,11 @@ namespace Wordspace
             {
                 Data.RankingToken = plainToken;
                 Data.EncryptedRankingToken = null;
+            }
+            if (Saved && markDirty)
+            {
+                var handler = ProgressChanged;
+                if (handler != null) handler();
             }
         }
     }

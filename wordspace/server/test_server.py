@@ -93,6 +93,44 @@ class ServerSecurityTests(unittest.TestCase):
         )
         self.assertEqual(st, 429)
 
+    def test_cloud_progress_http_endpoints(self):
+        st, _, _ = self.request("GET", "/api/progress")
+        self.assertEqual(st, 401)
+        st_reg, _, raw_reg = self.request(
+            "POST",
+            "/api/account/register",
+            body={"email": "cloud@example.org", "password": "a long secure phrase", "name": "CloudUser"},
+        )
+        self.assertEqual(st_reg, 200)
+        tok = json.loads(raw_reg.decode("utf-8"))["token"]
+        hdrs = {"Authorization": f"Bearer {tok}"}
+
+        st_get, _, raw_get = self.request("GET", "/api/progress", headers=hdrs)
+        self.assertEqual(st_get, 200)
+        self.assertEqual(json.loads(raw_get.decode("utf-8"))["revision"], 0)
+
+        st_put, _, raw_put = self.request(
+            "PUT",
+            "/api/progress",
+            body={
+                "baseRevision": 0,
+                "progress": {
+                    "words": {"waiter": {"level": 3, "due": "2026-12-30", "difficult": False}},
+                    "favorites": ["waiter"],
+                    "level": "A2",
+                },
+            },
+            headers=hdrs,
+        )
+        self.assertEqual(st_put, 200)
+        put_data = json.loads(raw_put.decode("utf-8"))
+        self.assertEqual(put_data["revision"], 1)
+        self.assertEqual(put_data["progress"]["words"]["waiter"]["level"], 3)
+
+        st_get2, _, raw_get2 = self.request("GET", "/api/progress", headers=hdrs)
+        self.assertEqual(st_get2, 200)
+        self.assertEqual(json.loads(raw_get2.decode("utf-8"))["progress"]["favorites"], ["waiter"])
+
 
 if __name__ == "__main__":
     unittest.main()

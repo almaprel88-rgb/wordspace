@@ -108,6 +108,7 @@ namespace Wordspace
             voice.PlaybackFailed += () => Dispatcher.BeginInvoke(new Action(() => ShowNotice("Не удалось воспроизвести слово. Проверь устройство вывода звука.")));
             Closed += (sender, args) => { StopBlitzTimer(); StopRankingSyncTimer(); StopAchievementTimer(); if (noticeTimer != null) noticeTimer.Stop(); voice.Dispose(); dialogueEngine.Dispose(); rankingClient.Dispose(); };
             progress.ScoreOrLevelChanged += () => Dispatcher.BeginInvoke(new Action(ScheduleRankingSync));
+            progress.ProgressChanged += () => Dispatcher.BeginInvoke(new Action(ScheduleRankingSync));
             progress.PointsEarned += (before, after) =>
             {
                 var names = MilestoneIds.Where(id => PortraitCosts[id] > 0 && before < PortraitCosts[id] && after >= PortraitCosts[id])

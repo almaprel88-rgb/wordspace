@@ -143,13 +143,13 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.21.13';
+const SITE_VERSION = '2.21.14';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
 
 function emptyProfile() {
-  return { words: {}, days: {}, favorites: [], passedExams: [], completedTopics: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: false, theme: 'violet', dailyGoal: 12, speechRate: .88, rankingId: '', rankingToken: '', rankingName: '', nicknameChanges: 0, emailVerified: false, guideDone: false };
+  return { words: {}, days: {}, favorites: [], passedExams: [], completedTopics: [], xp: 0, correct: 0, answers: 0, dialogueReplies: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: false, theme: 'violet', dailyGoal: 12, speechRate: .88, rankingId: '', rankingToken: '', rankingName: '', nicknameChanges: 0, emailVerified: false, guideDone: false, progressRevision: 0, progressDirty: false };
 }
 
 function loadProgress() {
@@ -180,6 +180,8 @@ function loadProgress() {
         nicknameChanges: Number(saved.nicknameChanges) > 0 ? Math.floor(Number(saved.nicknameChanges)) : 0,
         emailVerified: Boolean(saved.emailVerified),
         guideDone: Boolean(saved.guideDone),
+        progressRevision: Number(saved.progressRevision) > 0 ? Math.floor(Number(saved.progressRevision)) : 0,
+        progressDirty: Boolean(saved.progressDirty),
       };
     }
     return empty;
@@ -647,7 +649,160 @@ function applyTheme(themeId) {
   if (meta && info) meta.setAttribute('content', info.meta);
 }
 
-function persist() {
+let cloudSyncTimer = null;
+let cloudSyncBusy = false;
+
+function cloudProgressPayload(src = progress) {
+  const wordsOut = {};
+  for (const [wid, st] of Object.entries(src.words || {})) {
+    if (!st || typeof st !== 'object') continue;
+    wordsOut[wid] = {
+      level: Math.max(0, Math.min(10, Math.floor(Number(st.level) || 0))),
+      due: typeof st.due === 'string' ? st.due : '1970-01-01',
+      difficult: Boolean(st.difficult),
+    };
+  }
+  return {
+    words: wordsOut,
+    days: src.days && typeof src.days === 'object' ? src.days : {},
+    favorites: Array.isArray(src.favorites) ? src.favorites : [],
+    completedTopics: Array.isArray(src.completedTopics) ? src.completedTopics : [],
+    passedExams: Array.isArray(src.passedExams) ? src.passedExams : [],
+    level: levelMap.has(src.level) ? src.level : 'A1',
+    maxUnlockedLevel: levelMap.has(src.maxUnlockedLevel) ? src.maxUnlockedLevel : (levelMap.has(src.level) ? src.level : 'A1'),
+    answers: Math.max(0, Math.floor(Number(src.answers) || 0)),
+    correct: Math.max(0, Math.min(Math.floor(Number(src.answers) || 0), Math.floor(Number(src.correct) || 0))),
+    dialogueReplies: Math.max(0, Math.floor(Number(src.dialogueReplies) || 0)),
+    dailyGoal: Number(src.dailyGoal) >= 3 ? Math.floor(Number(src.dailyGoal)) : 12,
+    autoSpeak: Boolean(src.autoSpeak),
+    theme: themeIds.has(src.theme) ? src.theme : 'violet',
+    guideDone: Boolean(src.guideDone),
+  };
+}
+
+function applyCloudToProfile(target, cloud, rev) {
+  if (!cloud || typeof cloud !== 'object') return false;
+  target.words = cloud.words && typeof cloud.words === 'object' ? cloud.words : {};
+  target.days = cloud.days && typeof cloud.days === 'object' ? cloud.days : {};
+  target.favorites = Array.isArray(cloud.favorites) ? cloud.favorites : [];
+  target.completedTopics = Array.isArray(cloud.completedTopics) ? cloud.completedTopics : [];
+  target.passedExams = Array.isArray(cloud.passedExams) ? cloud.passedExams : [];
+  if (levelMap.has(cloud.level)) target.level = cloud.level;
+  if (levelMap.has(cloud.maxUnlockedLevel)) target.maxUnlockedLevel = cloud.maxUnlockedLevel;
+  if (typeof cloud.answers === 'number') target.answers = Math.max(0, Math.floor(cloud.answers));
+  if (typeof cloud.correct === 'number') target.correct = Math.max(0, Math.floor(cloud.correct));
+  if (typeof cloud.dialogueReplies === 'number') target.dialogueReplies = Math.max(0, Math.floor(cloud.dialogueReplies));
+  if (Number(cloud.dailyGoal) >= 3) target.dailyGoal = Math.floor(Number(cloud.dailyGoal));
+  if (typeof cloud.autoSpeak === 'boolean') target.autoSpeak = cloud.autoSpeak;
+  if (themeIds.has(cloud.theme)) target.theme = cloud.theme;
+  if (cloud.guideDone) target.guideDone = true;
+  target.progressRevision = Number(rev) > 0 ? Math.floor(Number(rev)) : (target.progressRevision || 0);
+  target.progressDirty = false;
+  return true;
+}
+
+async function fetchCloudProgressRequest(method, token, payload = null, timeoutMs = 12000) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : 0;
+  try {
+    const headers = { 'Authorization': `Bearer ${token}` };
+    if (payload) headers['Content-Type'] = 'application/json';
+    const res = await fetch(`${rankingApiBase}/api/progress`, {
+      method,
+      headers,
+      body: payload ? JSON.stringify(payload) : undefined,
+      cache: 'no-store',
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    if (timer) window.clearTimeout(timer);
+  }
+}
+
+async function bootstrapAccountProgress(profileObj, token, pushLocalFirst = false) {
+  if (!token || !/^[0-9a-f]{64}$/.test(token)) return;
+  const hasLocal = Boolean(
+    Object.keys(profileObj.words || {}).length ||
+    (profileObj.favorites || []).length ||
+    (profileObj.passedExams || []).length ||
+    Object.keys(profileObj.days || {}).length
+  );
+  if (pushLocalFirst || hasLocal) {
+    const saved = await fetchCloudProgressRequest('PUT', token, {
+      baseRevision: 0,
+      progress: cloudProgressPayload(profileObj),
+    }, 5000);
+    if (saved?.progress) applyCloudToProfile(profileObj, saved.progress, saved.revision);
+    else if (pushLocalFirst) profileObj.progressDirty = true;
+    return;
+  }
+  const pulled = await fetchCloudProgressRequest('GET', token, null, 5000);
+  if (pulled && pulled.revision > 0 && pulled.progress) {
+    applyCloudToProfile(profileObj, pulled.progress, pulled.revision);
+  }
+}
+
+async function syncCloudProgress() {
+  if (cloudSyncBusy || !progress.accountEmail || !/^[0-9a-f]{64}$/.test(progress.rankingToken || '')) return;
+  cloudSyncBusy = true;
+  try {
+    const hasLocal = Boolean(
+      Object.keys(progress.words || {}).length ||
+      (progress.favorites || []).length ||
+      (progress.passedExams || []).length
+    );
+    if (progress.progressDirty) {
+      const saved = await fetchCloudProgressRequest('PUT', progress.rankingToken, {
+        baseRevision: progress.progressRevision || 0,
+        progress: cloudProgressPayload(),
+      });
+      if (saved?.progress) {
+        applyCloudToProfile(progress, saved.progress, saved.revision);
+        applyTheme(progress.theme);
+        persist(false);
+      }
+      return;
+    }
+    const pulled = await fetchCloudProgressRequest('GET', progress.rankingToken);
+    if (!pulled) return;
+    if (pulled.revision === 0 && hasLocal) {
+      const seeded = await fetchCloudProgressRequest('PUT', progress.rankingToken, {
+        baseRevision: 0,
+        progress: cloudProgressPayload(),
+      });
+      if (seeded?.progress) {
+        applyCloudToProfile(progress, seeded.progress, seeded.revision);
+        persist(false);
+      }
+    } else if (pulled.revision > (progress.progressRevision || 0) && pulled.progress) {
+      applyCloudToProfile(progress, pulled.progress, pulled.revision);
+      applyTheme(progress.theme);
+      persist(false);
+      if (!session) {
+        activeRoute = '';
+        renderRoute({ focus: false });
+      }
+    }
+  } finally {
+    cloudSyncBusy = false;
+  }
+}
+
+function scheduleCloudSync(delay = 1600) {
+  if (!progress.accountEmail || !/^[0-9a-f]{64}$/.test(progress.rankingToken || '')) return;
+  window.clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = window.setTimeout(() => { syncCloudProgress(); }, delay);
+}
+
+function persist(markDirty = true) {
+  if (markDirty) {
+    progress.progressDirty = true;
+    scheduleCloudSync();
+  }
   if (storageAvailable) {
     try {
       localStorage.setItem(storageKey, JSON.stringify(progress));
@@ -2190,9 +2345,9 @@ function showAccount(mode = 'login') {
     <section class="panel nickname-card">
       <div class="hero-label eyebrow">${icon('user')} Профиль игрока</div>
       <h1>${title}</h1>
-      <p class="nickname-desc">${link ? 'Сохраним ник «' + esc(progress.rankingName) + '», очки и уроки на этом устройстве.'
+      <p class="nickname-desc">${link ? 'Сохраним ник «' + esc(progress.rankingName) + '», очки, слова и уроки в облаке.'
         : create ? 'Сначала укажи почту и пароль, затем выбери ник. Почту можно подтвердить по коду для восстановления пароля.'
-        : 'Ник и очки загрузятся из аккаунта. Пройденные уроки хранятся на этом устройстве.'}</p>
+        : 'Ник, очки, слова и пройденные уроки загрузятся из облака на это устройство.'}</p>
       <form class="nick-form account-form">
         <div class="credentials">
           <label>Электронная почта<input type="email" name="email" autocomplete="username" maxlength="254" required placeholder="name@example.com"></label>
@@ -2275,9 +2430,11 @@ function showAccount(mode = 'login') {
       if (!form.isConnected) return;
       if (!link && progress.rankingId) archiveAccount();
       const local = link ? progress : JSON.parse(localStorage.getItem(storageKey + '.' + result.playerId) || '{}');
-      switchAccount({ ...emptyProfile(), ...local, rankingId: result.playerId, rankingToken: result.token,
+      const nextProfile = { ...emptyProfile(), ...local, rankingId: result.playerId, rankingToken: result.token,
         rankingName: result.name, xp: Math.max(local.xp || 0, result.points), level: local.level || result.level,
-        collection: result.collection, accountEmail: email.value.trim().toLowerCase(), emailVerified: Boolean(result.verified), expires: result.expires });
+        collection: result.collection, accountEmail: email.value.trim().toLowerCase(), emailVerified: Boolean(result.verified), expires: result.expires };
+      await bootstrapAccountProgress(nextProfile, result.token, link);
+      switchAccount(nextProfile);
     } catch (error) {
       status.textContent = accountErrors[error.message] || 'Не удалось войти. Проверь подключение и разрешение на сохранение данных.';
       if (!link && !accountErrors[error.message] && offlineBtn) offlineBtn.hidden = false;
@@ -2360,9 +2517,11 @@ function showPasswordReset(prefillEmail = '') {
         const result = await accountRequest('reset_password', { email: email.value.trim(), code: code.value.trim(), newPassword: newPassword.value });
         if (!form.isConnected) return;
         const local = JSON.parse(localStorage.getItem(storageKey + '.' + result.playerId) || '{}');
-        switchAccount({ ...emptyProfile(), ...local, rankingId: result.playerId, rankingToken: result.token,
+        const nextProfile = { ...emptyProfile(), ...local, rankingId: result.playerId, rankingToken: result.token,
           rankingName: result.name, xp: Math.max(local.xp || 0, result.points), level: local.level || result.level,
-          collection: result.collection, accountEmail: email.value.trim().toLowerCase(), emailVerified: true, expires: result.expires });
+          collection: result.collection, accountEmail: email.value.trim().toLowerCase(), emailVerified: true, expires: result.expires };
+        await bootstrapAccountProgress(nextProfile, result.token, false);
+        switchAccount(nextProfile);
       }
     } catch (error) {
       status.textContent = accountErrors[error.message] || 'Не удалось выполнить запрос. Проверь подключение.';
@@ -2982,8 +3141,8 @@ content.addEventListener('click', event => {
         const keepRankToken = progress.rankingToken;
         const keepRankName = progress.rankingName;
         const keepRenames = progress.nicknameChanges || 0;
-        progress = { words: {}, days: {}, favorites: [], passedExams: [], xp: 0, correct: 0, answers: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate, collection: progress.accountEmail ? progress.collection : { earned: 0, spent: 0, owned: 0, selected: 0, renames: keepRenames, revision: 0 }, accountEmail: progress.accountEmail, expires: progress.expires, rankingId: keepRankId, rankingToken: keepRankToken, rankingName: keepRankName, nicknameChanges: keepRenames, guideDone: true };
-        persist();
+        progress = { words: {}, days: {}, favorites: [], passedExams: [], completedTopics: [], xp: 0, correct: 0, answers: 0, dialogueReplies: 0, level: 'A1', maxUnlockedLevel: 'A1', autoSpeak: keepAuto, theme: keepTheme, dailyGoal: keepGoal, speechRate: keepRate, collection: progress.accountEmail ? progress.collection : { earned: 0, spent: 0, owned: 0, selected: 0, renames: keepRenames, revision: 0 }, accountEmail: progress.accountEmail, emailVerified: progress.emailVerified, expires: progress.expires, rankingId: keepRankId, rankingToken: keepRankToken, rankingName: keepRankName, nicknameChanges: keepRenames, guideDone: true, progressRevision: progress.progressRevision || 0, progressDirty: false };
+        persist(false);
         announce('Локальный прогресс очищен.');
         showSettings();
       }
@@ -3533,10 +3692,14 @@ document.getElementById('site-update-modal-btn')?.addEventListener('click', perf
 window.setTimeout(() => {
   checkSiteVersion();
   reportSiteVisit();
+  syncCloudProgress();
 }, 400);
 window.setInterval(checkSiteVersion, 60000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') checkSiteVersion();
+  if (document.visibilityState === 'visible') {
+    checkSiteVersion();
+    syncCloudProgress();
+  }
 });
 
 for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = iconDrawing(element.dataset.icon);

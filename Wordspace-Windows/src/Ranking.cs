@@ -749,6 +749,10 @@ namespace Wordspace
                     accountCapNotified = true;
                     ShowNotice("Привяжи почту в Настройках, чтобы сохранять в рейтинге больше " + rankingClient.accountCapReached + " очков.");
                 }
+                if (!string.IsNullOrEmpty(progress.Data.AccountEmail) && Regex.IsMatch(progress.Data.RankingToken ?? "", @"\A[0-9a-f]{64}\z"))
+                {
+                    await SyncCloudProgressAsync().ConfigureAwait(true);
+                }
                 lastRankingSyncError = "";
                 UpdateServerStatus(true);
             }
@@ -762,6 +766,49 @@ namespace Wordspace
                 lastRankingSyncError = "offline";
                 UpdateServerStatus(false);
             }
+        }
+
+        private async Task SyncCloudProgressAsync()
+        {
+            string token = progress.Data.RankingToken;
+            if (string.IsNullOrEmpty(token)) return;
+            try
+            {
+                if (progress.Data.ProgressDirty)
+                {
+                    var pushed = await rankingClient.PutCloudProgressAsync(token, progress.Data.ProgressRevision, progress.BuildCloudProgressDto());
+                    if (IsLoaded && pushed != null && pushed.progress != null)
+                    {
+                        progress.ApplyCloudProgress(pushed.progress, pushed.revision);
+                        ApplyTheme(progress.ActiveThemeId, false);
+                        UpdateHeader();
+                    }
+                    return;
+                }
+                var pulled = await rankingClient.GetCloudProgressAsync(token);
+                if (!IsLoaded || pulled == null) return;
+                if (pulled.revision == 0 && progress.HasAnyStudyData())
+                {
+                    var seeded = await rankingClient.PutCloudProgressAsync(token, 0, progress.BuildCloudProgressDto());
+                    if (IsLoaded && seeded != null && seeded.progress != null)
+                    {
+                        progress.ApplyCloudProgress(seeded.progress, seeded.revision);
+                        UpdateHeader();
+                    }
+                }
+                else if (pulled.revision > progress.Data.ProgressRevision && pulled.progress != null)
+                {
+                    progress.ApplyCloudProgress(pulled.progress, pulled.revision);
+                    ApplyTheme(progress.ActiveThemeId, false);
+                    UpdateHeader();
+                    if (currentPage == "overview") ShowOverview();
+                    else if (currentPage == "progress") ShowProgress();
+                    else if (currentPage == "dictionary") OpenDictionary();
+                    else if (currentPage == "practice") ShowPractice();
+                    else if (currentPage == "settings") ShowSettings();
+                }
+            }
+            catch (Exception) { /* Retry automatically on next sync tick. */ }
         }
 
         private static void AnimateEntrance(FrameworkElement element, int delayMs, double offsetY = 12, int durationMs = 300)

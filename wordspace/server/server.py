@@ -1,6 +1,7 @@
 import accounts
 import analytics
 import avatars
+import progress_sync
 import base64
 import hashlib
 import ipaddress
@@ -23,7 +24,7 @@ RELEASES_DIR = os.path.join(BASE_DIR, "releases")
 BACKUPS_DIR = os.path.join(BASE_DIR, "backups")
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
 DB_PATH = os.environ.get("WORDSPACE_DB_PATH") or os.path.join(BASE_DIR, "wordspace.db")
-SITE_VERSION = "2.21.13"
+SITE_VERSION = "2.21.14"
 
 MAX_LEADERBOARD_POINTS = 250000
 UNLINKED_POINTS_CAP = 1500
@@ -143,6 +144,7 @@ with db_lock:
     accounts.initialize(DB_CONN)
     avatars.initialize(DB_CONN)
     analytics.initialize(DB_CONN)
+    progress_sync.initialize(DB_CONN)
 if os.environ.get("WORDSPACE_DISABLE_BOT", "").strip() != "1":
     analytics.start_telegram_bot(DB_CONN, db_lock, BASE_DIR)
 
@@ -429,13 +431,13 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self._write_safe(data)
 
-    def _read_small_json(self):
+    def _read_json_limit(self, max_bytes=2048):
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             self.close_connection = True
             return None
-        if length <= 0 or length > 2048:
+        if length <= 0 or length > max_bytes:
             self.close_connection = True
             return None
         raw = self.rfile.read(length)
@@ -443,6 +445,9 @@ class WordspaceHandler(BaseHTTPRequestHandler):
             return json.loads(raw.decode("utf-8"))
         except Exception:
             return None
+
+    def _read_small_json(self):
+        return self._read_json_limit(2048)
 
     def _parse_ip(self, raw):
         candidate = (raw or "").strip()
@@ -488,6 +493,23 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         if path == "/api/leaderboard":
             players = standings()
             self._send_json({"players": players, "total": len(players)})
+            return
+
+        if path == "/api/progress":
+            if not accounts.allowed(("progress", self._client_ip()), 90):
+                self._send_json({"error": "slow_down"}, 429)
+                return
+            auth = HEX64_RE.fullmatch(self.headers.get("Authorization", ""))
+            if not auth:
+                self._send_json({"error": "session_expired"}, 401)
+                return
+            token_hash = hashlib.sha256(auth[1].encode("utf-8")).hexdigest()
+            with db_lock:
+                player_id = progress_sync.resolve_player(DB_CONN, token_hash)
+            if not player_id:
+                self._send_json({"error": "session_expired"}, 401)
+                return
+            self._send_json(progress_sync.get_progress(DB_CONN, db_lock, player_id))
             return
 
         if path == "/api/leaderboard/check":
@@ -687,6 +709,27 @@ class WordspaceHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/windows/upload":
             self._handle_windows_upload()
+            return
+        if parsed.path == "/api/progress":
+            if not accounts.allowed(("progress", self._client_ip()), 90):
+                self._send_json({"error": "slow_down"}, 429)
+                return
+            auth = HEX64_RE.fullmatch(self.headers.get("Authorization", ""))
+            if not auth:
+                self._send_json({"error": "session_expired"}, 401)
+                return
+            token_hash = hashlib.sha256(auth[1].encode("utf-8")).hexdigest()
+            with db_lock:
+                player_id = progress_sync.resolve_player(DB_CONN, token_hash)
+            if not player_id:
+                self._send_json({"error": "session_expired"}, 401)
+                return
+            body = self._read_json_limit(262144)
+            if not isinstance(body, dict):
+                self._send_json({"error": "invalid_progress"}, 400)
+                return
+            result, status = progress_sync.put_progress(DB_CONN, db_lock, player_id, body)
+            self._send_json(result, status)
             return
         m = HEX32_RE.match(parsed.path)
         if not m:
