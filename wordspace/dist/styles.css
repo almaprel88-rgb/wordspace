@@ -1521,3 +1521,22 @@ a.ranking-self:hover { border-color: var(--mint); }
 .avatar[data-nav=progress] .rank-avatar { width:32px; height:32px; }
 @media(max-width:980px) { .avatar-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:540px) { .avatar-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.download-modal { width: min(520px, 100%); }
+.download-steps {
+  width: 100%; margin: 6px 0 4px; padding: 0; list-style: none;
+  display: grid; gap: 10px; text-align: left;
+}
+.download-step {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start;
+  padding: 11px 13px; border-radius: 14px;
+  background: var(--input-bg); border: 1px solid var(--border);
+}
+.download-step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: .82rem; font-weight: 800; color: #0f161b;
+  background: var(--mint);
+}
+.download-step strong { display: block; font-size: .92rem; margin-bottom: 2px; color: var(--ink); }
+.download-step span { display: block; font-size: .84rem; line-height: 1.45; color: var(--muted); }

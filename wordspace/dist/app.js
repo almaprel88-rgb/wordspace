@@ -143,7 +143,7 @@ let rankingCache = null;
 let rankingSyncTimer = null;
 let rankingSyncBusy = false;
 let pendingRouteAfterNick = '';
-const SITE_VERSION = '2.21.10';
+const SITE_VERSION = '2.21.11';
 const rankingApiBase = (window.location.hostname === 'wordspace.185-70-184-64.sslip.io' || window.location.hostname === '185.70.184.64')
   ? '' : 'https://wordspace.185-70-184-64.sslip.io';
 const filters = { search: '', topic: '', status: 'all', topicSearch: '', practiceTopic: '', grammarLevel: '', grammarSearch: '', rankingSearch: '', rankingLevel: '' };
@@ -3249,6 +3249,8 @@ content.addEventListener('submit', async event => {
 
 window.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
+    const dl = document.getElementById('download-guide-overlay');
+    if (dl) { dl.remove(); return; }
     const locked = document.getElementById('locked-level-overlay');
     if (locked && !locked.hidden) { locked.remove(); return; }
     const guide = document.getElementById('astronaut-guide-overlay');
@@ -3483,6 +3485,51 @@ async function performManualSiteUpdate() {
   }
 }
 
+function showWindowsDownloadGuide() {
+  document.getElementById('download-guide-overlay')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'download-guide-overlay';
+  overlay.className = 'locked-overlay';
+  overlay.innerHTML = `
+    <div class="panel locked-modal download-modal theme-mint" role="dialog" aria-modal="true" aria-labelledby="download-guide-title">
+      <div class="locked-emblem">${icon('play')}</div>
+      <div class="locked-pill">Windows · Wordspace.exe (~30 МБ)</div>
+      <h2 id="download-guide-title">Загрузка Wordspace для Windows</h2>
+      <p>Файл <code>Wordspace.exe</code> уже начал скачиваться. Установка не требуется — просто выполни 3 простых шага:</p>
+      <ol class="download-steps">
+        <li class="download-step">
+          <span class="download-step-num">1</span>
+          <div><strong>Разреши загрузку в браузере</strong><span>Если Chrome или Edge спросит, точно ли сохранить <code>.exe</code>-файл — нажми «Сохранить» («Сохранить в любом случае»).</span></div>
+        </li>
+        <li class="download-step">
+          <span class="download-step-num">2</span>
+          <div><strong>Перенеси в удобную папку</strong><span>Положи <code>Wordspace.exe</code> на Рабочий стол или в Документы (не в <code>Program Files</code>), чтобы автообновление работало само.</span></div>
+        </li>
+        <li class="download-step">
+          <span class="download-step-num">3</span>
+          <div><strong>Первый запуск</strong><span>На синем окне защиты Windows нажми <b>«Подробнее» → «Выполнить в любом случае»</b>. В дальнейшем окно не появится.</span></div>
+        </li>
+      </ol>
+      <div class="locked-actions">
+        <button type="button" class="button primary small" data-download-close="1">Понятно</button>
+        <a class="button secondary small" href="https://wordspace.185-70-184-64.sslip.io/windows/Wordspace.exe" download>Скачать снова</a>
+        <a class="button secondary small" href="https://github.com/almaprel88-rgb/wordspace/releases/latest" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>`;
+  const close = () => {
+    overlay.classList.add('closing');
+    window.setTimeout(() => overlay.remove(), 180);
+  };
+  overlay.onclick = event => {
+    if (event.target === overlay || event.target.closest('[data-download-close]')) close();
+  };
+  document.body.appendChild(overlay);
+  overlay.querySelector('[data-download-close]')?.focus();
+}
+
+document.getElementById('download-windows-btn')?.addEventListener('click', () => {
+  window.setTimeout(showWindowsDownloadGuide, 80);
+});
 document.getElementById('site-update-btn')?.addEventListener('click', performManualSiteUpdate);
 document.getElementById('site-update-modal-btn')?.addEventListener('click', performManualSiteUpdate);
 window.setTimeout(() => {
